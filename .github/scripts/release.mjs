@@ -549,7 +549,7 @@ function tap() {
 // the OctoLab Releaser GitHub App installed on the tap and on the catalogs
 // cd.yml publishes to, so GitHub signs the commits made there.
 const RELEASER_APP = { id: 'OCTOLAB_RELEASER_CLIENT_ID', key: 'OCTOLAB_RELEASER_KEY' }
-const CATALOGS = ['octolab/skills', 'octolab/vanity']
+const CATALOGS = ['octolab/skills', 'octolab/vanity', 'octolab/install']
 
 function secretGuide(name, t) {
   const save = `(gh secret set ${name} -o <org> or -R <owner>/<repo>)`
