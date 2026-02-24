@@ -84,6 +84,9 @@ function fixture(files, fn) {
 }
 
 const bump = (file, from, to) => ({ [file]: agreed[file].replaceAll(from, to) })
+// goreleaser out of the tools module, as when it does not build with the
+// other tools
+const out = { 'tools/go.mod': agreed['tools/go.mod'].split('\n').filter((line) => !line.includes('goreleaser')).join('\n') }
 
 test('agreeing pins pass and are counted', () => fixture({}, ({ cwd, run }) => {
   assert.deepEqual(toolPins(cwd), {
@@ -221,6 +224,66 @@ test('flow matrices, reversed comparisons and comments are read as YAML', () => 
     '.github/workflows/matrix.yml:18: Go 1.22.x in the matrix, go.mod is on Go 1.27; use 1.27.x',
     '.github/workflows/matrix.yml:20: Go 1.20.x in the matrix, go.mod is on Go 1.27; use 1.27.x',
     '.github/workflows/matrix.yml:31: Go 1.19.x in the matrix, go.mod is on Go 1.27; use 1.27.x',
+  ])
+}))
+
+test('an optional tool out of tools/go.mod keeps the version of its actions', () => fixture({
+  ...out,
+  '.github/workflows/ci.yml': `${agreed['.github/workflows/ci.yml']}  config:
+    steps:
+      - name: Install GoReleaser
+        uses: goreleaser/goreleaser-action@v7.3.0
+        with: { distribution: goreleaser, version: 2.18.2, install-only: true }
+`,
+}, ({ cwd, run }) => {
+  assert.deepEqual(toolPins(cwd), {
+    errors: [],
+    summary: 'Go 1.27 (8), golangci-lint v2.14.0 (1), goreleaser v2.18.2 (2), Node.js 24 (2)',
+  })
+  assert.equal(run().status, 0)
+}))
+
+test('the actions of an optional tool out of tools/go.mod agree on one release', () => fixture({
+  ...out,
+  '.github/workflows/warmup.yml': `jobs:
+  release:
+    steps:
+      - name: Build all release targets
+        uses: goreleaser/goreleaser-action@v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.18.3
+          args: build --snapshot --clean
+      - uses: goreleaser/goreleaser-action@v7.3.0
+        with: { version: v2.18.2, install-only: true }
+`,
+}, ({ cwd, run }) => {
+  assert.deepEqual(toolPins(cwd).errors, [
+    '.github/workflows/warmup.yml:8: goreleaser v2.18.3, the other workflows use v2.18.2',
+  ])
+  assert.equal(run().status, 1)
+}))
+
+test('an optional tool out of tools/go.mod is pinned to a release by every action', () => fixture({
+  ...out,
+  ...bump('.github/workflows/cd.yml', 'version: v2.18.2', "version: '~> v2'"),
+  '.github/workflows/warmup.yml': `jobs:
+  release:
+    steps:
+      - uses: goreleaser/goreleaser-action@v7.3.0
+        with: { args: build --snapshot --clean }
+      - uses: goreleaser/goreleaser-action@v7.3.0
+        with:
+          version: \${{ vars.GORELEASER }}
+      - uses: goreleaser/goreleaser-action@v7.3.0
+        with: { version: latest, install-only: true }
+`,
+}, ({ cwd }) => {
+  assert.deepEqual(toolPins(cwd).errors, [
+    '.github/workflows/cd.yml:10: goreleaser ~> v2 is not a release; pin one, tools/go.mod does not require github.com/goreleaser/goreleaser',
+    '.github/workflows/warmup.yml:4: goreleaser/goreleaser-action without a version installs the latest goreleaser; pin a release, tools/go.mod does not require github.com/goreleaser/goreleaser',
+    '.github/workflows/warmup.yml:8: goreleaser version ${{ vars.GORELEASER }} is not a literal; pin a release, tools/go.mod does not require github.com/goreleaser/goreleaser',
+    '.github/workflows/warmup.yml:10: goreleaser latest is not a release; pin one, tools/go.mod does not require github.com/goreleaser/goreleaser',
   ])
 }))
 

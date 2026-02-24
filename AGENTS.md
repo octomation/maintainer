@@ -142,11 +142,13 @@ On the candidate commit, with `GITHUB_TOKEN` set:
 make clean-check
 ```
 
-It runs `make verify`, `make go-integration-test`, `make go-dist-check` and
+It runs `make verify`, `make go-integration-test` and
 `make release-config-check` on a clean worktree of `HEAD`, with the pinned
 tools of this tree, so uncommitted work, such as another session's, neither
-blocks the checks nor slips into them. A failure stops the release until its
-cause is fixed or the owner accepts it as unrelated to the release.
+blocks the checks nor slips into them. GoReleaser is not one of those tools:
+`make release-config-check` runs the `goreleaser` on `PATH`. A failure stops
+the release until its cause is fixed or the owner accepts it as unrelated to
+the release.
 
 `make release-config-check` accepts exactly the GoReleaser `brews`
 deprecation and nothing else: `brews` ships the CLI and the macOS service as

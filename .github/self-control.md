@@ -14,6 +14,19 @@ is proven or moved into an issue; a release adds the checks it leaves open
   [contribution-profile-diff.mjs](scripts/contribution-profile-diff.mjs) checks
   a snapshot of the year against the profile. A day that differs goes into
   [MAIN-160](issues/MAIN-160.md) with its date and both counts.
+- [ ] **On the first release of goreleaser/fileglob that builds with
+  github.com/gobwas/glob v1**: return `github.com/goreleaser/goreleaser/v2` to
+  the tools module next to golangci-lint and bring the `go-dist-check` target
+  back, also in `CHECKS` of `clean-check` and in `full-check`. golangci-lint
+  v2.16.0 requires glob v1.0.0, and fileglob v1.4.1 imports packages that
+  glob v1 no longer has, so the two do not build in one module. Until then
+  goreleaser-action alone builds the release, and its step "Install
+  GoReleaser" in `ci.yml` serves `make release-config-check`. Proven when
+  `make tools` installs goreleaser and `make go-dist-check` passes.
+  GoReleaser brings GO-2026-5932 (`golang.org/x/crypto/openpgp`, through ko
+  and cosign) and GO-2026-6225
+  (`github.com/chrismellard/docker-credential-acr-env`) back into
+  `make go-tools-check` unless they have a fix by then.
 - [ ] **On the first Nextra release after 4.6.1** (shuding/nextra#4990): move
   the `nextra-theme-docs` override in `docs/package.json` to zod 4.6.6 or
   later, or drop it, and drop the katex and minimatch overrides its own
@@ -77,9 +90,10 @@ Overrides in `docs/package.json`:
   branch of a closed pull request. Before `gh workflow enable
   cleanup.stale.yml`, list such open items and give the ones to keep an
   assignee, a milestone or `status: pending`.
-- [ ] **Tool pins**: `make update` would move goreleaser in `tools/go.mod`
-  ahead of the version the workflows pin. Hold `make update` until the pins
-  move together; `make tool-pins-check` catches a drift.
+- [ ] **Tool pins**: nothing moves the GoReleaser version that `ci.yml`,
+  `cd.yml` and `warmup.caches.yml` pin, v2.18.2: it is out of `tools/go.mod`,
+  so `make update` and Dependabot do not see it. Move the three together by
+  hand; `make tool-pins-check` catches a drift between them.
 
 - [ ] **Local issues [MAIN-166](issues/MAIN-166.md),
   [MAIN-168](issues/MAIN-168.md), [MAIN-170](issues/MAIN-170.md),

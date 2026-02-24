@@ -307,10 +307,6 @@ go-install-clean:
 	$(AT) go clean -cache
 .PHONY: go-install-clean
 
-go-dist-check:
-	$(AT) goreleaser --clean --skip=publish --snapshot
-.PHONY: go-dist-check
-
 config-vet:
 	$(AT) cue vet -c .github/settings.cue .github/settings.json
 	$(AT) for f in internal/config/testdata/valid/*.toml internal/config/testdata/valid/*.yaml; do cue vet -c internal/config/fetch.cue "$$f"; done
@@ -335,7 +331,8 @@ web-check:
 		diff -r "$$out" web/dist && rm -rf "$$out"
 .PHONY: web-check
 
-# the tool versions the workflows pin follow tools/go.mod, the Go versions go.mod
+# the tool versions the workflows pin follow tools/go.mod, or each other for a
+# tool that is out of it; the Go versions follow go.mod
 tool-pins-check:
 	$(AT) node .github/scripts/tool-pins-check.mjs
 .PHONY: tool-pins-check
@@ -364,7 +361,7 @@ release-check: config-vet
 # runs CHECKS on a clean worktree of TAG, or of HEAD without a tag, with the
 # pinned tools of this tree: work that is not committed here, such as another
 # session's, neither blocks the checks nor slips into them
-CHECKS ?= verify go-integration-test go-dist-check release-config-check
+CHECKS ?= verify go-integration-test release-config-check
 clean-check:
 	$(AT) dir="$$(mktemp -d)/maintainer"; \
 		git worktree add -q --detach "$$dir" "$(or $(TAG),HEAD)" || exit 1; \
@@ -516,7 +513,7 @@ fast-check: go-check go-deps-check
 fast-check: go-deps-tidy go-generate git-check
 .PHONY: fast-check
 
-full-check: fast-check go-dist-check check
+full-check: fast-check check
 .PHONY: full-check
 
 full-test: go-test go-fuzzing-test go-integration-test go-performance-test
@@ -534,6 +531,8 @@ source-check:
 	$(AT) test -z "$$(gofmt -l $$(git ls-files '*.go' ':!:tools/**'))"
 .PHONY: source-check
 
+# GoReleaser is out of the tools module: this takes goreleaser from PATH, and
+# the workflows install the version cd.yml pins
 release-config-check:
 	$(AT) node .github/scripts/goreleaser-check.mjs
 .PHONY: release-config-check

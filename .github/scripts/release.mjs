@@ -682,16 +682,13 @@ async function doctor() {
   pins.errors.forEach((e) => fail(`tool pin ${e}; align it, then run: make tool-pins-check`))
   if (!pins.errors.length) ok(`tool pins follow tools/go.mod and go.mod: ${pins.summary}`)
 
-  // make tools installs into bin/<os>/<arch>, named as Go names them
-  const arch = { x64: 'amd64', ia32: '386' }[process.arch] || process.arch
-  const hostArch = execFileSync('uname', ['-m'], { encoding: 'utf8' }).trim()
-  const goreleaser = [`bin/${process.platform}/${hostArch}`, `bin/${process.platform}/${arch}`, ...(process.env.PATH || '').split(':')]
+  // GoReleaser is out of the tools module: make tools does not install it
   try {
-    const result = checkGoreleaser({ ...process.env, PATH: goreleaser.join(':') })
+    const result = checkGoreleaser()
     if (result.ok) ok(result.accepted ? 'goreleaser check (accepted brews deprecation)' : 'goreleaser check')
     else fail('goreleaser check failed; run: make release-config-check')
   } catch (e) {
-    if (e.code === 'ENOENT') skip('goreleaser is not installed; run: make tools')
+    if (e.code === 'ENOENT') skip('goreleaser is not installed; install the version cd.yml pins')
     else fail('goreleaser check failed; run: make release-config-check')
   }
   return report

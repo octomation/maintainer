@@ -121,8 +121,8 @@ jobs:
           restore-keys: |
             release-${{ runner.os }}-go${{ steps.go.outputs.go-version }}-
             release-${{ runner.os }}-
-      # the same goreleaser as cd.yml: make tools installs into setup-go's
-      # GOBIN, not bin/, and a different version could build differently
+      # the same goreleaser as cd.yml, as a different version could build
+      # differently: make tool-pins-check fails when the two versions differ
       - name: Build all release targets
         if: steps.cache.outputs.cache-hit != 'true'
         uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0

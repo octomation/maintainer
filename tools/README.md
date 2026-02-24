@@ -14,7 +14,6 @@ make go-tools-update        # go get tool, tidy, reinstall
 | --- | --- |
 | `cue` | `make config-vet`: validate `.github/settings.json` against `.github/settings.cue` and the fetch config fixtures in `internal/config/testdata` against `internal/config/fetch.cue` |
 | `golangci-lint` | `make lint`; the version matches `ci.yml` |
-| `goreleaser` | `make go-dist-check`, `make release-config-check`; the version matches `cd.yml` |
 | `govulncheck` | `make go-deps-check` for the application, `make go-tools-check` for the tools |
 | `mod` | `./Taskfile github <major>`: upgrade go-github to a new major version |
 | `goimports` | `make format`: groups the local imports |
@@ -23,6 +22,8 @@ make go-tools-update        # go get tool, tidy, reinstall
 
 Every binary comes from `go install tool`, and `tools.yml` checks that `go list tool` matches the installed executables. Modules behind the `tool` directive are required as `// indirect`, so the tool pattern is the only way to select them.
 
-Dependabot skips indirect requirements, so its `/tools/` entry raises only security updates ([dependabot-core#12050](https://github.com/dependabot/dependabot-core/issues/12050)). Update with `make go-tools-update` and review the diff; when `golangci-lint` or `goreleaser` moves, update the pinned versions in the workflows too: `make tool-pins-check` names each one left behind.
+Dependabot skips indirect requirements, so its `/tools/` entry raises only security updates ([dependabot-core#12050](https://github.com/dependabot/dependabot-core/issues/12050)). Update with `make go-tools-update` and review the diff; when `golangci-lint` moves, update the pinned version in the workflows too: `make tool-pins-check` names each one left behind.
 
-`go-tools-check` runs only in `tools.yml`: a vulnerability in a tool fails that workflow, not the application CI or a release, which scan the application with `go-deps-check`. It currently reports [GO-2026-6225](https://pkg.go.dev/vuln/GO-2026-6225) and [GO-2026-5932](https://pkg.go.dev/vuln/GO-2026-5932), which have no fixed version; neither is suppressed.
+GoReleaser is not in this module: `goreleaser/fileglob` does not build with the `github.com/gobwas/glob` v1 that golangci-lint v2.16.0 requires ([.github/self-control.md](../.github/self-control.md)). The workflows install it with `goreleaser/goreleaser-action`, and `make tool-pins-check` holds `ci.yml`, `cd.yml` and `warmup.caches.yml` to one release of it. `make release-config-check` runs the `goreleaser` on `PATH`: install the version `cd.yml` pins.
+
+`go-tools-check` runs only in `tools.yml`: a vulnerability in a tool fails that workflow, not the application CI or a release, which scan the application with `go-deps-check`.

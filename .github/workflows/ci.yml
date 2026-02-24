@@ -106,6 +106,14 @@ jobs:
         run: make tool-pins-check
       - name: Check release helpers
         run: node --test .github/scripts/*.test.mjs
+      # release-config-check runs it: GoReleaser is out of the tools module,
+      # so the action installs the version cd.yml releases with
+      - name: Install GoReleaser
+        uses: goreleaser/goreleaser-action@a4f02ab5355a589de60d917a659ce617ed19b3de # v7.3.0
+        with:
+          distribution: goreleaser
+          version: v2.18.2
+          install-only: true
       # the same gate as release-verify in cd.yml
       - name: Check dependencies
         run: make tools config-vet release-config-check go-deps-check generate git-check

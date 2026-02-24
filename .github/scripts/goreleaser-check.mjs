@@ -25,8 +25,15 @@ export function checkGoreleaser(env = process.env) {
 }
 
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
-  const result = checkGoreleaser()
-  process.stdout.write(result.output)
-  if (result.accepted) console.log('Accepted: brews is required for the Formula.')
-  process.exitCode = result.ok ? 0 : 1
+  try {
+    const result = checkGoreleaser()
+    process.stdout.write(result.output)
+    if (result.accepted) console.log('Accepted: brews is required for the Formula.')
+    process.exitCode = result.ok ? 0 : 1
+  } catch (e) {
+    if (e.code !== 'ENOENT') throw e
+    // GoReleaser is out of the tools module: make tools does not install it
+    console.error('goreleaser is not installed; install the version cd.yml pins')
+    process.exitCode = 1
+  }
 }

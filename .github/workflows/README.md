@@ -266,8 +266,10 @@ flowchart LR
 - Runs on PRs and pushes to main that touch `tools/**.go`, `tools/go.mod`,
   `tools/go.sum`, the `Makefile` or the workflow itself; monthly; manually.
 - `make tool-pins-check` catches what `make go-tools-update` leaves behind:
-  the golangci-lint and goreleaser versions that ci, cd and warmup pass to
-  their actions must be the ones `tools/go.mod` requires; the Go versions in
+  the golangci-lint version that ci passes to its action must be the one
+  `tools/go.mod` requires; GoReleaser is out of the tools module, so the
+  versions that ci, cd and warmup pass to its action must each name one
+  release, the same one; the Go versions in
   `tools/go.mod`, the workflows, `GO_VERSIONS` of the `Makefile` and "Go X.Y
   or newer" in the docs must be on the Go line of `go.mod`; the workflows
   must agree on Node.js. It runs here before the scan, in ci `vulns` and in
@@ -379,5 +381,8 @@ make config-vet release-config-check go-deps-check
 make go-tools-check
 node --test .github/scripts/*.test.mjs
 actionlint
-make go-dist-check
 ```
+
+`make release-config-check` needs `goreleaser` on `PATH`, of the version
+`cd.yml` pins: `make tools` does not install it. A manual run of [cd](#cd) on
+a branch builds the snapshot of every release target.

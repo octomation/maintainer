@@ -14,10 +14,12 @@ import { pathToFileURL } from 'node:url'
 
 // Actions that install a tool themselves instead of taking it from make tools,
 // by the module tools/go.mod requires for it: the version input must name the
-// same release.
+// same release. An optional tool may stay out of tools/go.mod, when its module
+// does not build with the other tools: then the versions of its action are the
+// only pins, so each names one release and all of them agree.
 const ACTIONS = {
   'golangci/golangci-lint-action': { tool: 'golangci-lint', module: 'github.com/golangci/golangci-lint' },
-  'goreleaser/goreleaser-action': { tool: 'goreleaser', module: 'github.com/goreleaser/goreleaser' },
+  'goreleaser/goreleaser-action': { tool: 'goreleaser', module: 'github.com/goreleaser/goreleaser', optional: true },
 }
 // setup-go versions that follow new Go releases instead of a Go line: a matrix
 // may test the latest Go with them, a step that pins Go may not
@@ -33,6 +35,14 @@ const expression = (value) => value.startsWith('${{')
 // 1.27 for go 1.27.0, 1.27.x, v1.27, 1.27rc1; null for anything else
 const goLine = (version) => version.match(/^v?(\d+\.\d+)(?:\.\d+|\.x)?(?:(?:rc|beta)\d+)?$/)?.[1] ?? null
 const semver = (version) => `v${version.replace(/^v/, '')}`
+// one release, not a range or a channel: v2.18.2, 2.18.2, v2.19.0-rc.1
+const release = (version) => /^v?\d+\.\d+\.\d+(?:-[\w.]+)?$/.test(version)
+// the value most of the pins have, the first of them on a tie
+const common = (values) => {
+  const counts = new Map()
+  for (const value of values) counts.set(value, (counts.get(value) ?? 0) + 1)
+  return [...counts].sort((a, b) => b[1] - a[1])[0]?.[0]
+}
 
 // A YAML line without its comment: a # that starts the line or follows a
 // space, outside quotes.
@@ -198,15 +208,17 @@ export function toolPins(root = '.') {
   }
 
   const node = []
+  const alone = []
   for (const file of files(root, WORKFLOWS, ['.yml', '.yaml'])) {
     const text = read(file).map(uncomment)
     for (const step of steps(text)) {
       const action = step.action
       const version = step.inputs.version
       if (ACTIONS[action]) {
-        const { tool, module: base } = ACTIONS[action]
+        const { tool, module: base, optional } = ACTIONS[action]
         const req = mods['tools/go.mod'] && required(mods['tools/go.mod'], base)
-        if (!req) at(file, step.line, `${action} installs ${tool}, but tools/go.mod does not require ${base}`)
+        if (!req && optional) alone.push({ file, action, tool, base, line: step.line, version })
+        else if (!req) at(file, step.line, `${action} installs ${tool}, but tools/go.mod does not require ${base}`)
         else if (!version) at(file, step.line, `${action} without a version installs the latest ${tool}; pin ${req.version} from tools/go.mod`)
         else if (expression(version.value)) at(file, version.line, `${tool} version ${version.value} is not a literal; pin ${req.version} from tools/go.mod`)
         else if (semver(version.value) !== req.version) at(file, version.line, `${tool} ${version.value}, tools/go.mod requires ${req.path} ${req.version}`)
@@ -227,13 +239,26 @@ export function toolPins(root = '.') {
     }
   }
 
+  // no file pins an optional tool that is out of tools/go.mod for the
+  // workflows: each of its actions names one release, and they have to agree
+  for (const name of new Set(alone.map(({ tool }) => tool))) {
+    const pins = alone.filter(({ tool }) => tool === name)
+    const used = common(pins.filter(({ version }) => version && release(version.value)).map(({ version }) => semver(version.value)))
+    for (const { file, action, tool, base, line, version } of pins) {
+      const why = `tools/go.mod does not require ${base}`
+      if (!version) at(file, line, `${action} without a version installs the latest ${tool}; pin a release, ${why}`)
+      else if (expression(version.value)) at(file, version.line, `${tool} version ${version.value} is not a literal; pin a release, ${why}`)
+      else if (!release(version.value)) at(file, version.line, `${tool} ${version.value} is not a release; pin one, ${why}`)
+      else if (semver(version.value) !== used) at(file, version.line, `${tool} ${version.value}, the other workflows use ${used}`)
+      else pin(`${tool} ${used}`)
+    }
+  }
+
   // no file pins Node.js for the workflows: they only have to agree
-  const counts = new Map()
-  for (const { value } of node) counts.set(value, (counts.get(value) ?? 0) + 1)
-  const common = [...counts].sort((a, b) => b[1] - a[1])[0]?.[0]
+  const usual = common(node.map(({ value }) => value))
   for (const { file, line, value } of node) {
-    if (value === common) pin(`Node.js ${value}`)
-    else at(file, line, `node-version ${value}, the other workflows use ${common}`)
+    if (value === usual) pin(`Node.js ${value}`)
+    else at(file, line, `node-version ${value}, the other workflows use ${usual}`)
   }
 
   // = and := set the list, += extends it, ?= sets it once; conditionals are not
