@@ -22,6 +22,7 @@ jobs:
     name: Checking
     runs-on: ubuntu-24.04
     permissions:
+      actions: write
       contents: write
       issues: write
       pull-requests: write
