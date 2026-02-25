@@ -87,7 +87,7 @@ conventions are in [docs/README.md](docs/README.md#keep-the-release-accurate).
 - What can be verified mechanically the agent does without asking: the checks
   before the release, the release commit, the note, the image and the tag
   annotation, the checks after the push with the upgrade of this Mac, the
-  issue mirror and the board, the announcement row, `.github/self-control.md`
+  issue mirror and the board, `.github/self-control.md`
   and the cleanup. It asks only for decisions: scope, wording the owner cares
   about, a criterion to change.
 - Product changes first, release commit last: `chore(release): prepare vX.Y.Z`.
@@ -442,39 +442,7 @@ gh run list -R octolab/skills -w ci.install.yml -b maintainer--vX.Y.Z -L 1
 - **Anything else after the release exists**: it is frozen; ship the fix in
   the next patch.
 
-### 6. Announcement
-
-Add a row for "Latest contributions" in the
-[kamilsk/kamilsk](https://github.com/kamilsk/kamilsk) profile README, in the
-checkout `~/Development/public/kamilsk/kamilsk`, stage it and hand over its
-`git contrib` with a message that tells the release:
-
-```text
-chore: add maintainer vX.Y.Z to contribution log
-
-Announce vX.Y.Z, "Slogan.": what the user gets from the release, in one
-or two sentences of the note's scope, wrapped at 72 columns.
-
-Other changes of the table, if any, such as a row grouped under its date.
-
-Release notes: https://github.com/octomation/maintainer/releases/tag/vX.Y.Z
-```
-
-The row:
-
-```md
-| 2026-09-25   | 👨‍🔧 [maintainer][]           | [v0.1.0][om010]                   | Contribution calendar planning in CLI     |
-
-[om010]:  https://github.com/octomation/maintainer/releases/tag/v0.1.0
-```
-
-Newest first, one row per release day; a prerelease gets no row. Another
-project released the same day keeps its row under the date's first one, with
-`↳` in place of the date. The
-reference label is `o` + project initials + version digits. Notes is a short
-phrase, no longer than the existing ones, saying what the user gets.
-
-### 7. Self-control and cleanup
+### 6. Self-control and cleanup
 
 [.github/self-control.md](.github/self-control.md) holds the checks that
 outlive a session: each item says when to look, what proves it and what to do
