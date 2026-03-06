@@ -21,6 +21,8 @@ metadata:
   version: "0.6.2"
   tool: maintainer
   tool-version-range: ">=0.6.2 <0.7.0"
+  summary: Write and check structured code, issue, and security review reports for a repository.
+  platforms: macos linux
 ---
 
 # Review

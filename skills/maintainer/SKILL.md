@@ -21,6 +21,8 @@ metadata:
   version: "0.6.2"
   tool: maintainer
   tool-version-range: ">=0.6.2 <0.7.0"
+  summary: Manage local GitHub checkouts, inspect status, run the local hub service, and plan contributions with maintainer.
+  platforms: macos linux
 ---
 
 # maintainer
