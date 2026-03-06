@@ -17,18 +17,17 @@ archives:
 brews:
   - name: maintainer
     ids: [maintainer]
-    # a prerelease tag (vX.Y.Z-rcN) leaves the tap as it is, #491
-    skip_upload: auto
-    commit_author:
-      use_github_app_token: true
+    # GoReleaser only writes dist/homebrew/Formula/maintainer.rb: the brew job
+    # of cd.hub.yml publishes it with octomation/brew-action
+    skip_upload: true
     description: Maintainer is an indispensable assistant to Open Source contribution.
     license: MIT
     directory: Formula
     homepage: https://github.com/octomation/maintainer
+    # GoReleaser renders no Formula without the repository; nothing is pushed
     repository:
       owner: octolab
       name: homebrew-tap
-      token: "{{ .Env.HOMEBREW_TAP_TOKEN }}"
     install: |
       bin.install "maintainer"
       generate_completions_from_executable(bin/"maintainer", "completion")

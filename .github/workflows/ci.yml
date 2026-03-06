@@ -5,8 +5,12 @@ on:
     branches: [ main ]
     paths:
       - '.github/workflows/ci.yml'
-      - '.github/workflows/cd.yml'
+      - '.github/workflows/cd*.yml'
       - '.goreleaser.yml'
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'docs/public/**'
+      - '.github/hugs.json'
       - '.github/scripts/**'
       - '.github/hooks/**'
       - '.github/settings.*'
@@ -27,8 +31,12 @@ on:
     branches: [ main ]
     paths:
       - '.github/workflows/ci.yml'
-      - '.github/workflows/cd.yml'
+      - '.github/workflows/cd*.yml'
       - '.goreleaser.yml'
+      - 'README.md'
+      - 'AGENTS.md'
+      - 'docs/public/**'
+      - '.github/hugs.json'
       - '.github/scripts/**'
       - '.github/hooks/**'
       - '.github/settings.*'
@@ -45,9 +53,6 @@ on:
       - 'skills/**'
       - 'web/**'
     tags: [ 'v*' ]
-
-  schedule:
-    - cron: 0 7 1 * * # at 07:00 on day-of-month 1, UTC
 
   workflow_dispatch:
     inputs:
@@ -237,9 +242,86 @@ jobs:
           use_oidc: true
           fail_ci_if_error: true
 
+  hub-check:
+    name: Hubs
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # hub:check begin
+      # hub:check:brew v1
+      - name: Check brew
+        if: ${{ !cancelled() }}
+        uses: octomation/brew-action@02c3a4ad112c73337c400a738c0672d131683615 # v0.5.0
+        with:
+          command: check
+          event-file: ${{ github.event_path }}
+          name: maintainer
+      # /hub:check:brew
+      # hub:check:install v1
+      - name: Check install
+        if: ${{ !cancelled() }}
+        uses: octomation/install-action@c1f6e7e84fda32832e4e9ea0ec20ddca15bcd870 # v0.6.0
+        with:
+          command: check
+          event-file: ${{ github.event_path }}
+          version-command: maintainer version
+      # /hub:check:install
+      # hub:check:skills v1
+      - name: Select stable skill checks
+        id: skills-check
+        if: ${{ !cancelled() }}
+        shell: bash
+        run: |
+          enabled=true
+          if [[ "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+- ]]; then
+            enabled=false
+          elif [[ "$GITHUB_REF" != refs/tags/* ]]; then
+            version="$(awk '
+              NR > 1 && /^---[[:space:]]*$/ { exit }
+              /^  version:/ { gsub(/["\047]/, "", $2); print $2; exit }
+            ' skills/maintainer/SKILL.md)"
+            if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+- ]]; then
+              enabled=false
+            fi
+          fi
+          echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
+      - name: Check skills
+        if: ${{ !cancelled() && steps.skills-check.outputs.enabled == 'true' }}
+        uses: octomation/skills-action@5a07de8602c9db6258f7ff9df641c635677c15a1 # v0.6.0
+        with:
+          command: check
+          event-file: ${{ github.event_path }}
+          tool: maintainer
+          extra-skills: review
+          platforms: macos linux
+          embedded: 'true'
+          guide: https://maintainer.octolab.org/agents/
+      # /hub:check:skills
+      # hub:check:vanity v1
+      # check makes zero network calls: repository metadata comes from
+      # event-file, and without a tag it takes the patch after the latest
+      # local stable tag (or v0.1.0 / vN.0.0)
+      - name: Set up Go for vanity
+        if: ${{ !cancelled() }}
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: stable
+          cache: false
+      - name: Check vanity
+        if: ${{ !cancelled() }}
+        uses: octomation/vanity-action@d4f69ef39b6f3463c762a035594d705ad144cdd1 # v0.5.0
+        with:
+          command: check
+          event-file: ${{ github.event_path }}
+          packages: all
+      # /hub:check:vanity
+      # hub:check end
+
   notify:
     name: Notifying
-    needs: [ lint, test, report, vulns, web, skills ]
+    needs: [ lint, test, report, vulns, web, skills, hub-check ]
     runs-on: ubuntu-24.04
     if: github.event_name != 'pull_request'
       && (failure() || success())
