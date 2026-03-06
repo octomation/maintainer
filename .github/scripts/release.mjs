@@ -541,20 +541,19 @@ function tap() {
   const block = cfg.match(/^(?:homebrew_casks|brews):[\s\S]*?repository:\s*\n((?:\s{6,}.*\n)+)/m)
   if (!block) return null
   const field = (k) => block[1].match(new RegExp(`^\\s+${k}:\\s*["']?([^"'\\n]+)`, 'm'))?.[1].trim()
-  const token = field('token')?.match(/\.Env\.(\w+)/)?.[1]
-  return { owner: field('owner'), name: field('name'), token }
+  return { owner: field('owner'), name: field('name') }
 }
 
-// The tap and catalog tokens are not secrets: cd.yml mints them per run from
+// The tap and catalog tokens are not secrets: cd.hub.yml mints them per run from
 // the OctoLab Releaser GitHub App installed on the tap and on the catalogs
-// cd.yml publishes to, so GitHub signs the commits made there.
+// cd.hub.yml publishes to, so GitHub signs the commits made there.
 const RELEASER_APP = { id: 'OCTOLAB_RELEASER_CLIENT_ID', key: 'OCTOLAB_RELEASER_KEY' }
 const CATALOGS = ['octolab/skills', 'octolab/vanity', 'octolab/install']
 
 function secretGuide(name, t) {
   const save = `(gh secret set ${name} -o <org> or -R <owner>/<repo>)`
   if (t && (name === RELEASER_APP.id || name === RELEASER_APP.key)) {
-    const app = `a GitHub App owned by ${t.owner} with no webhook and Repository permissions → Contents: Read and write, ` +
+    const app = `a GitHub App owned by ${t.owner} with no webhook and Repository permissions → Contents: Read and write and Variables: Read, ` +
       `installed on ${[`${t.owner}/${t.name}`, ...CATALOGS].join(', ')} only`
     return name === RELEASER_APP.id
       ? `create ${app}; save its Client ID as secret ${name} ${save}`
@@ -563,13 +562,12 @@ function secretGuide(name, t) {
   return `save it as secret ${name} ${save}`
 }
 
-// Checks the App credentials before anything is built and hands the tap to
-// the step that mints the token; that step, and the one that mints the
-// catalog token, fail if the App is not installed on the repository or lacks
-// Contents: write.
+// Checks the App credentials before anything is built and hands the tap
+// coordinates to the doctor's token-minting step; each publisher job in
+// cd.hub.yml mints its own scoped installation token.
 function preflight() {
   const t = tap()
-  if (!t?.token) return []
+  if (!t?.owner || !t?.name) return []
   const errors = Object.values(RELEASER_APP)
     .filter((name) => !process.env[name])
     .map((name) => `secret ${name} is empty or not passed to this step; ${secretGuide(name, t)}`)

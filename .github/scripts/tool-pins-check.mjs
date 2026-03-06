@@ -22,7 +22,9 @@ const ACTIONS = {
   'goreleaser/goreleaser-action': { tool: 'goreleaser', module: 'github.com/goreleaser/goreleaser', optional: true },
 }
 // setup-go versions that follow new Go releases instead of a Go line: a matrix
-// may test the latest Go with them, a step that pins Go may not
+// may test the latest Go with them, a step that pins Go may not (except
+// go-version: stable inside the vanity hub regions, where vanity-action lists
+// packages of any tag with the latest stable Go)
 const FLOATING = new Set(['1.x', 'stable', 'oldstable'])
 const WORKFLOWS = ['.github/workflows', '.github/actions']
 const DOCS = ['README.md', 'docs/content']
@@ -96,6 +98,27 @@ function required(mod, base) {
   }
   return null
 }
+
+// Closed # hub:(check|link|publish):vanity vN … # /hub:<kind>:vanity regions
+// of a workflow, as 1-based [start, end] line ranges.
+function vanityRegions(text) {
+  const regions = []
+  let open = null
+  text.forEach((line, i) => {
+    const start = line.match(/^\s*# hub:(check|link|publish):vanity v\d+\s*$/)
+    if (start) {
+      open = { kind: start[1], start: i + 1 }
+      return
+    }
+    const end = open && line.match(/^\s*# \/hub:(check|link|publish):vanity\s*$/)
+    if (end && end[1] === open.kind) {
+      regions.push([open.start, i + 1])
+      open = null
+    }
+  })
+  return regions
+}
+const inRegions = (regions, ...lines) => regions.some(([start, end]) => lines.every((line) => line > start && line < end))
 
 // The steps of a workflow that use an action, with their with: inputs in the
 // block or the flow form.
@@ -210,7 +233,9 @@ export function toolPins(root = '.') {
   const node = []
   const alone = []
   for (const file of files(root, WORKFLOWS, ['.yml', '.yaml'])) {
-    const text = read(file).map(uncomment)
+    const raw = read(file)
+    const text = raw.map(uncomment)
+    const vanity = vanityRegions(raw)
     for (const step of steps(text)) {
       const action = step.action
       const version = step.inputs.version
@@ -227,6 +252,7 @@ export function toolPins(root = '.') {
       const go = step.inputs['go-version']
       if (action === 'actions/setup-go' && go && !expression(go.value)) {
         if (onLine(go.value)) goPin()
+        else if (go.value === 'stable' && inRegions(vanity, step.line, go.line)) { /* vanity-action lists packages with the latest stable Go */ }
         else at(file, go.line, `go-version ${go.value}, go.mod is on Go ${want}; pin ${want}.x`)
       }
       const nodeVersion = step.inputs['node-version']
