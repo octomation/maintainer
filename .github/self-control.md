@@ -4,9 +4,24 @@ Open checks that outlive a working session: things to look at later, decisions
 that are waiting, and follow-ups that still need an issue. Each item says when
 to look, what proves it and what to do if it fails. An item is removed once it
 is proven or moved into an issue; a release adds the checks it leaves open
-([AGENTS.md](../AGENTS.md#7-self-control-and-cleanup)).
+([release cleanup](../skills/release/references/publish.md#6-self-control-and-cleanup)).
 
 ## Watch
+
+- [ ] **Before the next stable tag**, connect both changelog destinations.
+  Check the [six destinations](../skills/release/references/prepare.md#stable-release-destinations)
+  on the commit to tag. Require both admission checks and the announcement
+  preview before signing. Verify both live entries after their deployments.
+  If a job was omitted, follow [recovery](../skills/release/references/publish.md#when-cd-fails).
+
+- [ ] **First stable release with the renamed skill** ([MAIN-210](issues/MAIN-210.md)).
+  Compare the catalog with the release binary using the
+  [release checks](../skills/release/references/publish.md). Verify that
+  `maintainer--vX.Y.Z` lists `cli` first, followed by `review` and `release`,
+  and that all three digests match. For [HUGS-104](https://github.com/octolab/hugs/issues/107),
+  verify the deployed card, a pinned install, the previous tag’s skill list
+  and the Hugs bundle check. If the published
+  contents differ, preserve the tag and file an issue for the next patch.
 
 - [ ] **Until 2027-01-07** ([MAIN-159](issues/MAIN-159.md), v0.4.0): `lookup`
   agrees with the profile on the edges of months, on reviews after 15:00 UTC

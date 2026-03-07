@@ -6,17 +6,17 @@ import (
 	"io/fs"
 )
 
-//go:generate go run ../internal/skill/gen maintainer/references/cli.md
+//go:generate go run ../internal/skill/gen cli/references/cli.md
 
-//go:embed maintainer review
+//go:embed cli review release
 var files embed.FS
 
 // Names lists the skills that ship with maintainer, the main skill first.
 // Each is a directory here and in the catalog's plugin.
-var Names = []string{"maintainer", "review"}
+var Names = []string{"cli", "review", "release"}
 
-// Maintainer returns the maintainer skill with SKILL.md at its root.
-func Maintainer() fs.FS { return Skill("maintainer") }
+// Maintainer returns the CLI skill with SKILL.md at its root.
+func Maintainer() fs.FS { return Skill("cli") }
 
 // Skill returns the named skill with SKILL.md at its root.
 func Skill(name string) fs.FS {

@@ -1,7 +1,7 @@
 ---
-name: maintainer
+name: cli
 description: >-
-  Manage a workspace of local GitHub checkouts with the maintainer CLI: plan
+  Use maintainer:cli to manage a workspace of local GitHub checkouts with the maintainer CLI: plan
   and apply fetch (clone, refresh, move, adopt), check fetch.toml against its
   schema, read the state and pins, and see branches, uncommitted work,
   divergence and push locks across checkouts with status. Also runs the local
@@ -14,8 +14,8 @@ description: >-
 license: MIT
 compatibility: >-
   Requires the maintainer binary >=0.6.2 <0.7.0 on macOS or Linux and Git on
-  PATH. fetch and the contribution commands need network access and a GitHub
-  token; status works offline.
+  PATH. Fetching repositories and reading the live contribution calendar need
+  a GitHub token. Status and comparing two snapshots work offline.
 metadata:
   author: octomation
   version: "0.6.2"
@@ -25,7 +25,7 @@ metadata:
   platforms: macos linux
 ---
 
-# maintainer
+# Maintainer CLI
 
 maintainer is a macOS/Linux CLI that keeps a tree of local GitHub checkouts in
 step with GitHub. `maintainer fetch` discovers the user's repositories and
@@ -70,6 +70,7 @@ This skill describes maintainer `>=0.6.2 <0.7.0`. Before anything else:
 
 For a review report of a repository, use the review skill that comes with
 this one: `maintainer:review` in the plugin, or `review` from the binary.
+For a release of octomation/maintainer or tact-app/reminders, follow `maintainer:release`.
 
 ## 2. Ground rules
 
@@ -112,15 +113,19 @@ this one: `maintainer:review` in the plugin, or `review` from the binary.
 | Checkouts of some owners | `status --owner acme --format=json` |
 | What fetch remembers | `fetch state show` |
 | To forget checkouts whose directory is gone | `fetch state prune` (writes the state at once; `--owner` and `--profile` narrow it) |
-| A time to contribute | `github contribution suggest`; also `contribution lookup`, `contribution histogram`, `contribution snapshot`, `contribution diff` |
+| A time to contribute | `github contribution suggest`; also `contribution lookup`, `contribution histogram`, `contribution snapshot`, `contribution diff` (two saved files work offline) |
 | maintainer in a browser on this computer | `service run`, or `brew services start octolab/tap/maintainer`, then `service open` |
 
-The subcommands of `fetch` list its flags under Global Flags but use only
-`--config`, and `state prune` also `--owner` and `--profile`; `--format` is
-ignored: `config validate` prints `ok: <path> (…)`, `state show` always prints
-JSON. Recipes:
-[references/workflows.md](references/workflows.md). Every command and flag of
-this release: [references/cli.md](references/cli.md).
+For the full command syntax read [the CLI reference](references/cli.md).
+For recipes and skill installation read [workflows](references/workflows.md).
+Run `maintainer skill info` to discover the skill names this binary supports.
+Older binaries call cli `maintainer`. Use `maintainer skill show` without a
+name for the default skill across versions.
+
+Use `--config` with fetch subcommands. When a config file is loaded, both state
+commands validate `--profile`, but only `state prune` filters by profile and owner.
+`state show` prints the entire state as JSON regardless of `--format`.
+`config validate` prints `ok: <path> (…)`.
 
 ## 4. Configuration, state and tokens
 
@@ -177,7 +182,8 @@ this release: [references/cli.md](references/cli.md).
   a remembered checkout outside the layout, or a repository GitHub no longer
   returns by id (`remote-gone`). They are never fetched, moved or deleted.
 - status rows that failed to inspect carry `error`, and the command exits `1`
-  after printing the others.
+  after printing the others. A successful scan can still return `null`
+  counts for a slow checkout. Report those as unknown, never as clean.
 
 | Code | fetch | status |
 | --- | --- | --- |

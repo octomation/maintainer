@@ -18,8 +18,7 @@ var (
 )
 
 // Check validates the skill name of the tool against the Agent Skills spec
-// and the OctoLab metadata contract and returns every problem it finds. The
-// tool's main skill is named like the tool.
+// and the OctoLab metadata contract and returns every problem it finds.
 func Check(tool, name string, fsys fs.FS) []error {
 	files, err := Files(fsys)
 	if err != nil {

@@ -1,13 +1,13 @@
 ---
 title: Use with coding agents
-description: Install the maintainer and review skills for Claude Code or Codex, keep them in step with the binary, or get them from the OctoLab catalog.
+description: Install the maintainer skills for Claude Code or Codex, keep them in step with the binary, or get them from the OctoLab catalog.
 ---
 
 # Teach your agent maintainer
 
 maintainer ships an agent skill: instructions that teach Claude Code, Codex, and other coding agents to use it well. With the skill, an agent shows you the `fetch` plan and applies it only when you agree, reads conflicts in the plan instead of trusting exit code `0`, checks your `fetch.toml` with `fetch config validate`, uses `status` offline to find uncommitted and unpushed work, and never prints your tokens.
 
-The skill covers the maintainer CLI and the workspace of checkouts it manages. It is written for one release of maintainer and travels with it. Every binary carries the skill for its own version, together with a second skill, [review](#write-review-reports), which writes review reports of a repository.
+Run `maintainer skill info` to see the names in your binary. The v0.6.2 release includes `maintainer` and [review](#write-review-reports). In builds with three skills, `cli` is the CLI guide and `release` covers releases of maintainer and Tact Reminders. For example, `maintainer skill show --skill release` prints the release checklist and links to the detailed steps.
 
 ## Install it from the binary
 
@@ -16,13 +16,13 @@ maintainer skill install --agent claude-code
 maintainer skill install --agent codex
 ```
 
-Both skills go to `~/.claude/skills/maintainer` and `~/.claude/skills/review` for Claude Code (or under `$CLAUDE_CONFIG_DIR/skills`) and to `~/.agents/skills/maintainer` and `~/.agents/skills/review` for Codex. Add `--project` to install them into the current directory instead, for one repository only, and `--skill maintainer` or `--skill review` to install one of them. This works offline, needs no token and matches your binary exactly.
+Each skill goes into its own folder under `~/.claude/skills` (or `$CLAUDE_CONFIG_DIR/skills`) for Claude Code or `~/.agents/skills` for Codex. Add `--project` to install under the current directory. To install just the CLI guide, pass `--skill cli` or the name shown by your binary. This works offline without a token.
 
-A `review` folder that another tool installed stays as it is: `install` skips it with a note and installs the maintainer skill. Only `--skill review` fails on it, as on any folder of another installer.
+If another tool already uses a folder named `review` or `release`, a default installation skips it with a note. A conflict with the CLI guide or an explicitly selected skill fails the installation and leaves the other tool’s folder intact.
 
 If you use the [catalog plugin](#or-get-it-from-the-octolab-catalog), don't install from the binary as well: the agent would load both copies.
 
-Start a new agent session. Ask for `/maintainer` in Claude Code or `$maintainer` in Codex, or just describe what you want from your checkouts: the agent loads the skill when it fits.
+Start a new session. Ask for `/cli` in Claude Code or `$cli` in Codex. When migrating a standalone installation, check the former `maintainer` folder for local edits and move it outside the skill search path after verifying the new installation. The installer leaves the old folder in place. The text output of `skill install` and `skill status` warns about standalone copies of the old skill. For a plugin, update through the plugin manager.
 
 ## Keep it in step
 
@@ -41,11 +41,11 @@ To see what your agents load, run:
 maintainer skill status
 ```
 
-It checks user and project copies of both skills for Claude Code and Codex, the `maintainer` plugins of both agents, and the legacy Codex skill directory. It reports for each copy whether it is compatible with your binary and whether its content matches the binary’s skill; for copies installed by maintainer, it also detects edits. It warns when one agent loads more than one copy of a skill, notes a plugin that lacks the review skill, and leaves a `review` folder of another tool unchecked.
+It checks user and project copies of the bundled skills for Claude Code and Codex, the `maintainer` plugins of both agents, and the legacy Codex skill directory. It reports for each copy whether it is compatible with your binary and whether its content matches the binary’s skill; for copies installed by maintainer, it also detects edits. It warns when one agent loads more than one copy of a skill, notes missing and extra plugin skills, and skips standalone skills of other tools, including unrelated folders named `cli`.
 
 A binary built from an untagged commit, whose version is `dev` or a pseudo-version such as `v0.6.2-0.20261126121749-fbe59efd127f`, sometimes with `+dirty` at the end, names no release: `skill status` reports `compatibility unknown` for each copy and does not fail on it.
 
-It exits with `1` when a copy is incompatible or was edited after maintainer installed it. `--exact` also fails on content that differs from the bundled skills and on a plugin that does not hold exactly the binary’s skills. Use `maintainer skill status --agent claude-code,codex --exact` to require a matching maintainer skill for both agents: without `--agent`, finding no copies is not an error. A missing review skill outside a plugin is a note; `--skill review` requires it too.
+It exits with `1` when a copy is incompatible or was edited after maintainer installed it. `--exact` also fails on content that differs from the bundled skills and on a plugin that does not hold exactly the binary’s skills. Use `maintainer skill status --agent claude-code,codex --exact` to require a matching CLI skill for both agents: without `--agent`, finding no copies is not an error. Missing optional skills outside a plugin produce a note. With `--agent`, add `--skill review` to require review instead of the CLI guide.
 
 ```text
 $ maintainer skill status --agent claude-code
@@ -59,7 +59,7 @@ Claude Code plugin: maintainer@octolab ~/.claude/plugins/cache/octolab/maintaine
   skill 0.6.2, compatible with this binary, same as this release, installed by another tool
 ```
 
-`maintainer skill show` prints the maintainer skill and `--skill review` the other one, `maintainer skill info` gives the version and digest of each, and `maintainer skill export -o <dir>` writes both to any other directory, as `<dir>/maintainer` and `<dir>/review`.
+`maintainer skill show` prints the CLI guide. Use `--skill review` to read the review instructions. `maintainer skill info` lists versions and digests. `maintainer skill export -o <dir>` writes one folder per skill.
 
 ## Write review reports
 
@@ -75,7 +75,7 @@ The skill reads only these two folders.
 
 ## Or get it from the OctoLab catalog
 
-The [octolab/skills](https://github.com/octolab/skills) catalog holds the skills of the latest stable maintainer release in one plugin, `maintainer`, next to the skills of other OctoLab tools: the agents load them as `maintainer:maintainer` and `maintainer:review`. Use it if you prefer your agent’s own plugin manager.
+The [octolab/skills](https://github.com/octolab/skills) catalog holds the skills of the latest stable maintainer release in one plugin, `maintainer`, next to the skills of other OctoLab tools: the plugin with three skills exposes `maintainer:cli`, `maintainer:review` and `maintainer:release`. In v0.6.2 the CLI guide is `maintainer:maintainer`. Use it if you prefer your agent’s own plugin manager.
 
 | Agent | Install | Update |
 | --- | --- | --- |
@@ -83,7 +83,7 @@ The [octolab/skills](https://github.com/octolab/skills) catalog holds the skills
 | Codex | `codex plugin marketplace add octolab/skills`, then `codex plugin add maintainer@octolab` | `codex plugin marketplace upgrade octolab`, then `codex plugin add maintainer@octolab` |
 | Any, with the [skills CLI](https://skills.sh/) | `npx skills add octolab/skills --skill maintainer -a claude-code -a codex -g` | `npx skills update` |
 
-The catalog follows the latest release, so an update can bring a skill newer than your binary. Each release is also tagged `maintainer--v0.6.2` in the catalog: `npx skills add 'octolab/skills#maintainer--v0.6.2' --skill maintainer` stays on that release. A `#maintainer--v0.6.2` suffix on `claude plugin marketplace add` pins the whole catalog.
+The skills CLI example selects the v0.6.2 name. When the catalog lists `cli`, use `npx skills add octolab/skills/plugins/maintainer --skill cli -a claude-code -a codex -g`. The plugin path selects the right copy if another plugin also calls a skill `cli`. The catalog follows the latest release, so an update can bring a skill newer than your binary. Each release is also tagged `maintainer--v0.6.2` in the catalog: `npx skills add 'octolab/skills#maintainer--v0.6.2' --skill maintainer` stays on that release. A `#maintainer--v0.6.2` suffix on `claude plugin marketplace add` pins the whole catalog.
 
 ## When versions differ
 

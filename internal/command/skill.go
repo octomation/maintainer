@@ -96,8 +96,8 @@ func skillCommand(list ...fs.FS) *cobra.Command {
 		Use:   "skill",
 		Short: "show or install the agent skills for this release",
 		Long: "Shows or installs the agent skills for this release.\n\n" +
-			"The maintainer skill teaches coding agents such as Claude Code and Codex to\n" +
-			"use maintainer; the review skill writes review reports in a fixed form. Both\n" +
+			"The cli skill guides CLI use, review checks structured reports, release\n" +
+			"guides releases of maintainer and Tact Reminders. All three\n" +
 			"ship inside the binary and match its version. These commands work offline,\n" +
 			"need no token and never read .env.",
 		// Overrides the root hook: no .env, no token, no GitHub.
@@ -204,11 +204,11 @@ func skillExportCommand(load func() ([]bundle, error)) *cobra.Command {
 		Use:   "export",
 		Short: "write the skills into a directory",
 		Long: "Write the skills into a directory, each into a folder named after it, with an\n" +
-			"ownership marker next to its SKILL.md: -o skills writes skills/maintainer and\n" +
-			"skills/review.\n\n" +
+			"ownership marker next to its SKILL.md: -o skills writes skills/cli, skills/review,\n" +
+			"and skills/release.\n\n" +
 			"A new or empty folder is written. --replace replaces a copy that maintainer\n" +
-			"installed and nobody changed since; any other folder is left alone. A review\n" +
-			"folder of another tool is skipped unless --skill names review. A directory\n" +
+			"installed and nobody changed since; any other folder is left alone. An extra skill\n" +
+			"of another tool is skipped unless named by --skill. A directory\n" +
 			"that holds a skill itself is refused: pass the directory that holds it.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -309,8 +309,8 @@ func skillInstallCommand(load func() ([]bundle, error)) *cobra.Command {
 			"Writes ~/.claude/skills/<skill> (or $CLAUDE_CONFIG_DIR/skills/<skill>) for\n" +
 			"Claude Code and ~/.agents/skills/<skill> for Codex; with --project, the same\n" +
 			"under the current directory. After upgrading maintainer, run it again with\n" +
-			"--replace. A directory from another installer is left alone; a review\n" +
-			"directory of another tool is skipped unless --skill names review.",
+			"--replace. A directory from another installer is left alone; an extra skill\n" +
+			"of another tool is skipped unless named by --skill.",
 		Example: `  maintainer skill install --agent claude-code
   maintainer skill install --agent claude-code,codex --replace
   maintainer skill install --agent codex --skill review`,
@@ -334,6 +334,7 @@ func skillInstallCommand(load func() ([]bundle, error)) *cobra.Command {
 				return err
 			}
 			out, named := cmd.OutOrStdout(), cmd.Flags().Changed("skill")
+			warnLegacyCLI(out, env, agents, picked)
 			// loaded holds, per agent of the run, the skills it can load now.
 			var (
 				failed bool
@@ -402,10 +403,10 @@ func skillStatusCommand(load func() ([]bundle, error)) *cobra.Command {
 			"Looks in the user's and the project's skills of Claude Code and Codex, and\n" +
 			"in their maintainer plugins. Fails when a copy is incompatible with this\n" +
 			"binary, was changed after maintainer installed it, or no copy exists for a\n" +
-			"requested --agent: of the maintainer skill, or of a skill --skill names.\n" +
+			"requested --agent: of the cli skill, or of a skill --skill names.\n" +
 			"With --exact, also when a copy differs from this release or a plugin does\n" +
-			"not hold exactly the skills of this binary. Duplicate copies, a review\n" +
-			"folder of another tool and a missing review skill are only reported.\n" +
+			"not hold exactly the skills of this binary. Duplicate copies, a skill\n" +
+			"of another tool and missing optional skills are only reported.\n" +
 			"A dev or pseudo-version binary leaves compatibility unknown.",
 		Args: cobra.NoArgs,
 		RunE: func(cmd *cobra.Command, args []string) error {
@@ -438,7 +439,7 @@ func skillStatusCommand(load func() ([]bundle, error)) *cobra.Command {
 				for _, loc := range skill.Locations(env, main.tool, b.name) {
 					switch {
 					case !contains(agents, loc.Agent):
-					case b.name != main.name && loc.Scope != "plugin" && !skill.OfTool(loc.Path, main.tool):
+					case loc.Scope != "plugin" && !skill.OfTool(loc.Path, main.tool):
 						foreign = append(foreign, loc)
 					default:
 						copies = append(copies, skill.Inspect(loc, b.digest, buildinfo.Version))
@@ -467,7 +468,7 @@ func skillStatusCommand(load func() ([]bundle, error)) *cobra.Command {
 					gaps = append(gaps, g)
 				}
 			}
-			// A requested agent needs the maintainer skill and the skills
+			// A requested agent needs the cli skill and the skills
 			// --skill names; other skills it lacks are only reported.
 			required := []string{main.name}
 			if cmd.Flags().Changed("skill") {
@@ -482,6 +483,7 @@ func skillStatusCommand(load func() ([]bundle, error)) *cobra.Command {
 					}
 				}
 			} else {
+				warnLegacyCLI(out, env, agents, picked)
 				printStatus(out, picked, required, env, copies, foreign, gaps, agents)
 			}
 			return statusError(copies, gaps, agents, required, exact, cmd.Flags().Changed("agent"))
@@ -492,6 +494,21 @@ func skillStatusCommand(load func() ([]bundle, error)) *cobra.Command {
 	command.Flags().BoolVar(&exact, "exact", false, "also fail when a copy differs from this release or a plugin lacks a skill")
 	command.Flags().BoolVar(&asJSON, "json", false, "print one JSON record per copy")
 	return &command
+}
+
+// warnLegacyCLI leaves pre-rename installations untouched. Plugin
+// contents are checked separately as a set, including the old name.
+func warnLegacyCLI(out io.Writer, env skill.Env, agents []string, picked []bundle) {
+	for _, b := range picked {
+		if b.name != "cli" {
+			continue
+		}
+		for _, loc := range skill.Locations(env, b.tool, b.tool) {
+			if loc.Scope != "plugin" && contains(agents, loc.Agent) && skill.OfTool(loc.Path, b.tool) {
+				_, _ = fmt.Fprintf(out, "%s: old maintainer skill at %s; check for edits and move it outside the skills directory after verifying cli.\n", agentNames[loc.Agent], loc.Path)
+			}
+		}
+	}
 }
 
 func printStatus(out io.Writer, picked []bundle, required []string, env skill.Env,

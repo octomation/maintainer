@@ -173,7 +173,7 @@ flowchart TB
   is uploaded, and the `hub` job skips it, so the showcases keep stable
   releases only.
 - **The agent skills ship with the release.** Every directory of `skills/`
-  with a `SKILL.md`, `skills/maintainer/` and `skills/review/`, is embedded
+  with a `SKILL.md`, including cli, review and release, is embedded
   in the binary and packed into every archive; `release.mjs skill` checks that
   the source, the archives and `maintainer skill info` hold the same skills
   with the same digests, and `release.mjs check` that the `metadata.version`

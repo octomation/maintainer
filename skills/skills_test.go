@@ -21,7 +21,7 @@ import (
 
 const reference = "references/cli.md"
 
-var maintainer = os.DirFS("maintainer")
+var maintainer = os.DirFS("cli")
 
 func TestSkill(t *testing.T) {
 	for _, name := range skills.Names {
@@ -43,7 +43,7 @@ func TestEmbedded(t *testing.T) {
 		}
 	}
 	assert.ElementsMatch(t, found, skills.Names)
-	assert.Equal(t, "maintainer", skills.Names[0])
+	assert.Equal(t, []string{"cli", "review", "release"}, skills.Names)
 	for i, name := range skills.Names {
 		want, err := skill.Digest(os.DirFS(name))
 		require.NoError(t, err, name)

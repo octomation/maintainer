@@ -32,6 +32,7 @@ jobs:
               | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | sort -V | tail -n 1)
           fi
           [ -n "$TAG" ] || { echo "::error::no stable vX.Y.Z release"; exit 1; }
+          [[ "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "::error::expected a stable vX.Y.Z tag"; exit 1; }
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
   links:
     name: Links
@@ -71,14 +72,14 @@ jobs:
       # hub:link:skills v1
       - name: Link skills
         continue-on-error: true
-        uses: octomation/skills-action@5a07de8602c9db6258f7ff9df641c635677c15a1 # v0.6.0
+        uses: octomation/skills-action@906953f91edd5919b29e5ff4e3f4613bc0440835 # v0.6.1
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
           link-file: .hub-links/skills.json
           catalog-repository: octolab/skills
           tool: maintainer
-          extra-skills: review
+          skills: cli review release
       # /hub:link:skills
       # hub:link:vanity v1
       # link gives the facts of the module for the vanity showcase it names;
@@ -220,7 +221,7 @@ jobs:
           owner: octolab
           repositories: skills
       - name: Publish skills
-        uses: octomation/skills-action@5a07de8602c9db6258f7ff9df641c635677c15a1 # v0.6.0
+        uses: octomation/skills-action@906953f91edd5919b29e5ff4e3f4613bc0440835 # v0.6.1
         with:
           command: publish
           tag: ${{ needs.tag.outputs.tag }}
@@ -228,7 +229,7 @@ jobs:
           catalog-repository: octolab/skills
           token: ${{ steps.hub-token.outputs.token }}
           tool: maintainer
-          extra-skills: review
+          skills: cli review release
           platforms: macos linux
           embedded: 'true'
           guide: https://maintainer.octolab.org/agents/

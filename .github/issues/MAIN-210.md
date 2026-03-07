@@ -16,8 +16,8 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-28T17:51:14Z
-updatedAt: 2026-12-29T10:43:33Z
-lastEditedAt: 2026-12-29T10:43:33Z
+updatedAt: 2026-12-29T11:02:46Z
+lastEditedAt: 2026-12-29T11:02:46Z
 closedAt: null
 ---
 
@@ -46,7 +46,7 @@ Use the released skills-action v0.6.1 and Hugs v0.3.1 to keep the primary skill 
 
 [skills-action#2](https://github.com/octomation/skills-action/issues/2) kept the original main skill and added optional skills to preserve existing plugins, source paths and digests. [Catalog issue #4](https://github.com/octolab/skills/issues/4) applied it to maintainer. A [Hugs bundle](https://github.com/octolab/skills/tree/main/plugins/hugs) is a separate unversioned plugin assembled from published copies. It adds its own index skill. The maintainer plugin must retain its release provenance and match the binary byte for byte.
 
-Verify the new version and a replay of an older tag. In both cases the plugin stays maintainer and its catalog ref stays maintainer--vX.Y.Z. A standalone install by skill name must select the maintainer plugin path to avoid collisions.
+Verify the new release under the maintainer plugin and the maintainer--vX.Y.Z catalog ref. A standalone install by skill name must select the maintainer plugin path to avoid collisions.
 
 ## Out of scope
 

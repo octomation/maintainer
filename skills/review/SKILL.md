@@ -68,14 +68,14 @@ Steps 1–10 are yours. Steps 11–13 are the owner's.
 | # | Step | Action | Output |
 | --- | --- | --- | --- |
 | 1 | Request | Take the mode and the target. Without a target, use the default target of the mode. | Mode and target |
-| 2 | Scope | Read the inputs of the project. Resolve the revision and the target. Count the items (M) and the lines. Record the tree digest. Run `new`. | Report file, M, lines, digest |
+| 2 | Scope | Read the inputs of the project. Resolve the revision and the target. Count the items (M) and the lines. Record the Git status fingerprint. Run `new`. | Report file, M, lines, fingerprint |
 | 3 | Gates | Run the gates of the mode. Gates must not write to tracked files. | Gate results |
 | 4 | Hunt | Apply lenses 2–6 of the mode in order. | Candidates |
 | 5 | Verify | Reproduce or inspect each candidate. Drop the rest. | Verified candidates |
 | 6 | Match | Search the issues of the project by path and by key term for each candidate. | `Tracked` cells, `Accepted` codes |
 | 7 | Rate | Set the severity from the matrix. Sort. Number. | Findings table |
 | 8 | Write | Fill the template. Obey `references/language.md`. | Filled report |
-| 9 | Check | Run `check`. Correct the report until the check passes. Compare the tree digest with step 2. | Exit 0, same digest |
+| 9 | Check | Run `check`. Correct the report until the check passes. Compare the Git status fingerprint with step 2. | Exit 0, same fingerprint |
 | 10 | Hand over | Print the lines that `check` prints. The report is frozen. | Hand-over lines |
 | 11 | Triage (owner) | For each finding: fix now, make an issue, or accept it. | Backlog changes |
 | 12 | Publish (owner) | Private report: when each finding is closed, run the `Publish:` line and push. | Public report |
@@ -102,7 +102,7 @@ Step 13: a fixed finding is absent. A tracked finding stays visible until its is
 Commands, from the repository root. `<skill-dir>` is the folder of this file.
 
 ```sh
-git status --porcelain -- . ':!.github/reports' | shasum
+git status --porcelain -- . ':!.github/reports' | git hash-object --stdin
 python3 <skill-dir>/scripts/review.py new <code|issue|security> --model <model>
 python3 <skill-dir>/scripts/review.py check <report>
 python3 <skill-dir>/scripts/review.py status
@@ -110,16 +110,16 @@ python3 <skill-dir>/scripts/review.py check --published <report>
 python3 <skill-dir>/scripts/review.py alerts
 ```
 
-- Tree digest: the first command. Run it in step 2 and in step 9. The two results must be equal.
+- Run the first command in steps 2 and 9. It detects changes to status entries only. An already modified file can change again without affecting this fingerprint. Record HEAD and compare the content of dirty and untracked target files separately. If the target changes during the review, identify affected findings and repeat their checks before handover. Never reset someone else’s changes.
 - `<model>`: the provider's model id with the real reasoning level as a suffix, such as `claude-opus-5.5-medium`.
 - `new` prints the path of the report. It refuses to overwrite a file.
 - `check` prints one line for each error: `<file>:<line>: <rule>: <message>`.
 - `check` uses no network and changes no file.
 - `status` prints the state of each private report and of each published report that the publication rule applies to.
-- With a mirror, `status` reads the reports and `.github/issues/`. It uses no network and changes no file.
-- Without a mirror, `status` and `check --published` read the issues with `gh`.
+- With at least one matching `.github/issues/<PREFIX>-<n>.md` file, `status` reads the reports and `.github/issues/`. It uses no network and changes no file.
+- Without a matching file, even in an existing directory, `status` and `check --published` use `gh` when they need issues.
 - If `gh` is absent, not signed in or cannot read an issue, the report stays private.
-- `status` exits 1 when a report in `.github/reports/` breaks the publication rule or when it cannot read the issues.
+- `status` exits 1 when a report in `.github/reports/` breaks the publication rule or its issue lookup fails. A private report can stay blocked on an issue lookup even with exit 0. Read its status lines and require the explicit `Publish:` line before handing it to the owner.
 - `check --published` applies the publication rule to one report. It refuses a report with a finding that is not closed.
 - `check` without `--published` is the check of step 9. After the hand-over, test a private report only with `status` or `check --published`.
 - `alerts` reads the security alerts of the repository on GitHub with `gh api`. Security mode runs it in step 3. See `references/security.md`, GitHub alerts.
@@ -131,7 +131,7 @@ python3 <skill-dir>/scripts/review.py alerts
 - `check` gives a `privacy` error for a report in `.agents/reports/` that Git does not ignore.
 - If `new` refuses, tell the owner to add `.agents/reports/` to `.gitignore` or `.git/info/exclude`. Do not add it yourself.
 - A code or issue finding that an attacker can use makes the report private.
-- Before you write that finding, move the report to `.agents/reports/` with the same file name.
+- Before writing that finding, verify that Git ignores the destination with `git check-ignore` and that no report exists there. Move the report to `.agents/reports/` with the same file name. If either check fails, stop before writing sensitive details and tell the owner what blocked the move.
 - A private report stays private until each of its findings is closed. See `references/report.md`, Publication.
 - Never move a report to `.github/reports/` yourself. Only the owner publishes: he runs the `Publish:` line and pushes.
 - The `Publish:` line tests the report with `check --published`. Then it moves the file unchanged.

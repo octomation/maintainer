@@ -178,8 +178,8 @@ jobs:
           "$binary" skill install --agent claude-code,codex
           "$binary" skill status --agent claude-code,codex --exact
           "$binary" skill status --agent claude-code,codex --exact --json | jq -se '
-            length == 4
-            and ([.[] | [.agent, .skill]] | sort) == [["claude-code", "maintainer"], ["claude-code", "review"], ["codex", "maintainer"], ["codex", "review"]]
+            ([.[] | [.agent, .skill]] | sort) ==
+              [("claude-code", "codex") as $agent | ("cli", "release", "review") | [$agent, .]]
             and all(.[]; .scope == "user" and .release_match == "exact"
               and .integrity == "intact" and .ownership == "maintainer")'
 
@@ -281,7 +281,7 @@ jobs:
             version="$(awk '
               NR > 1 && /^---[[:space:]]*$/ { exit }
               /^  version:/ { gsub(/["\047]/, "", $2); print $2; exit }
-            ' skills/maintainer/SKILL.md)"
+            ' skills/cli/SKILL.md)"
             if [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+- ]]; then
               enabled=false
             fi
@@ -289,12 +289,12 @@ jobs:
           echo "enabled=$enabled" >> "$GITHUB_OUTPUT"
       - name: Check skills
         if: ${{ !cancelled() && steps.skills-check.outputs.enabled == 'true' }}
-        uses: octomation/skills-action@5a07de8602c9db6258f7ff9df641c635677c15a1 # v0.6.0
+        uses: octomation/skills-action@906953f91edd5919b29e5ff4e3f4613bc0440835 # v0.6.1
         with:
           command: check
           event-file: ${{ github.event_path }}
           tool: maintainer
-          extra-skills: review
+          skills: cli review release
           platforms: macos linux
           embedded: 'true'
           guide: https://maintainer.octolab.org/agents/

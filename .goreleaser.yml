@@ -6,7 +6,8 @@ archives:
   - id: maintainer
     files:
       - LICENSE
-      - skills/maintainer/**
+      - skills/cli/**
+      - skills/release/**
       - skills/review/**
     formats: [tar.gz]
     name_template: "{{.ProjectName}}_{{.Version}}_{{.Os}}-{{.Arch}}"

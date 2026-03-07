@@ -20,9 +20,8 @@ not read; use it only with `--config` and the user's go-ahead.
 ## Plan, review, apply
 
 ```sh
-maintainer fetch
-maintainer fetch --format=json | jq '.summary'
-maintainer fetch --format=json | jq '.actions[] | select(.kind == "conflict" or .kind == "orphan")'
+set -o pipefail
+maintainer fetch --format=json | jq '.summary, (.actions[] | select(.kind != "noop" and .kind != "fetch"))'
 ```
 
 Summarize the plan for the user: how many clones, moves, remote updates and
@@ -43,9 +42,11 @@ For checkouts already laid out as `<root>/{public,private,internal}/<owner>/<rep
 
 ```sh
 maintainer fetch --config ~/.config/maintainer/fetch.toml
+# After approval:
 maintainer fetch --config ~/.config/maintainer/fetch.toml --apply
-maintainer fetch --config ~/.config/maintainer/fetch.toml --apply
-maintainer fetch state show | jq '.repos | length'
+# Recheck for moves and seek approval before applying them.
+maintainer fetch --config ~/.config/maintainer/fetch.toml
+maintainer fetch state show --config ~/.config/maintainer/fetch.toml | jq '.repos | length'
 ```
 
 The first apply adopts existing checkouts and clones missing repositories; the
@@ -79,14 +80,18 @@ default state file; the token comes from `GITHUB_TOKEN`.
 
 ```sh
 maintainer status --format=plain
-maintainer status --owner acme --format=json | jq '.[] | select(.changed_files > 0 or .untracked > 0) | {repository, path}'
+maintainer status --owner acme --format=json | jq -c '.[] | select(.changed_files != 0 or .untracked != 0 or .error) | {repository, path, changed_files, untracked, error}'
 maintainer status --format=json | jq -c '.[] | select(.ahead > 0) | {repository, branch, ahead}'
 maintainer status --format=json | jq -c '.[] | select(.push_locked) | {repository, path}'
 maintainer status --root ~/Development --format=plain
 ```
 
 status reads no network: ahead and behind come from the last fetch. A row
-with `error` failed to inspect; the others are complete. `--root` overrides
+with `error` failed to inspect. Report null counts separately as unknown.
+Even a successful run can return them for slow checkouts. Keep the exit
+code when filtering output (use `set -o pipefail` in Bash or Zsh).
+For several filters, save one snapshot in a private temporary file and
+run jq against it so all counts refer to the same scan. `--root` overrides
 `workspace.root` for one run.
 
 ## Keep a checkout outside the tree
@@ -123,10 +128,11 @@ maintainer github contribution suggest --short
 maintainer github contribution histogram 2026-10
 maintainer github contribution snapshot 2026 > snap.json
 maintainer github contribution diff snap.json 2026
-git commit --date="$(maintainer github contribution suggest --short)"
+maintainer github contribution diff before.json after.json
 ```
 
-These read the calendar of the token's owner and need a token even for a
+Compare two existing snapshot files offline. A year in either argument
+queries GitHub. Live queries read the token owner's calendar even for a
 public profile. They take it only from `GITHUB_TOKEN` in the environment,
 never from a `fetch.toml` profile. The days match the profile's calendar of
 the year in any time zone, and a repeated run reads only the months that
@@ -141,7 +147,7 @@ day off because GitHub gives no date for some of their contributions.
 
 ## Install and update this skill
 
-The binary carries this skill and the review skill for its own version:
+The binary carries cli, review and release for its own version:
 
 ```sh
 maintainer skill info
@@ -149,16 +155,23 @@ maintainer skill status
 maintainer skill install --agent claude-code,codex
 ```
 
-`status` lists every copy of both skills that the agents load: the user's
+`status` lists copies of the bundled skills that the agents load: the user's
 and the project's skills of Claude Code and Codex, their `maintainer`
 plugins and the legacy Codex directory. For each copy it reports whether it
 is compatible with the binary, whether it is the same as this release, and
 who installed it; a plugin copy says `plugin: maintainer@<catalog>`. It exits
 `1` when a copy is incompatible, was changed after maintainer installed it,
-or, for a requested `--agent`, is missing; with `--exact`, also when a copy
-differs from this release or a plugin does not hold both skills. Two copies
-of one skill for one agent are only a warning, and so is a missing review
+or a requested `--agent` lacks the selected `--skill` (cli by default).
+With `--exact`, a different digest or a different set of plugin skills
+also fails the check. The plugin set check always covers all skills.
+An ambiguous Codex cache also fails `--exact`. Two copies
+of one skill for one agent are only a warning, and so is a missing optional
 skill outside a plugin. Usage errors exit `2`.
+
+When upgrading a standalone copy from the old `maintainer` name, verify
+the new cli copy and check the old directory for edits. Preserve any
+changes before moving the old copy outside the agent’s discovery paths
+with the owner’s permission. Never delete another tool’s skill.
 
 Update a copy where it came from. A plugin copy is updated by the agent's
 plugin manager: `claude plugin update maintainer@octolab`, or
@@ -168,8 +181,8 @@ replaced after upgrading the binary with `install --replace`, which writes
 `~/.claude/skills/<skill>` for Claude Code and `~/.agents/skills/<skill>` for
 Codex, or the same under the current directory with `--project`. Don't
 install from the binary next to a plugin: the agent loads both. `install`
-leaves directories of other installers alone and skips a review skill of
-another tool; `--skill` picks one skill. `maintainer skill export -o skills`
-writes `skills/maintainer` and `skills/review` into any other directory, and
+leaves directories of other installers alone and skips optional skills of
+other tools unless explicitly selected; `--skill` picks one skill. `maintainer skill export -o skills`
+writes one directory per skill under `skills/`, and
 `maintainer skill show --file references/cli.md` prints one of this skill's
 files.
