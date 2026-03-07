@@ -1,6 +1,6 @@
-> # 👨‍🔧 I'm a maintainer
->
-> Contribution assistant for open source projects.
+# 👨‍🔧 I'm a maintainer
+
+Maintainer helps you track GitHub contributions, find repositories across multiple owners and keep local checkouts up to date.
 
 [![Build][build.icon]][build.page]
 [![Documentation][docs.icon]][docs.page]

@@ -65,7 +65,7 @@ test('preflight refuses missing App credentials and hands the tap to the token s
   assert.equal(missing.status, 1)
   assert.match(missing.stderr, /OCTOLAB_RELEASER_CLIENT_ID is empty/)
   assert.match(missing.stderr, /OCTOLAB_RELEASER_KEY is empty/)
-  assert.match(missing.stderr, /installed on octolab\/homebrew-tap, octolab\/skills, octolab\/vanity, octolab\/install only/)
+  assert.match(missing.stderr, /installed on octolab\/homebrew-tap, octolab\/skills, octolab\/vanity, octolab\/install, octolab\/changelog, octopot\/kamil\.samigullin\.info only/)
   assert.equal(existsSync(output), false)
   withEnv({ GITHUB_OUTPUT: output, OCTOLAB_RELEASER_CLIENT_ID: 'Iv1.fixture', OCTOLAB_RELEASER_KEY: 'fixture' })
   const ready = run('preflight')
@@ -81,7 +81,7 @@ test('smoke requires an og:image on the site', async () => {
     const html = (status, body) => { res.writeHead(status, { 'content-type': 'text/html' }); res.end(body) }
     if (req.url === '/') return html(200, `<link href="/_next/static/a.css"><script src="/_next/static/b.js"></script>${og}`)
     if (req.url.startsWith('/_next/static/')) { res.writeHead(200); return res.end() }
-    if (req.url === '/og.png') { res.writeHead(200, { 'content-type': 'image/png' }); return res.end() }
+    if (req.url === '/thumb.png') { res.writeHead(200, { 'content-type': 'image/png' }); return res.end() }
     if (req.url === '/changelog/') return html(200, 'changelog')
     html(404, '<script src="/_next/static/b.js"></script>')
   })
@@ -100,7 +100,7 @@ test('smoke requires an og:image on the site', async () => {
     const missing = await smoke()
     assert.equal(missing.status, 1)
     assert.match(missing.stderr, /no og:image/)
-    og = `<meta property="og:image" content="${site}og.png"/>`
+    og = `<meta property="og:image" content="${site}thumb.png"/>`
     const present = await smoke()
     assert.equal(present.status, 0, present.stderr)
   } finally {

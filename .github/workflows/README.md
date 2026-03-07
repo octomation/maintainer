@@ -4,8 +4,8 @@
 | --- | --- | --- | --- |
 | [ci](#ci) | Continuous integration | PR and push to main (Go files, config schema, `skills/`, release config, hub metadata), `v*` tag, manual | Lint, tests, coverage to Codecov, vulnerabilities, release config, hub checks |
 | [cd](#cd) | Continuous delivery | `v*` tag, manual | Check the tag, test, publish the GitHub release, then call [cd.hub.yml](cd.hub.yml) for stable tags; a snapshot on manual runs |
-| [hubs](#hubs) | Hubs | called by `cd.yml`, manual | Link and publish stable releases to `octolab/homebrew-tap`, `octolab/install`, `octolab/skills` and `octolab/vanity` |
-| [docs](#docs) | Documentation delivery | PR and push to main (`docs/`), manual, reusable | Build the site; deploy it to Pages from main |
+| [hubs](#hubs) | Hubs | called by `cd.yml`, manual | Link and publish stable releases to `octolab/homebrew-tap`, `octolab/install`, `octolab/skills`, `octolab/vanity`, `octolab/changelog` and `octopot/kamil.samigullin.info` |
+| [docs](#docs) | Documentation delivery | PR and push to main (`docs/` or `.github/hugs.json`), manual, reusable | Build the site; deploy it to Pages from main |
 | [tools](#tools) | Tools validation | PR and push to main (`tools/`), monthly, manual | Install the tools module, check generated code and tool vulnerabilities |
 | [doctor](#doctor) | Repository doctor | daily, manual | Compare the repository with GitHub and explain fixes |
 | [caches](#caches) | Workflow caches cleanup | monthly, manual, reusable | Delete all Actions caches |
@@ -25,7 +25,7 @@ flowchart LR
   cron([schedule]) --> tools & doctor & caches & runs & stale & warmup & pulls
   caches -- completed --> warmup
   dev -- PR closed --> pulls
-  cd --> release[(GitHub release)] & tap[(Homebrew tap)] & catalog[(octolab/skills)] & modules[(octolab/vanity)] & installer[(octolab/install)]
+  cd --> release[(GitHub release)] & tap[(Homebrew tap)] & catalog[(octolab/skills)] & modules[(octolab/vanity)] & news[(octolab/changelog)] & personal[(octopot/kamil.samigullin.info)] & installer[(octolab/install)]
   docs --> pages[(GitHub Pages)]
 ```
 
@@ -49,7 +49,7 @@ flowchart LR
 
 | Secret | Used by | Purpose |
 | --- | --- | --- |
-| `OCTOLAB_RELEASER_CLIENT_ID` | cd, cd.hub, doctor | Client ID of the GitHub App "OctoLab Releaser" that publishes the Formula to `octolab/homebrew-tap`, the installer to `octolab/install`, the skills to `octolab/skills` and the module entry to `octolab/vanity` |
+| `OCTOLAB_RELEASER_CLIENT_ID` | cd, cd.hub, doctor | Client ID of the GitHub App "OctoLab Releaser" that publishes the Formula to `octolab/homebrew-tap`, the installer to `octolab/install`, the skills to `octolab/skills`, the module entry to `octolab/vanity` and both changelog announcements |
 | `OCTOLAB_RELEASER_KEY` | cd, cd.hub, doctor | Private key of that App |
 | `SLACK_WEBHOOK` | all but doctor and pulls | Notifications, optional |
 
@@ -64,10 +64,11 @@ Nothing here is stored in the repository, so a fresh repository or a fork needs 
    private key of the GitHub App "OctoLab Releaser", owned by `octolab`, with
    no webhook and Repository permissions → Contents: Read and write and
    Variables: Read, installed on `octolab/homebrew-tap`, `octolab/skills`,
-   `octolab/vanity` and `octolab/install`. Save both as secrets of the
+   `octolab/vanity`, `octolab/install`, `octolab/changelog` and
+   `octopot/kamil.samigullin.info`. Save both as secrets of the
    `octomation` organization available to this repository. The release itself
    uses the workflow token. Each showcase admits this repository by its id in
-   its `PUB_*` variable (`PUB_BREW`, `PUB_INSTALL`, `PUB_SKILLS`, `PUB_VANITY`)
+   its `PUB_*` variable (`PUB_BREW`, `PUB_INSTALL`, `PUB_SKILLS`, `PUB_VANITY`, `PUB_CHANGELOG`)
    and tracks ownership in `ownership.yml`.
 3. Branch protection of main: require signed commits; `.github/settings.yml`
    cannot set it.
@@ -125,7 +126,7 @@ flowchart TB
   publish --> formula[upload homebrew artifact]
   publish --> archives[check the skill in the archives]
   formula & archives --> hub[hub: cd.hub.yml, stable tags only]
-  hub --> tap[(octolab/homebrew-tap)] & installer[(octolab/install)] & catalog[(octolab/skills)] & modules[(octolab/vanity)]
+  hub --> tap[(octolab/homebrew-tap)] & installer[(octolab/install)] & catalog[(octolab/skills)] & modules[(octolab/vanity)] & news[(octolab/changelog)] & personal[(octopot/kamil.samigullin.info)]
   hub --> notify[notify]
 ```
 
@@ -187,17 +188,24 @@ flowchart TB
 
 [cd.hub.yml](cd.hub.yml) links and publishes a stable release to the four
 OctoLab showcases (`octolab/homebrew-tap`, `octolab/install`, `octolab/skills`,
-and `octolab/vanity`) under Contract 1 of Hugs.
+and `octolab/vanity`) under Contract 1 of Hugs. The changelog matrix also
+announces it on `octolab/changelog` and `octopot/kamil.samigullin.info`.
+The other cards link to the OctoLab entry. CI checks the latest stable
+note, and CD checks the tagged note and picture before GoReleaser runs.
+Retry a failed matrix row independently. To recover a missing announcement
+after correcting the workflow, dispatch `cd.hub.yml` on main with the original
+stable tag. Verify both live sites without moving the tag.
 
 - Called by [cd.yml](cd.yml) after a stable GitHub release is published, or run
   by hand (`workflow_dispatch`, empty tag meaning the latest stable `vX.Y.Z`)
-  to refresh showcase cards without a new release.
+  to refresh showcase cards without a new release. Check, link and publish use
+  the same ordered list, `cli review release`.
 - The `links` job collects each channel's `#*Ref` JSON into `.hub-links/*.json`
   and merges them into the array every publisher records as its `neighbors`.
-- Each publisher job (`brew`, `install`, `skills`, `vanity`) mints its own
+- Each publisher job (`brew`, `install`, `skills`, `vanity`, both `changelog` rows) mints its own
   GitHub App token scoped to its target showcase without `permission-*` inputs
   so the token inherits both `Contents: write` and `Variables: read` (for
-  `PUB_BREW`, `PUB_INSTALL`, `PUB_SKILLS`, `PUB_VANITY`), and can be rerun
+  `PUB_BREW`, `PUB_INSTALL`, `PUB_SKILLS`, `PUB_VANITY`, `PUB_CHANGELOG`), and can be rerun
   independently on failure. `bin/install` remains the frozen godownloader script
   that published notes up to v0.6.1 link; nothing regenerates it.
 
@@ -258,7 +266,7 @@ flowchart LR
 
 ```mermaid
 flowchart LR
-  doctor[compare with GitHub: default branch, workflows, Pages, site smoke test, go.octolab.org imports, secrets, tool pins, goreleaser config] --> preflight[check release secrets] --> token[mint the tap token] & catalog[mint the catalog token] & vanity[mint the vanity token] & installer[mint the installer token]
+  doctor[compare with GitHub: default branch, workflows, Pages, site smoke test, go.octolab.org imports, secrets, tool pins, goreleaser config] --> preflight[check release secrets] --> token[mint the tap token] & catalog[mint the catalog token] & vanity[mint the vanity token] & installer[mint the installer token] & news[mint the changelog token] & personal[mint the personal site token]
 ```
 
 - Daily and manual: a Pages domain change triggers no workflow, so a site
@@ -272,7 +280,7 @@ flowchart LR
 - The workflow token cannot list secrets, so they show as `unverified` there;
   the preflight step checks the ones a release needs, minting the tap and
   catalog tokens proves the App is still installed on `octolab/homebrew-tap`,
-  `octolab/install`, `octolab/skills` and `octolab/vanity`, and the admission
+  `octolab/install`, `octolab/skills`, `octolab/vanity` and both changelog sites. The admission
   step verifies that each showcase's `PUB_*` organization variable admits this
   repository's id under its current `owner/repo` label.
   Locally, `gh` sees the organization secrets shared with the repository.

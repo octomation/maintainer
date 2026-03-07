@@ -58,6 +58,17 @@ jobs:
           name: maintainer
           formula: dist/homebrew/Formula/maintainer.rb
       # /hub:link:brew
+      # hub:link:changelog v1
+      - name: Link changelog
+        continue-on-error: true
+        uses: octomation/changelog-action@76d4071177d0a99efe8cc3e584a1cac0d59d0aa5 # v0.6.0
+        with:
+          command: link
+          tag: ${{ needs.tag.outputs.tag }}
+          catalog-repository: octolab/changelog
+          link-file: .hub-links/changelog.json
+          notes-url: https://maintainer.octolab.org/changelog/{tag}/
+      # /hub:link:changelog
       # hub:link:install v1
       - name: Link install
         continue-on-error: true
@@ -134,7 +145,7 @@ jobs:
       # tap, Contents: write for the commit and the tag, Variables: read for
       # PUB_BREW, which admits this repository by its id
       - id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
@@ -152,6 +163,38 @@ jobs:
           service-url: http://maintainer.localhost:17841/
           service-open: maintainer service open
   # /hub:publish:brew
+  # hub:publish:changelog v1
+  # Announcements are written once. Wait for the links and retry each site independently.
+  changelog:
+    name: Changelog (${{ matrix.owner }}/${{ matrix.repo }})
+    needs: [ tag, links ]
+    if: ${{ !cancelled() && needs.tag.result == 'success' && needs.links.result == 'success' && ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || github.ref == 'refs/heads/main') }}
+    runs-on: ubuntu-24.04
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { owner: octolab, repo: changelog }
+          - { owner: octopot, repo: kamil.samigullin.info }
+    steps:
+      # no permission-* inputs: the token gets the App's permissions on the
+      # changelog, Contents: write for the commit, Variables: read for
+      # PUB_CHANGELOG, which admits this repository by its id
+      - id: token
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
+        with:
+          client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
+          private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
+          owner: ${{ matrix.owner }}
+          repositories: ${{ matrix.repo }}
+      - uses: octomation/changelog-action@76d4071177d0a99efe8cc3e584a1cac0d59d0aa5 # v0.6.0
+        with:
+          tag: ${{ needs.tag.outputs.tag }}
+          links: ${{ needs.links.outputs.links }}
+          token: ${{ steps.token.outputs.token }}
+          catalog-repository: ${{ matrix.owner }}/${{ matrix.repo }}
+          notes-url: https://maintainer.octolab.org/changelog/{tag}/
+  # /hub:publish:changelog
   # hub:publish:install v1
   install:
     name: Install
@@ -181,7 +224,7 @@ jobs:
       - name: Mint the hub token
         if: steps.preflight.outputs.ready == 'true'
         id: hub
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
@@ -214,7 +257,7 @@ jobs:
       # grants; the token gets every permission of the App's installation.
       - name: Mint the hub token
         id: hub-token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}
@@ -252,7 +295,7 @@ jobs:
       # no permission-* inputs: the token gets every permission of the App's
       # installation, Variables: read among them, which PUB_VANITY needs
       - id: token
-        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc # v3.4.0
+        uses: actions/create-github-app-token@acaece7d8da19e4b5d04e168913c70a76932682e # v3.5.0
         with:
           client-id: ${{ secrets.OCTOLAB_RELEASER_CLIENT_ID }}
           private-key: ${{ secrets.OCTOLAB_RELEASER_KEY }}

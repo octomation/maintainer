@@ -8,10 +8,10 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ## Watch
 
-- [ ] **Before the next stable tag**, connect both changelog destinations.
+- [ ] **Before the next stable tag**, run Doctor for both sites.
   Check the [six destinations](../skills/release/references/prepare.md#stable-release-destinations)
   on the commit to tag. Require both admission checks and the announcement
-  preview before signing. Verify both live entries after their deployments.
+  preview before signing. Verify both live entries, the preview and four distribution links after deployment.
   If a job was omitted, follow [recovery](../skills/release/references/publish.md#when-cd-fails).
 
 - [ ] **First stable release with the renamed skill** ([MAIN-210](issues/MAIN-210.md)).

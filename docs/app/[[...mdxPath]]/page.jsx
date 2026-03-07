@@ -11,10 +11,10 @@ export async function generateMetadata({ params }) {
   const path = mdxPath?.length ? `${mdxPath.join('/')}/` : ''
   const url = `${siteUrl}${path}`
   const images = path ? [] : [{
-    url: `${siteUrl}og.png`,
-    width: 1733,
-    height: 908,
-    alt: 'maintainer — Small tools for open source upkeep',
+    url: `${siteUrl}thumb.png`,
+    width: 2400,
+    height: 1260,
+    alt: 'maintainer — Keep the little things moving.',
   }]
   return {
     ...page.metadata,

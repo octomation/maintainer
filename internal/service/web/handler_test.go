@@ -215,7 +215,7 @@ func TestPagesAndAssets(t *testing.T) {
 	assert.Equal(t, http.StatusOK, font.StatusCode)
 	assert.Equal(t, "font/woff2", font.Header.Get("Content-Type"))
 
-	for _, path := range []string{"/index.html", "/assets/", "/assets/missing.js", "/status/x", "/og.png", "/favicon.ico", "/api/v0/tasks/"} {
+	for _, path := range []string{"/index.html", "/assets/", "/assets/missing.js", "/status/x", "/thumb.png", "/favicon.ico", "/api/v0/tasks/"} {
 		resp := f.do(t, http.MethodGet, path, nil)
 		assert.Equal(t, http.StatusNotFound, resp.StatusCode, path)
 	}
