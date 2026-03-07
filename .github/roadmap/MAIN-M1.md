@@ -6,11 +6,11 @@ number: 1
 url: https://github.com/octomation/maintainer/milestone/1
 title: "GCC"
 state: OPEN
-openIssueCount: 17
-closedIssueCount: 99
+openIssueCount: 15
+closedIssueCount: 101
 dueOn: null
 createdAt: 2022-06-15T10:12:33Z
-updatedAt: 2026-11-21T09:10:48Z
+updatedAt: 2026-11-27T18:16:06Z
 closedAt: null
 ---
 
@@ -120,7 +120,7 @@ The milestone also holds the early tasks of the project: the imports and experim
 - [ ] [[MAIN-101]] — github: contribution: resolve all related to the scope todos
 - [ ] [[MAIN-102]] — github: contribution: support preset for suggestion
 - [ ] [[MAIN-103]] — github: contribution: calculate contrib to define better day for commits
-- [ ] [[MAIN-104]] — github: contribution: refactor histogram command
+- [x] [[MAIN-104]] — github: contribution: refactor histogram command
 - [x] [[MAIN-106]] — github: contribution: suggest for cmm
 - [x] [[MAIN-107]] — go: vanity: build from git submodules and go.work instead of modules.yml
 - [x] [[MAIN-108]] — go: rename: command to rename current module and others
@@ -132,7 +132,7 @@ The milestone also holds the early tasks of the project: the imports and experim
 - [x] [[MAIN-114]] — github: up google/go-github to v55.0.0
 - [x] [[MAIN-115]] — github: contribution: html markup was changed
 - [x] [[MAIN-117]] — github: contribution: suggest doesn't work properly in headless mode
-- [ ] [[MAIN-118]] — github: suggestion: reduce jitter
+- [x] [[MAIN-118]] — github: suggestion: reduce jitter
 - [ ] [[MAIN-119]] — insights: deps: fetch data from deps.dev
 - [x] [[MAIN-120]] — ci/cd: Continuous integration healthcheck doesn't work properly
 - [x] [[MAIN-121]] — github: contributions: GitHub changed a way to provide data

@@ -35,5 +35,3 @@ closedAt: null
 - [ ] [[MAIN-78]] — github: contribution: tips and tricks, daily snapshot · project: maintainer
 - [ ] [[MAIN-77]] — github: contribution: snapshot and diff must support multiple date input · project: maintainer
 - [x] [[MAIN-80]] — github: labels: remove scope · project: maintainer
-
-<!-- hidden: 48 cards (other repositories and drafts): private board, public repository -->

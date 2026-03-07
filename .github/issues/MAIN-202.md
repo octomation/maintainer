@@ -7,22 +7,22 @@ url: https://github.com/octomation/maintainer/issues/580
 title: "skills: review: write reports to .github/reports/ and .agents/reports/"
 issueType: Task
 labels:
-  - "effort: medium"
-  - "impact: medium"
   - "scope: docs"
   - "scope: test"
+  - "impact: medium"
+  - "effort: medium"
 assignees:
   - kamilsk
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-11-27T14:24:44Z
-updatedAt: 2026-11-27T18:03:55Z
+updatedAt: 2026-11-27T18:10:58Z
 lastEditedAt: 2026-11-27T18:03:54Z
-closedAt: null
+closedAt: 2026-11-27T18:10:58Z
 ---
 
 # skills: review: write reports to .github/reports/ and .agents/reports/
