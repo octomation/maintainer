@@ -170,3 +170,10 @@ a:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
   .workflow-command { padding: 13px 12px; }
   .workflow-disclaimer { padding: 9px 12px; }
 }
+
+.page-formats {
+  margin: 2rem auto 1rem;
+  text-align: center;
+  font-size: .875rem;
+}
+.page-formats a { text-decoration: underline; text-underline-offset: .18em; }

@@ -29,6 +29,7 @@ export default async function RootLayout({ children }) {
       <Head color={{ hue: 85, saturation: 78, lightness: { light: 27, dark: 66 } }} backgroundColor={{ light: 'rgb(250, 249, 246)', dark: 'rgb(20, 24, 23)' }}>
         {/* The site has its own dark theme, and the pictures of the hub their own palette. */}
         <meta name="darkreader-lock" />
+        <link rel="describedby" href={siteUrl + 'llms.txt'} />
       </Head>
       <body>
         <Layout

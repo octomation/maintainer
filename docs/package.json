@@ -2,7 +2,7 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "next build",
+    "build": "next build && node scripts/export.mjs && node scripts/check-export.mjs",
     "start": "next start"
   },
   "dependencies": {
@@ -20,6 +20,12 @@
       "@xmldom/xmldom": "^0.9.12"
     },
     "katex": "^0.18.2",
-    "minimatch": "^11.0.1"
+    "minimatch": "^11.0.1",
+    "parse5": "$parse5"
+  },
+  "devDependencies": {
+    "ajv": "^8.21.0",
+    "mdast-util-from-markdown": "^2.0.3",
+    "parse5": "^8.1.1"
   }
 }

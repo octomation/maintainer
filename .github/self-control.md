@@ -8,7 +8,9 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ## Watch
 
-- [ ] **Before the next stable tag**, run Doctor for both sites.
+- [ ] **After Pages deploys**, verify the live
+  Markdown and JSON, guide links, feed and sitemap. Fix broken links in the
+  source and rebuild. Before the next stable tag, run Doctor for both sites.
   Check the [six destinations](../skills/release/references/prepare.md#stable-release-destinations)
   on the commit to tag. Require both admission checks and the announcement
   preview before signing. Verify both live entries, the preview and four distribution links after deployment.
@@ -54,6 +56,7 @@ Overrides in `docs/package.json`:
 | --- | --- | --- |
 | katex | `^0.18.2` | advisories below 0.18.2; Nextra and mermaid ask for 0.16 |
 | minimatch | `^11.0.1` | advisories below 11.0.1; Nextra → ts-morph asks for 10 |
+| parse5 | `^8.1.1` | use the patched parser in the export checks and in Nextra’s HTML utilities |
 | zod | `4.1.12` under `nextra-theme-docs` | **kept vulnerable on purpose**: newer zod breaks Nextra 4.6.1 (shuding/nextra#5036). It validates the repository's own config at build time only; the alert (GHSA-mrhx-c7xc-m3w5) is dismissed as a tolerable risk |
 | @xmldom/xmldom | `^0.9.12` under `speech-rule-engine@4.1.4` | advisories of the version speech-rule-engine asks for |
 

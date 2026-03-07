@@ -22,9 +22,9 @@ docs() {
       case "${arg}" in
       install) if ! @consistent; then npm ci && @lock; fi ;;
       dev) npx --no-install next dev ;;
-      build) npx --no-install next build ;;
+      build) npm run build ;;
       start) npx --no-install next start ;;
-      publish) rm -rf dist/ && TARGET=static npx --no-install next build ;;
+      publish) rm -rf dist/ && TARGET=static npm run build ;;
       --) continue ;;
       *) args+=("${arg}") ;;
       esac

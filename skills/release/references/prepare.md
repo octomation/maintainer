@@ -90,6 +90,8 @@ whose own release notes say whether users see a difference. Only what
 users get goes into the note; tooling, CI, docs and the mirror stay out,
 however large.
 
+Add the note’s UTC date to `docs/note-dates.json` for a stable release or candidate. Keep it separate from the eventual GitHub publication timestamp.
+
 Write `docs/content/changelog/vX.Y.Z.md`; it becomes the GitHub release:
 
 ```md

@@ -75,6 +75,14 @@ jobs:
       - name: Install dependencies
         run: ./Taskfile docs npm ci
 
+      - name: Test Markdown links
+        run: node --test docs/scripts/markdown.test.mjs
+      - name: Check the static export under a project path
+        run: ./Taskfile docs build
+        env:
+          TARGET: static
+          BASE_PATH: /maintainer
+          SITE_URL: https://example.org/maintainer/
       - name: Resolve the preview URL
         if: github.event_name == 'pull_request' || github.ref != 'refs/heads/main'
         run: |

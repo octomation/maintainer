@@ -75,7 +75,7 @@ Changelog is a section of the same sidebar, with All releases first. `navigation
 
 ## Social preview image
 
-`public/thumb.png` (2400×1260) is the shared preview for the home page and the OctoLab hubs. Other pages share a link without an image.
+`public/thumb.png` (2400×1260) is the shared preview for all pages and the OctoLab hubs.
 
 On warm, lightly textured off-white paper, it shows the `maintainer` wordmark in heavy lowercase ink with a green dot over the first i, the slogan "Keep the little things moving.", the monospaced line "See your pace. Plan your next contribution." and the green version label `v0.6.2` at the bottom left. On the right, a thin terminal frame holds a seven-row contribution calendar with one suggested square.
 
@@ -137,3 +137,17 @@ Nextra 4.6.1 pins minimatch 10 (through `ts-morph`) and KaTeX 0.16 below their a
 For `speech-rule-engine@4.1.4`, an override replaces its pinned xmldom dependency with `@xmldom/xmldom@^0.9.12` to include the security fixes while allowing later `0.9.x` patches. The lockfile records the resolved version. The current tree resolves `speech-rule-engine@4.0.7`, which does not use that dependency, so the rule takes effect only once an update brings in 4.1.4. It stops applying when speech-rule-engine changes version again; run `npm audit` after that update and remove or revise the rule as needed.
 
 Search is disabled: static search indexing is not configured.
+
+## Static guide exports
+
+Run the static build above with Node.js 24. For a preview under a prefix,
+set both `BASE_PATH=/maintainer` and `SITE_URL=https://example.org/maintainer/`.
+The build exports and checks the HTML, Markdown and JSON for every route,
+including the schema, local links, anchors, guide paths, sitemap, RSS and
+`llms.txt`. The two MDX indexes have compact Markdown summaries. The other
+pages use the Markdown sources with absolute links. Keep the quickstart
+stop conditions as single-line bullets under “When to stop”.
+
+Add each note's UTC date to `note-dates.json`, including candidates. Historical
+dates through v0.6.2 follow the GitHub releases. The feed lists stable notes
+only. The date of the note can differ from the timestamp of the GitHub release.

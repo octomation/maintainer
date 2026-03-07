@@ -1,5 +1,5 @@
 ---
-title: maintainer
+title: Local hub and CLI for open source projects
 description: The whole picture of your open source work on your own computer. A local hub shows every checkout and every issue across your repositories; the CLI keeps the checkouts current and plans your next contribution.
 ---
 
@@ -17,10 +17,10 @@ octomation/maintainer   │ fetcher │ +12/-1 · 2f · ?1  │ ahead 1    │ �
 <div className="mnt-home">
   <section className="mnt-hero">
     <Link className="release-pill" href="/changelog/v0.6.2/">Latest release · v0.6.2 <span aria-hidden="true">↗</span></Link>
-    <h1>See all of your open source. <em>Move it every day.</em></h1>
+    <h1>maintainer brings your projects together. <em>One hub, one CLI.</em></h1>
     <p className="mnt-lead">maintainer is a daily companion for open source work. A local hub shows every checkout and every issue across your repositories in one place, and one CLI keeps the checkouts current and plans your next contribution.</p>
     <div className="mnt-hero-actions">
-      <Command label="install maintainer with Homebrew">{'brew install --formula octolab/tap/maintainer'}</Command>
+      <Command label="install maintainer with Homebrew from the quick start">{'brew install --formula octolab/tap/maintainer'}</Command>
       <Link className="button-text" href="/quickstart/">Get started <span aria-hidden="true">→</span></Link>
     </div>
     <p className="hero-note">One binary · macOS and Linux · runs locally · open source, MIT</p>
@@ -114,7 +114,7 @@ octomation/maintainer   │ fetcher │ +12/-1 · 2f · ?1  │ ahead 1    │ �
       <Command label="start the hub">{'brew services start octolab/tap/maintainer'}</Command>
       <Command label="open the hub">{'maintainer service open'}</Command>
     </div>
-    <p className="mnt-install-note">No Homebrew? The <Link href="/quickstart/">quick start</Link> has the install script, <code>go install</code> and the release archives.</p>
+    <p className="mnt-install-note">No Homebrew? The <Link href="/quickstart/">quick start</Link> covers the <a href="https://install.octolab.org/catalog/maintainer/">install script</a>, <code>go install</code> and release archives.</p>
   </section>
 
   <p className="scope-note">Maintainer helps you keep up your open source contribution: the contribution commands read the calendar of the token’s account, status inspects your checkouts offline, fetch clones, moves and refreshes them by a plan you review first, and the local hub shows the checkouts and the issues they mirror from GitHub in one place. <Link href="/contributions/">The calendar guide</Link>, <Link href="/fetch/">the fetch guide</Link> and <Link href="/service/">the service guide</Link> say what each command reads and changes; <Link href="/agents/">the agent skills</Link> teach your coding agent the same and write review reports in one form.</p>
