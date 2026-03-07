@@ -1,5 +1,6 @@
 export default {
   index: { title: 'All releases', theme: { toc: false, breadcrumb: false } },
+  'v0.6.3': 'v0.6.3 — Three skills, one plugin.',
   'v0.6.2': 'v0.6.2 — Room to breathe.',
   'v0.6.1': 'v0.6.1 — Within reach.',
   'v0.6.0': 'v0.6.0 — Reviews in one form.',

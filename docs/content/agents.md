@@ -5,9 +5,9 @@ description: Install the maintainer skills for Claude Code or Codex, keep them i
 
 # Teach your agent maintainer
 
-maintainer ships an agent skill: instructions that teach Claude Code, Codex, and other coding agents to use it well. With the skill, an agent shows you the `fetch` plan and applies it only when you agree, reads conflicts in the plan instead of trusting exit code `0`, checks your `fetch.toml` with `fetch config validate`, uses `status` offline to find uncommitted and unpushed work, and never prints your tokens.
+maintainer ships three skills for Claude Code, Codex and other coding agents. With the CLI skill, an agent shows you the `fetch` plan and applies it only when you agree, reads conflicts in the plan instead of trusting exit code `0`, checks your `fetch.toml` with `fetch config validate`, uses `status` offline to find uncommitted and unpushed work, and never prints your tokens.
 
-Run `maintainer skill info` to see the names in your binary. The v0.6.2 release includes `maintainer` and [review](#write-review-reports). In builds with three skills, `cli` is the CLI guide and `release` covers releases of maintainer and Tact Reminders. For example, `maintainer skill show --skill release` prints the release checklist and links to the detailed steps.
+Run `maintainer skill info` to see the names in your binary. In v0.6.3, `cli` guides everyday commands, [review](#write-review-reports) covers reports, and `release` guides stable releases and candidates for maintainer and Tact Reminders. For example, `maintainer skill show --skill release` prints the release checklist and links to the detailed steps.
 
 ## Install it from the binary
 
@@ -26,7 +26,7 @@ Start a new session. Ask for `/cli` in Claude Code or `$cli` in Codex. When migr
 
 ## Keep it in step
 
-After upgrading maintainer, replace the skills with the new binary’s copies:
+If you installed the [catalog plugin](#or-get-it-from-the-octolab-catalog), update it through its plugin manager. For standalone copies installed from the binary, run:
 
 ```sh
 brew upgrade --formula octolab/tap/maintainer
@@ -49,14 +49,18 @@ It exits with `1` when a copy is incompatible or was edited after maintainer ins
 
 ```text
 $ maintainer skill status --agent claude-code
-maintainer 0.6.2 ships the maintainer skill 0.6.2, sha256:…
-maintainer 0.6.2 ships the review skill 0.6.2, sha256:…
+maintainer 0.6.3 ships the cli skill 0.6.3, sha256:…
+maintainer 0.6.3 ships the review skill 0.6.3, sha256:…
+maintainer 0.6.3 ships the release skill 0.6.3, sha256:…
 
-Claude Code plugin: maintainer@octolab ~/.claude/plugins/cache/octolab/maintainer/0.6.2/skills/maintainer
-  skill 0.6.2, compatible with this binary, same as this release, installed by another tool
+Claude Code plugin: maintainer@octolab ~/.claude/plugins/cache/octolab/maintainer/0.6.3/skills/cli
+  skill 0.6.3, compatible with this binary, same as this release, installed by another tool
 
-Claude Code plugin: maintainer@octolab ~/.claude/plugins/cache/octolab/maintainer/0.6.2/skills/review
-  skill 0.6.2, compatible with this binary, same as this release, installed by another tool
+Claude Code plugin: maintainer@octolab ~/.claude/plugins/cache/octolab/maintainer/0.6.3/skills/review
+  skill 0.6.3, compatible with this binary, same as this release, installed by another tool
+
+Claude Code plugin: maintainer@octolab ~/.claude/plugins/cache/octolab/maintainer/0.6.3/skills/release
+  skill 0.6.3, compatible with this binary, same as this release, installed by another tool
 ```
 
 `maintainer skill show` prints the CLI guide. Use `--skill review` to read the review instructions. `maintainer skill info` lists versions and digests. `maintainer skill export -o <dir>` writes one folder per skill.
@@ -75,15 +79,15 @@ The skill reads only these two folders.
 
 ## Or get it from the OctoLab catalog
 
-The [octolab/skills](https://github.com/octolab/skills) catalog holds the skills of the latest stable maintainer release in one plugin, `maintainer`, next to the skills of other OctoLab tools: the plugin with three skills exposes `maintainer:cli`, `maintainer:review` and `maintainer:release`. In v0.6.2 the CLI guide is `maintainer:maintainer`. Use it if you prefer your agent’s own plugin manager.
+The [octolab/skills](https://github.com/octolab/skills) catalog holds the skills of the latest stable maintainer release in one plugin, `maintainer`, next to the skills of other OctoLab tools: the plugin exposes `maintainer:cli`, `maintainer:review` and `maintainer:release`. When upgrading from v0.6.2, change `maintainer:maintainer` to `maintainer:cli` in saved prompts.
 
 | Agent | Install | Update |
 | --- | --- | --- |
 | Claude Code | `claude plugin marketplace add octolab/skills`, then `claude plugin install maintainer@octolab` | `claude plugin update maintainer@octolab` |
 | Codex | `codex plugin marketplace add octolab/skills`, then `codex plugin add maintainer@octolab` | `codex plugin marketplace upgrade octolab`, then `codex plugin add maintainer@octolab` |
-| Any, with the [skills CLI](https://skills.sh/) | `npx skills add octolab/skills --skill maintainer -a claude-code -a codex -g` | `npx skills update` |
+| Any, with the [skills CLI](https://skills.sh/) | `npx skills add octolab/skills/plugins/maintainer --skill cli -a claude-code -a codex -g` | `npx skills update` |
 
-The skills CLI example selects the v0.6.2 name. When the catalog lists `cli`, use `npx skills add octolab/skills/plugins/maintainer --skill cli -a claude-code -a codex -g`. The plugin path selects the right copy if another plugin also calls a skill `cli`. The catalog follows the latest release, so an update can bring a skill newer than your binary. Each release is also tagged `maintainer--v0.6.2` in the catalog: `npx skills add 'octolab/skills#maintainer--v0.6.2' --skill maintainer` stays on that release. A `#maintainer--v0.6.2` suffix on `claude plugin marketplace add` pins the whole catalog.
+The plugin path selects the right copy if another plugin also calls a skill `cli`. The catalog follows the latest release. To pin the three skills to v0.6.3, run `npx skills add 'octolab/skills/plugins/maintainer#maintainer--v0.6.3' --skill cli --skill review --skill release`. A `#maintainer--v0.6.3` suffix on `claude plugin marketplace add` pins the whole catalog.
 
 ## When versions differ
 
