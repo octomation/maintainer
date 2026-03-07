@@ -7,21 +7,21 @@ url: https://github.com/octomation/maintainer/issues/582
 title: "install: install from install.octolab.org/maintainer"
 issueType: Task
 labels:
-  - "effort: easy"
-  - "impact: low"
   - "scope: docs"
+  - "impact: low"
+  - "effort: easy"
 assignees:
   - kamilsk
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-11-27T14:24:54Z
-updatedAt: 2026-11-27T15:02:03Z
-lastEditedAt: 2026-11-27T15:02:03Z
-closedAt: null
+updatedAt: 2026-12-29T11:12:41Z
+lastEditedAt: 2026-12-29T11:12:25Z
+closedAt: 2026-12-29T11:12:41Z
 ---
 
 # install: install from install.octolab.org/maintainer
@@ -43,7 +43,7 @@ it to `https://install.octolab.org/maintainer`.
 
 - [x] README and `docs/content/quickstart.md` name only
       `https://install.octolab.org/maintainer`.
-- [ ] After the release, the header of `https://install.octolab.org/maintainer`
+- [x] After the release, the header of `https://install.octolab.org/maintainer`
       names install-action, `sh -s -- -h` prints the usage and the platforms
       of the release, and the script installs the tag.
 - [x] `doctor.yml` mints a token for `octolab/install`.

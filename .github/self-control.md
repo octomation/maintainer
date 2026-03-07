@@ -8,13 +8,13 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ## Watch
 
-- [ ] **After Pages deploys**, verify the live
-  Markdown and JSON, guide links, feed and sitemap. Fix broken links in the
-  source and rebuild. Before the next stable tag, run Doctor for both sites.
-  Check the [six destinations](../skills/release/references/prepare.md#stable-release-destinations)
-  on the commit to tag. Require both admission checks and the announcement
-  preview before signing. Verify both live entries, the preview and four distribution links after deployment.
-  If a job was omitted, follow [recovery](../skills/release/references/publish.md#when-cd-fails).
+- [ ] **At the next stable release** ([MAIN-211](issues/MAIN-211.md)),
+  verify the [six destinations](../skills/release/references/prepare.md#stable-release-destinations)
+  on the commit to tag. Repeat Doctor if the App, permissions, pins or
+  workflows change. Preview the tagged note before signing. After deployment,
+  check both live announcements, the thumbnail and links to all four
+  distribution channels. For a missing announcement, follow the
+  [recovery procedure](../skills/release/references/publish.md#when-cd-fails).
 
 - [ ] **First stable release with the renamed skill** ([MAIN-210](issues/MAIN-210.md)).
   Compare the catalog with the release binary using the
@@ -84,19 +84,16 @@ Overrides in `docs/package.json`:
   headless Chrome only: a browser that does not open the label address goes
   into an issue with its name and version.
 
-- [ ] **After the push of the next stable release** ([MAIN-204](issues/MAIN-204.md)):
-  the `install` job of `cd` is green, the header of
-  `https://install.octolab.org/maintainer` names install-action, `sh -s -- -h`
-  prints the usage and the platforms of the release, and the script installs
-  the tag into a scratch folder. The job failed on v0.6.2: GoReleaser writes
-  `artifacts.json` after it publishes the release, so `release.include_meta`
-  uploaded `metadata.json` alone, and the immutable release refused the file
-  afterwards. The job now takes both from the workflow artifact
-  `release-meta` of the release job. Then tick the last criterion of MAIN-204
-  and close it; a red job goes into an issue with its log.
 - [ ] **On the next security review** ([MAIN-203](issues/MAIN-203.md)): the
   report names the dismissed zod alert (#97) in the evidence of its Gates
   lens. Then tick the last criterion of MAIN-203 and close it.
+
+- [ ] **When updating the web build dependencies**, check the
+  [blocked Dependabot update](https://github.com/octomation/maintainer/actions/runs/52507726799).
+  The Preact preset pulls in `css-select@5.2.2`, which requires domutils 3.
+  Verify that the resolved tree includes the fixes for domutils and css-what,
+  run `make web-check` and confirm the alerts have cleared. If still blocked,
+  record the remaining dependency constraint before changing the preset.
 
 ## Waiting for a decision
 
@@ -113,12 +110,6 @@ Overrides in `docs/package.json`:
   so `make update` and Dependabot do not see it. Move the three together by
   hand; `make tool-pins-check` catches a drift between them.
 
-- [ ] **Local issues [MAIN-166](issues/MAIN-166.md),
-  [MAIN-168](issues/MAIN-168.md), [MAIN-170](issues/MAIN-170.md),
-  [MAIN-182](issues/MAIN-182.md), [MAIN-189](issues/MAIN-189.md) and
-  [MAIN-190](issues/MAIN-190.md) are not on GitHub**: the rest of the full
-  review of 2026-11-25, planned for v0.6.1. Publish them before their code
-  changes.
 - [ ] **The hub speaks plain HTTP** (v0.5.1): a program of another account
   that takes the port while the service is down sees the addresses that an
   open tab still requests, and can show a false page. The service guide states
@@ -139,7 +130,6 @@ Overrides in `docs/package.json`:
   the badges and every install channel.
 - [ ] **Unused secrets** of the organization and the repository: review and
   remove the ones no workflow uses.
-- [ ] **Deferred**: an agent quick start page.
 - [ ] **Hub tests that the criteria still miss**: a `/status` component test
   against a fixture recorded with a sort chain and a query
   ([MAIN-156](issues/MAIN-156.md)), and the 3000-task check of

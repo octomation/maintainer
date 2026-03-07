@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2026-12-29T10:49:50Z
+updatedAt: 2026-12-29T11:19:47Z
 closedAt: null
 ---
 
@@ -46,6 +46,7 @@ closedAt: null
 - [ ] [[MAIN-25]] — add possibility to compare configuration of repos
 - [ ] [[MAIN-128]] — fetch: remotes: configure upstream for forks and check remote consistency
 - [ ] [[MAIN-207]] — fetch: show the previous path when adopt replaces a recorded checkout
+- [ ] [[MAIN-194]] — pages: help keep custom-domain GitHub Pages sites under the owner's control
 
 ## To do
 
@@ -194,6 +195,7 @@ closedAt: null
 - [x] [[MAIN-166]] — fetch: scan: recognise sparse and partial checkouts of tracked repositories
 - [x] [[MAIN-165]] — status: root: scan the folder of a symlinked working directory
 - [x] [[MAIN-164]] — fetch: config: write a template that loads in the format of the config path
+- [x] [[MAIN-204]] — install: install from install.octolab.org/maintainer
 
 ## Won't do
 
