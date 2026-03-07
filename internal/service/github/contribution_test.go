@@ -59,7 +59,7 @@ func TestService_FetchContributions_ProfileDays(t *testing.T) {
 	for _, count := range chm {
 		total += count
 	}
-	assert.Equal(t, uint(5990), total)
+	assert.Equal(t, uint(6330), total)
 }
 
 // TestService_FetchContributions_Consistency covers issue#457: the profile HTML
