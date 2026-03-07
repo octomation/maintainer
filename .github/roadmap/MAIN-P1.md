@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2026-12-29T11:19:47Z
+updatedAt: 2026-12-29T11:44:03Z
 closedAt: null
 ---
 
@@ -63,7 +63,6 @@ closedAt: null
 - [ ] [[MAIN-50]] — command: separate command structure and command execution
 - [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
-- [ ] [[MAIN-210]] — skills: ship cli, review and release in the maintainer plugin
 
 ## Done
 
@@ -195,6 +194,7 @@ closedAt: null
 - [x] [[MAIN-166]] — fetch: scan: recognise sparse and partial checkouts of tracked repositories
 - [x] [[MAIN-165]] — status: root: scan the folder of a symlinked working directory
 - [x] [[MAIN-164]] — fetch: config: write a template that loads in the format of the config path
+- [x] [[MAIN-210]] — skills: ship cli, review and release in the maintainer plugin
 - [x] [[MAIN-204]] — install: install from install.octolab.org/maintainer
 
 ## Won't do

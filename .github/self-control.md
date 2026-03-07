@@ -8,23 +8,6 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ## Watch
 
-- [ ] **At the next stable release** ([MAIN-211](issues/MAIN-211.md)),
-  verify the [six destinations](../skills/release/references/prepare.md#stable-release-destinations)
-  on the commit to tag. Repeat Doctor if the App, permissions, pins or
-  workflows change. Preview the tagged note before signing. After deployment,
-  check both live announcements, the thumbnail and links to all four
-  distribution channels. For a missing announcement, follow the
-  [recovery procedure](../skills/release/references/publish.md#when-cd-fails).
-
-- [ ] **First stable release with the renamed skill** ([MAIN-210](issues/MAIN-210.md)).
-  Compare the catalog with the release binary using the
-  [release checks](../skills/release/references/publish.md). Verify that
-  `maintainer--vX.Y.Z` lists `cli` first, followed by `review` and `release`,
-  and that all three digests match. For [HUGS-104](https://github.com/octolab/hugs/issues/107),
-  verify the deployed card, a pinned install, the previous tag’s skill list
-  and the Hugs bundle check. If the published
-  contents differ, preserve the tag and file an issue for the next patch.
-
 - [ ] **Until 2027-01-07** ([MAIN-159](issues/MAIN-159.md), v0.4.0): `lookup`
   agrees with the profile on the edges of months, on reviews after 15:00 UTC
   and on 2026-12-31 and 2027-01-01:
@@ -88,11 +71,17 @@ Overrides in `docs/package.json`:
   report names the dismissed zod alert (#97) in the evidence of its Gates
   lens. Then tick the last criterion of MAIN-203 and close it.
 
+- [ ] **When updating Vite** ([PR #606](https://github.com/octomation/maintainer/pull/606)),
+  rebuild and commit `web/dist` with the dependency update. The
+  [frontend check](https://github.com/octomation/maintainer/actions/runs/52484576178/job/162367227914)
+  found that the rebuilt HTML references a new JavaScript filename.
+  Run `make web-check` and confirm Dependabot alert #116 clears on main.
+
 - [ ] **When updating the web build dependencies**, check the
   [blocked Dependabot update](https://github.com/octomation/maintainer/actions/runs/52507726799).
   The Preact preset pulls in `css-select@5.2.2`, which requires domutils 3.
-  Verify that the resolved tree includes the fixes for domutils and css-what,
-  run `make web-check` and confirm the alerts have cleared. If still blocked,
+  Run `make web-check` and confirm the Dependabot alerts for domutils
+  (#121, #123, #126) and css-what (#112) have cleared. If still blocked,
   record the remaining dependency constraint before changing the preset.
 
 ## Waiting for a decision

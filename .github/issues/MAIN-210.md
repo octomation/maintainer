@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-28T17:51:14Z
-updatedAt: 2026-12-29T11:02:46Z
-lastEditedAt: 2026-12-29T11:02:46Z
-closedAt: null
+updatedAt: 2026-12-29T11:43:11Z
+lastEditedAt: 2026-12-29T11:42:48Z
+closedAt: 2026-12-29T11:43:11Z
 ---
 
 # skills: ship cli, review and release in the maintainer plugin
@@ -33,7 +33,7 @@ Run `maintainer skill info --json` and select `maintainer skill show --skill rel
 
 ## Acceptance criteria
 
-- [ ] The maintainer plugin and binary agree on cli, review and release. The plugin and catalog tag retain the maintainer name. Explain migration from the old skill.
+- [x] The maintainer plugin and binary agree on cli, review and release. The plugin and catalog tag retain the maintainer name. Explain migration from the old skill.
 - [x] Check the CLI recipes against the command tree and review instructions against the report script. Review both with Antigravity in at most three rounds.
 - [x] Move the release procedure to release, cover stable and candidate releases, and review it with Antigravity. Keep AGENTS.md below 32 KiB.
 - [x] Cover tact-app/reminders in the shared release skill, including its two binaries, vault checks and landing preview.
