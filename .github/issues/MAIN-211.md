@@ -21,8 +21,8 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-01T12:44:22Z
-updatedAt: 2026-12-01T12:44:23Z
-lastEditedAt: null
+updatedAt: 2026-12-29T11:53:29Z
+lastEditedAt: 2026-12-29T11:53:29Z
 closedAt: null
 ---
 
@@ -30,70 +30,27 @@ closedAt: null
 
 ## Motivation
 
-A stable release publishes to four OctoLab hubs: the Formula to
-octolab/homebrew-tap, the skills to octolab/skills, the module to
-octolab/vanity and the installer to octolab/install. Who may publish there
-moves into GitHub: an organization variable of octolab per publisher,
-`PUB_<NAME>` = `<name>=<owner>/<repo>`, shared with the hubs that admit it,
-and each octomation action reads it before it writes. A closed gate should
-stop maintainer before the tag, not after the GitHub release is out, and say
-exactly what opens it.
+A stable release publishes a Formula, an installer, a module, an agent plugin and two announcements. An admission failure discovered after the immutable GitHub release leaves part of that release unavailable. Catch it before signing and check again before publication. Let the owner retry a single publisher without rebuilding the release.
 
-The tap is the only hub GoReleaser still writes to directly, so a tap commit
-carries no record of the package and a rerun after a refusal would repeat
-the whole release. octomation/brew-action publishes the Formula with its
-record in one commit, after the gate, as a job of its own.
+## How to verify
 
-The release layer of maintainer is the reference that indexit, pulse,
-reminders, harness, sushi and the templates copy.
-
-## PoC
-
-```console
-$ make release-check TAG=v0.6.3
-hubs: octolab/homebrew-tap does not admit maintainer=octomation/maintainer. The owner of octolab admits it: create the variable PUB_MAINTAINER = "maintainer=octomation/maintainer" … then open it to the hub (gh api -X PUT orgs/octolab/actions/variables/PUB_MAINTAINER/repositories/$(gh api repos/octolab/homebrew-tap -q .id)) …
-hubs: node .github/scripts/release.mjs hubs --fix prints the calls; run them only with the owner's OK
-$ node .github/scripts/release.mjs hubs --fix
-gh api -X POST orgs/octolab/actions/variables -f name=PUB_MAINTAINER -f value=maintainer=octomation/maintainer -f visibility=selected
-gh api -X PUT orgs/octolab/actions/variables/PUB_MAINTAINER/repositories/$(gh api repos/octolab/homebrew-tap -q .id)
-```
+Run `make workflow-doctor REASON="before the next stable release"` on the candidate workflow. Check each destination with the same App identity used for publication. Use test fixtures for refusal and retry scenarios. Do not revoke live access or republish a historical tag to test a failure.
 
 ## Acceptance criteria
 
-- [ ] `.github/card.json` describes maintainer for every hub and passes
-      `checkManifest` of the shared `hub-kit.mjs`, vendored byte for byte
-      with its fixtures; a test checks the card, its icon and preview and the
-      skills it names.
-- [ ] `release.mjs hubs` finds the hubs from the octomation actions of
-      `cd.yml` and checks the admission of each, with `HUB_TOKEN_<HUB>` in CI
-      and `gh auth token` locally: a refusal fails with both calls, an API
-      failure or a missing token is a warning, and so is a refusal for a
-      prerelease tag (`--tag vX.Y.Z-rcN`), which publishes to no hub;
-      `--fix` prints only the `gh api` calls.
-- [ ] `make release-check` and `make doctor` run it; in `cd` a `preflight`
-      job of its own names the hubs, mints a token from the App per hub
-      without `permission-*` inputs (a missing installation fails), and
-      checks the admission before the job that runs npm, Go and GoReleaser.
-      A token that cannot read the gate fails a stable tag with the reason;
-      `--fix` reads the variable first and never reuses a foreign one.
-- [ ] GoReleaser `brews` keeps `skip_upload: true` with no token; the release
-      job keeps `dist/homebrew` as an artifact, and a `brew` job (stable tags
-      only) publishes `dist/homebrew/Formula/maintainer.rb` with
-      octomation/brew-action@v0.1.0. `goreleaser-check.mjs` keeps them in
-      step.
-- [ ] skills-action v0.3.0, install-action v0.2.0 and vanity-action v0.2.0
-      are pinned; the `install` job needs `brew` and `skill`.
-- [ ] AGENTS.md has "A hub refused the publication", "When `cd` fails"
-      treats the tap as a job of its own, and the checks after the push read
-      the tap commit of brew-action with its trailers, `catalog/maintainer/`
-      in every hub and the tags `maintainer--vX.Y.Z` in the tap and in
-      octolab/install.
-- [ ] The first stable release after the change publishes to all four hubs
-      with a record each, and a rerun of the `brew` job does not run
-      GoReleaser.
+- [x] CI checks the repository metadata, guides, icon, preview, release note and ordered skill list with the pinned hub actions. The check, link and publish steps agree on the tool and skill names.
+- [x] Repository Doctor checks admission by repository ID and owner/name with a separate App token for each of octolab/homebrew-tap, octolab/install, octolab/skills, octolab/vanity, octolab/changelog and octopot/kamil.samigullin.info. Missing or unreadable grants and stale names fail the check.
+- [ ] Before signing a stable tag, the local release procedure must reject missing, failed or stale admission evidence for the candidate. A successful secrets check alone is insufficient. Identify the destination and required grant without exposing tokens.
+- [ ] Stable CD repeats admission before building or publishing the release. Test a denied destination, an unreadable variable and a stale name. No release or publisher runs on failure. A prerelease can ship without access to the stable channels and leaves all six unchanged.
+- [ ] A refusal gives the owner actionable steps to repair the affected grant. Test that the instructions preserve unrelated publishers and require explicit owner action.
+- [x] GoReleaser builds the Formula with `skip_upload: true`. The release retains the `homebrew` artifact. The separate brew job publishes the Formula and its catalog record through brew-action. The other publishers consume the shared links independently.
+- [x] A stable release reaches all six destinations. Verify the signed Formula and plugin commits, the plugin digests against the binary, the installer, module, both announcements and their links and thumbnails. Check that the preceding version remains available.
+- [ ] Demonstrate that a failed brew publication can be retried from the retained artifact without rerunning GoReleaser, recreating the GitHub release or invoking successful publishers. Document the retry and the fallback when the artifact expires.
+
+## Verification evidence
+
+[Doctor](https://github.com/octomation/maintainer/actions/runs/52507887005) checked the six grants. [CI](https://github.com/octomation/maintainer/actions/runs/52511871173) and [v0.6.3 delivery](https://github.com/octomation/maintainer/actions/runs/52511871130) exercised the successful path. The [release procedure](https://github.com/octomation/maintainer/blob/v0.6.3/skills/release/references/publish.md) covers post-publication checks.
 
 ## Out of scope
 
-Seeding the variables (the owner runs `seed-publishers.mjs`), the hubs and
-the actions themselves, and the other projects of the shared layer: they
-follow the adoption recipe next to the hub contract.
+Changing organization grants, modifying the hubs or their actions, and rolling the workflow out to other repositories.

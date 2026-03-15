@@ -71,11 +71,6 @@ Overrides in `docs/package.json`:
   report names the dismissed zod alert (#97) in the evidence of its Gates
   lens. Then tick the last criterion of MAIN-203 and close it.
 
-- [ ] **After the web dependency update lands on main**, verify that
-  [PR #606](https://github.com/octomation/maintainer/pull/606) is superseded
-  and Dependabot clears Vite (#116), domutils (#121, #123, #126) and
-  css-what (#112). If any remain, compare the affected path with
-  `npm ls vite domutils css-what` in `web/` and the default branch lockfile.
 - [ ] **When upgrading the Preact preset or vite-prerender-plugin**, try
   removing the scoped `node-html-parser` override. The plugin requests 6.x,
   which pulls in css-select 5. Keep the override until a clean install
