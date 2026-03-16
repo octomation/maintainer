@@ -54,7 +54,10 @@ Overrides in `docs/package.json`:
   without a visible delay; setting `impact: high` in `/inbox` changes only that
   label line of the issue file (`git diff`); `/tablo` shows the columns of
   `MAIN-P1` and the `MAIN-M3` filter adds up to the milestone's count. Tick the
-  matching criteria of those issues, or file what differs.
+  matching criteria of those issues. Once all three checks pass, remove the
+  pending verification sentence from [MAIN-M3](roadmap/MAIN-M3.md), publish
+  the description and close the milestone. If a check fails, file what
+  differs and keep the milestone open.
 
 - [ ] **After the upgrade to v0.5.1 on a Mac with the service**
   ([MAIN-184](issues/MAIN-184.md)): with `access = "open"` in

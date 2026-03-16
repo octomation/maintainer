@@ -9,14 +9,14 @@ issueType: null
 labels: []
 assignees:
   - kamilsk
-milestone: "[[MAIN-M3]]"
+milestone: null
 parent: null
 issueFields: {}
 state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2022-05-06T06:26:52Z
-updatedAt: 2026-11-20T15:42:35Z
+updatedAt: 2026-12-29T12:14:14Z
 lastEditedAt: 2026-11-20T15:42:35Z
 closedAt: null
 ---
