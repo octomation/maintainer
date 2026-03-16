@@ -15,14 +15,14 @@ labels:
   - "effort: medium"
 assignees:
   - kamilsk
-milestone: null
+milestone: "[[MAIN-M4]]"
 parent: null
 issueFields: {}
 state: CLOSED
 stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-11-26T17:41:55Z
-updatedAt: 2026-11-27T18:40:35Z
+updatedAt: 2026-12-29T12:14:09Z
 lastEditedAt: 2026-11-27T18:40:35Z
 closedAt: 2026-11-26T19:43:12Z
 ---

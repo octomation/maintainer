@@ -10,14 +10,14 @@ labels:
   - "scope: code"
 assignees:
   - kamilsk
-milestone: "[[MAIN-M1]]"
+milestone: null
 parent: null
 issueFields: {}
 state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2022-12-17T10:58:56Z
-updatedAt: 2026-11-20T15:42:46Z
+updatedAt: 2026-12-29T12:14:38Z
 lastEditedAt: 2026-11-20T15:42:46Z
 closedAt: null
 ---

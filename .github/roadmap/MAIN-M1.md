@@ -4,23 +4,30 @@ id: MI_kwDOE2M9Zc4Ae1gL
 databaseId: 8083467
 number: 1
 url: https://github.com/octomation/maintainer/milestone/1
-title: "GCC"
-state: OPEN
-openIssueCount: 15
-closedIssueCount: 101
+title: "M1: Plan contributions from your calendar"
+state: CLOSED
+openIssueCount: 0
+closedIssueCount: 100
 dueOn: null
 createdAt: 2022-06-15T10:12:33Z
-updatedAt: 2026-11-27T18:16:06Z
-closedAt: null
+updatedAt: 2026-12-29T12:15:09Z
+closedAt: 2026-12-29T12:15:09Z
 ---
 
-# GCC
+# M1: Plan contributions from your calendar
 
-## GitHub Contributions Calendar
+Your GitHub contribution calendar becomes a planning view in the terminal. You see the pace of recent weeks, choose a timestamp for your next commit and save a year for comparison, without opening the profile page.
 
-Commands to work with the [GCC](https://docs.github.com/en/account-and-profile/setting-up-and-managing-your-github-profile/managing-contribution-graphs-on-your-profile/viewing-contributions-on-your-profile#contributions-calendar): look up its weeks, suggest the next contribution, keep snapshots of a year and compare them.
+**What you got**
 
-The milestone also holds the early tasks of the project: the imports and experiments, the Go and Makefile upkeep helpers that are removed since, and the dependency and CI upkeep of that time.
+- `lookup` shows the weeks around a date. By default it shows the week of the current commit and the preceding week. Without a commit it uses today. [[MAIN-26]]
+- `suggest` returns a timestamp between the anchor and now within 05:00–19:00 UTC, or fails if none fits. [[MAIN-57]]
+- `lookup` and `suggest` accept the same date formats, including a year, month or day with an optional span of weeks. [[MAIN-113]]
+- `snapshot` keeps a year, and `diff` shows every change against it, decreases included. [[MAIN-27]] [[MAIN-70]]
+- `histogram` shows how the days of a year are distributed by count. [[MAIN-29]]
+- In v0.6.2, histogram bars fit in 40 characters and the random offset in `suggest` accounts for how many contributions the day still needs. [[MAIN-104]] [[MAIN-118]]
+
+**Done when** you can plan the next commit from `lookup` and `suggest` alone. The calendar commands shipped in v0.1.0. This milestone also records early maintenance work and experiments dating back to 2020.
 
 ## Issues
 
@@ -63,13 +70,9 @@ The milestone also holds the early tasks of the project: the imports and experim
 - [x] [[MAIN-41]] — github: contribution: lookup forward/backward
 - [x] [[MAIN-42]] — deps: up go-github to v45.0.0
 - [x] [[MAIN-43]] — github: contribution: expand heat map by merging with neighbors
-- [ ] [[MAIN-44]] — github: contribution: refactor command and view
-- [ ] [[MAIN-45]] — github: contribution: extend support lookup for a month
 - [x] [[MAIN-46]] — github: contribution: show datetime on the right side of lookup
 - [x] [[MAIN-47]] — org: define milestones
 - [x] [[MAIN-49]] — deps: up go-github to v45.1.0
-- [ ] [[MAIN-50]] — command: separate command structure and command execution
-- [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [x] [[MAIN-52]] — tools: experimental: integrate slides and describe v0.1.x using it
 - [x] [[MAIN-54]] — ci/cd: invalid workflow file: .github/workflows/cd.yml#L38
 - [x] [[MAIN-55]] — ci/cd: rename coverage to report
@@ -94,9 +97,6 @@ The milestone also holds the early tasks of the project: the imports and experim
 - [x] [[MAIN-74]] — internal: pkg: remove golden package
 - [x] [[MAIN-75]] — github: contribution: suggest shows future
 - [x] [[MAIN-76]] — github: contribution: support strict ISO 8601 format as input date
-- [ ] [[MAIN-77]] — github: contribution: snapshot and diff must support multiple date input
-- [ ] [[MAIN-78]] — github: contribution: tips and tricks, daily snapshot
-- [ ] [[MAIN-79]] — github: contribution: extend suggest command by stats
 - [x] [[MAIN-80]] — github: labels: remove scope
 - [x] [[MAIN-81]] — makefile: build: allow include recursively
 - [x] [[MAIN-82]] — deps: up go-github to v46.0.0
@@ -105,10 +105,8 @@ The milestone also holds the early tasks of the project: the imports and experim
 - [x] [[MAIN-85]] — deps: up go-github to v47.1.0
 - [x] [[MAIN-86]] — deps: up go-github to v48.0.0
 - [x] [[MAIN-87]] — deps: up go-github to v48.2.0
-- [ ] [[MAIN-88]] — git: stats: provide local-based statistics
 - [x] [[MAIN-89]] — git: config: contribution since
 - [x] [[MAIN-90]] — github: contribution: lookup call throw panic
-- [ ] [[MAIN-91]] — github: cli: support extension mechanism
 - [x] [[MAIN-93]] — github: contribution: invalid suggestion for 2022 year
 - [x] [[MAIN-94]] — github: contribution: invalid suggestion for specific date
 - [x] [[MAIN-95]] — ci/cd: fix broken build
@@ -117,9 +115,6 @@ The milestone also holds the early tasks of the project: the imports and experim
 - [x] [[MAIN-98]] — github: contribution: suggest and lookup paniced on Sunday
 - [x] [[MAIN-99]] — github: contribution: suggest use incorrect center
 - [x] [[MAIN-100]] — github: contribution: incorrect shows stats for future
-- [ ] [[MAIN-101]] — github: contribution: resolve all related to the scope todos
-- [ ] [[MAIN-102]] — github: contribution: support preset for suggestion
-- [ ] [[MAIN-103]] — github: contribution: calculate contrib to define better day for commits
 - [x] [[MAIN-104]] — github: contribution: refactor histogram command
 - [x] [[MAIN-106]] — github: contribution: suggest for cmm
 - [x] [[MAIN-107]] — go: vanity: build from git submodules and go.work instead of modules.yml
@@ -127,16 +122,12 @@ The milestone also holds the early tasks of the project: the imports and experim
 - [x] [[MAIN-109]] — github: contribution: incorrect suggest for today
 - [x] [[MAIN-110]] — github: contribution: edge case for contrib suggestion
 - [x] [[MAIN-111]] — github: contribution: broken heatmap
-- [ ] [[MAIN-112]] — template: go new support
 - [x] [[MAIN-113]] — github: contribution: simplify arguments format
 - [x] [[MAIN-114]] — github: up google/go-github to v55.0.0
 - [x] [[MAIN-115]] — github: contribution: html markup was changed
 - [x] [[MAIN-117]] — github: contribution: suggest doesn't work properly in headless mode
 - [x] [[MAIN-118]] — github: suggestion: reduce jitter
-- [ ] [[MAIN-119]] — insights: deps: fetch data from deps.dev
 - [x] [[MAIN-120]] — ci/cd: Continuous integration healthcheck doesn't work properly
 - [x] [[MAIN-121]] — github: contributions: GitHub changed a way to provide data
 - [x] [[MAIN-122]] — github: contribution: incorrect week number
 - [x] [[MAIN-126]] — github: contribution: calendar counts are read from an inconsistent source
-- [x] [[MAIN-159]] — github: contribution: count the days as the profile does, wherever the account is
-- [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
