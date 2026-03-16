@@ -4,41 +4,39 @@ id: MI_kwDOE2M9Zc4Ae1gM
 databaseId: 8083468
 number: 2
 url: https://github.com/octomation/maintainer/milestone/2
-title: "Workspace"
-state: OPEN
-openIssueCount: 4
-closedIssueCount: 34
+title: "M2: Keep your checkouts in step"
+state: CLOSED
+openIssueCount: 0
+closedIssueCount: 30
 dueOn: null
 createdAt: 2022-06-15T10:13:13Z
-updatedAt: 2026-11-21T09:10:49Z
-closedAt: null
+updatedAt: 2026-12-29T12:15:15Z
+closedAt: 2026-12-29T12:15:15Z
 ---
 
-# Workspace
+# M2: Keep your checkouts in step
 
-## Workspace: fetch and status
+When you work across many repositories, you can spot local changes offline and review a plan to refresh the whole workspace from GitHub. Your local branches and working files stay intact.
 
-`maintainer fetch` and `maintainer status`: discover and refresh a multi-owner collection of GitHub checkouts, reconcile repository moves, and inspect local work. Plan by default; preserve existing local branches and working files; inspect status without contacting GitHub.
+**What you got**
 
-### Value
+- `status` lists uncommitted work, branches ahead or behind and push locks across the workspace, offline, and sums them up in one line. [[MAIN-92]] [[MAIN-143]]
+- `fetch` plans clones, moves, remote updates and fetches, and changes your checkouts only with `--apply`. [[MAIN-92]] [[MAIN-136]]
+- A renamed or transferred repository is moved to its new path instead of cloned again. [[MAIN-92]] [[MAIN-150]]
+- Checkouts already on disk are adopted in place, and a pin can keep a checkout outside the tree. [[MAIN-129]] [[MAIN-145]]
+- `--owner` and `--profile` narrow the whole run, and the config is checked against a published schema. [[MAIN-133]] [[MAIN-149]]
+- Clones and moves cannot write through a symlink or into another checkout. An interrupted clone is reported as a conflict and never adopted. [[MAIN-144]] [[MAIN-146]] [[MAIN-148]]
+- An agent skill for the commands ships inside the binary. [[MAIN-154]]
 
-1. See where local attention is needed — uncommitted work, ahead and diverged branches, unborn repositories, missing upstreams and push locks across the whole collection, offline.
-2. Refresh the collection in the weekly routine — review discovery and transfers as a plan, apply only non-destructive actions, then inspect divergence against refreshed refs.
-3. Bring existing checkouts under management — adopt without recloning, keep active checkouts outside the tree as pins, see inactive duplicates.
-4. Reconcile names and locations with the vault and the shell helpers — stable ids, old and new paths, verified after apply.
-5. Extract focused lists with JSON — dirty, locked, orphan, conflict and error lists with dependable exit codes.
+**Done when** you can review and apply a refresh plan, then inspect local changes without losing a branch or a file. Delivered in v0.2.0 and v0.2.1. Seen in use on 2026-10-19: on a collection of 164 checkouts from 8 owners, `status` found 82 with uncommitted work, 2 with a push lock and 4 inactive duplicates.
 
 ## Issues
 
-- [ ] [[MAIN-19]] — transition entity
 - [x] [[MAIN-39]] — org: review and classify issues
-- [ ] [[MAIN-48]] — ci/cd: tools: test act for local development
 - [x] [[MAIN-92]] — github: setup: add command to manage all available projects and repositories
-- [ ] [[MAIN-116]] — maintainance: sync with the go-tool template
 - [x] [[MAIN-123]] — fetch: prevent destructive clone reconciliation for occupied targets
 - [x] [[MAIN-124]] — fetch: treat an empty upstream as a successful no-op
 - [x] [[MAIN-127]] — ci/cd: verification: restore reliable CI and local gates
-- [ ] [[MAIN-128]] — fetch: remotes: configure upstream for forks and check remote consistency
 - [x] [[MAIN-129]] — fetch: adopt: keep adoption of a pinned checkout additive
 - [x] [[MAIN-130]] — status: inspection: detect renames the same way in every count
 - [x] [[MAIN-131]] — command: exit codes: enforce the documented codes for usage errors

@@ -10,14 +10,14 @@ labels:
   - "effort: easy"
 assignees:
   - kamilsk
-milestone: "[[MAIN-M2]]"
+milestone: null
 parent: null
 issueFields: {}
 state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2023-11-18T09:14:11Z
-updatedAt: 2026-10-21T10:22:21Z
+updatedAt: 2026-12-29T12:13:56Z
 lastEditedAt: 2026-10-19T07:22:29Z
 closedAt: null
 ---
