@@ -47,7 +47,6 @@ closedAt: null
 - [ ] [[MAIN-128]] — fetch: remotes: configure upstream for forks and check remote consistency
 - [ ] [[MAIN-207]] — fetch: show the previous path when adopt replaces a recorded checkout
 - [ ] [[MAIN-194]] — pages: help keep custom-domain GitHub Pages sites under the owner's control
-- [ ] [[MAIN-212]] — skills: plan and verify GitHub contribution batches with maintainer:contribute
 - [ ] [[MAIN-213]] — service: coordinate GitHub contribution batches across local agents
 
 ## To do
@@ -65,6 +64,7 @@ closedAt: null
 - [ ] [[MAIN-50]] — command: separate command structure and command execution
 - [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
+- [ ] [[MAIN-212]] — github: contribution: gate each push against the calendar with maintainer:contribute
 
 ## Done
 

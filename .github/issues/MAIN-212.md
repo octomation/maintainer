@@ -4,7 +4,7 @@ id: I_kwDOE2M9Zc8AAAABtpsnOA
 databaseId: 7358588728
 number: 619
 url: https://github.com/octomation/maintainer/issues/619
-title: "skills: plan and verify GitHub contribution batches with maintainer:contribute"
+title: "github: contribution: gate each push against the calendar with maintainer:contribute"
 issueType: Feature
 labels: []
 assignees:
@@ -21,39 +21,27 @@ lastEditedAt: null
 closedAt: null
 ---
 
-# skills: plan and verify GitHub contribution batches with maintainer:contribute
+# github: contribution: gate each push against the calendar with maintainer:contribute
 
 ## Motivation
 
-An owner with a batch of meaningful changes needs to see how they fit the GitHub contributions calendar before authorizing any writes. A successful push can appear in the repository count before the profile catches up, or vice versa. Starting another commit in that gap can overshoot the approved daily limit.
+An agent has an ordered list of file changes and messages. GitHub can count a push late, partially, or never. Other checkouts share the same profile. Decide when one change can be published using fresh Git and GitHub data, including commits that are already ahead.
 
-## How it should work
+## Scope
 
-Ship `maintainer:contribute` with a Go implementation that uses the typed logic behind `github contribution lookup`, `suggest`, `snapshot` and `diff`. Use standard Git with the user's hooks and signing settings. Avoid dependencies on shell aliases, Python, a historical binary version or parsing display output.
-
-### Plan before writing
-
-- Discover the account, repositories, checkouts, origins, default branches, HEADs, authorship, permissions and work in progress. Identify changes that belong together, including both sides of renames. Propose an ordered series with messages and expected trees using a temporary index. Leave unrelated work untouched. Ask the owner about ambiguous ownership, dates or authority before proceeding.
-- Inspect past UTC days and completed weeks keyed by Sunday date. Compare plausible targets for each week against the usual distribution, peaks, eligible author times, available changes and owner limits. Recommend the smallest target that meets the owner's objective with the fewest unnecessary contributions. Explain tradeoffs and outliers. A peak grants no permission to increase a ceiling. The target passed to `suggest` is a floor and can rise to the weekly maximum. Enforce the approved daily ceiling independently.
-- Show counts, ceilings, deficits, skipped days, assigned changes, remaining capacity and unplaced work. For example, two eligible days at 8 and 9 with a ceiling of 10 have three slots. Offer a prefix of three out of four changes, or show one unused slot if only two changes exist. Never pad, repeat, change dates or raise limits to exhaust a plan.
-- Bind explicit owner approval for commit and push to a versioned plan digest covering identities, refs, starting SHAs, trees, messages, UTC dates, baselines, ceilings and step limit. Default to a read-only plan and respect checkout rules. Stop for review on drift. Require the owner to rule out pending and competing publications. GitHub aggregates cannot attribute an increment to a SHA.
-
-### Execute and recover
-
-- Allow one unconfirmed step per account across local invocations. Before commit check the authenticated account, linked author email, non-fork default branch, Git operation state, index, local and remote tips, timestamp and fresh profile and repository counts for that UTC day. Reject incomplete or uncertain data, including month boundaries covered by [[MAIN-160]]. Refresh baselines on day changes.
-- Verify the single parent, tree, author, message, signature policy and both UTC timestamps. Recheck the plan, refs and counters immediately before pushing only that direct child, conditional on the exact old SHA. Exclude tags and other refs.
-- After push, require the exact remote SHA and **both** counts at baseline +1, including on the final step. Persist each counter's high-water mark. Wait 5 seconds initially and between completed reads. Adapt the next step's first wait within 5–30 seconds using 85% of the first successful wait or elapsed confirmation time after a miss. Bound all sleeps, reads, child processes and final SHA check by one monotonic 60-second budget from push return.
-- Persist intent before side effects in a private local journal keyed by digest and ordinal. A lost push response, timeout, jump, regression, unavailable data or uncertain outcome blocks the next commit. Show phase, day, SHA, expected and observed counts and a safe next action. Never automatically retry a push.
-- Support status, pause, resume, reconcile and report by plan ID. Single-step and continuous execution share a checkpoint. Pause prevents the next step. Resume reuses a verified local commit. After a possible push, reconcile only observes and updates the journal once. Require explicit evidence and owner confirmation of non-publication before releasing an uncertain SHA.
+- Keep the work list outside Maintainer. Give `maintainer:contribute` one change at a time. The owner sets permitted days or weeks and daily ceilings. The Go command chooses the author time and checks the remote default branch before and after commit. Preview by default. A single publication request can authorize the entire list within these limits. Forecast the ordered items by UTC day before starting, then run the verified loop autonomously without per-item approval. Stop if the scope changes or delivery is uncertain.
+- Serialize cooperating writers on this machine. Count every eligible outgoing commit on its UTC author day before choosing a new slot. Explain the Git range, counts, projected changes, limits and reason for each refusal. Refuse incomplete data, ambiguous authorship, behind or divergent histories and any overflow.
+- Durably record the expected remote SHA and profile and repository increments by account and date before the network write. Confirm the last push too. Bound increasing read delays, attempts and elapsed time. Never resend on an unknown outcome. Support inspection and deliberate reset with `prune` after independent verification.
+- Expire idle contribution state after 24 hours in the local service only once HTTP is ready. Never touch the work list or Git history. Document the limitations of aggregate counts, local locks, expired state and unrelated publications.
 
 ## Acceptance criteria
 
-- [ ] The packaged skill and guide demonstrate a dry run, alternative weekly targets, a binding approval and a stop with residual work. Fixtures cover sparse weeks, peaks, year boundaries, missing data, future dates, author constraints, a higher suggested floor and exhausted work.
-- [ ] With a fake clock, simulated GitHub and temporary bare remotes, either counter can lag. A jump, regression, partial response, changed ref or 60-second stall blocks further commits. No approved ceiling is exceeded by the executor.
-- [ ] Fault injection around journal writes, commit and push covers a full disk, hook and signing failures, lost replies, restarts, duplicate requests and UTC written as `Z` or `+00:00`. Preserve the user's index and unrelated work. No duplicate commit, automatic resend or reset deadline.
-- [ ] A private rotating log and OpenTelemetry spans distinguish transport, sleep and observed lag per counter. Report sample size, p50/p95, throughput, repeat reads, stops, remaining work and telemetry gaps. OTLP is opt-in with bounded attributes and no secrets, paths, emails or commit text. Collector failure does not interrupt safe execution.
-- [ ] Compare sequential and bounded parallel independent reads on the same replay. Demonstrate lower elapsed time without dropping checks. Enable single-step and continuous writes separately with owner approval.
+- [ ] Test aligned and ahead histories, per-day limits including a two-commit backlog, UTC boundaries, behind and divergent branches, hooks, signatures, changed tips and index preservation.
+- [ ] Simulate immediate, delayed, partial, lost, excessive and regressing counts, unavailable data and lost push responses. Check exact SHA and both counts, bounded waiting and no duplicate publication.
+- [ ] Exercise contention across agents, worktrees, repositories and dates, interruption, explicit prune, and safe service cleanup. A resumed agent recalculates the next date from current observations.
+- [ ] Cover combinations with deterministic tests, local bare Git remotes and a documented edge-case matrix. Keep diagnostics and optional telemetry free of credentials.
+- [ ] Ship the skill, CLI reference and user guide with examples of a series forecast, autonomous execution, recalculation and recovery using the ResetID printed by prune.
 
 ## Out of scope
 
-Generating activity to fill gaps, bypassing repository policy, coordinating multiple queued agents or guaranteeing attribution in the presence of unrelated GitHub events.
+Distributed coordination, the service queue in [[MAIN-213]], storing an agent's plan, manufacturing work to meet a target or overriding checkout policy.

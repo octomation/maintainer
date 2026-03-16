@@ -245,12 +245,16 @@ func (srv *Service) fetchYear(
 	ctx context.Context,
 	user string, year int,
 ) (contribution.HeatMap, []string, error) {
+	return srv.yearEvents(ctx, user, year, nil)
+}
+
+func (srv *Service) yearEvents(ctx context.Context, user string, year int, refresh map[string]bool) (contribution.HeatMap, []string, error) {
 	from := xtime.UTC().Year(year).Time()
 	to := xtime.UTC().Year(year).Month(time.December).Day(31).Hour(23).Minute(59).Second(59).Time()
 	// GitHub serves a repeated query from several caches of different ages
 	// (issue#457), so the current year is bounded by this very second: a range
-	// no cache has seen yet is always resolved from the source. Past years
-	// are immutable, and a cached answer is as good as a fresh one.
+	// no cache has seen yet is always resolved from the source. Writers
+	// also refresh the selected months even when totals are unchanged.
 	now := srv.now().UTC()
 	if now.After(from) && now.Before(to) {
 		to = now.Truncate(time.Second)
@@ -286,7 +290,7 @@ func (srv *Service) fetchYear(
 	group, cascade := errgroup.WithContext(ctx)
 	for i, month := range months {
 		key, total := month.label(), totals[i]
-		if entry, present := cached[key]; total == 0 || present && entry.Total == total && entry.complete(month) {
+		if entry, present := cached[key]; total == 0 || present && !refresh[key] && entry.Total == total && entry.complete(month) {
 			if total == 0 {
 				entry = monthEvents{}
 			}
@@ -319,6 +323,13 @@ func (srv *Service) fetchYear(
 	chm, inexact, err := placeEvents(from, to, months, events)
 	if err != nil {
 		return nil, nil, fmt.Errorf("fetch contributions of %q for %d: %w", user, year, err)
+	}
+	if refresh != nil {
+		for key, event := range events {
+			if event.Calendar != nil {
+				inexact = append(inexact, key)
+			}
+		}
 	}
 	return chm, inexact, nil
 }
