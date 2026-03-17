@@ -231,6 +231,11 @@ func inspectRange(ctx context.Context, c checkout) (history, error) {
 			if e != nil || offset != 0 || fields[1] != prev || !strings.EqualFold(fields[2], c.Email) || strings.Contains(strings.ToLower(fields[4]), "co-authored-by:") {
 				return h, fmt.Errorf("cannot attribute ahead commit %s: need a single parent, sole verified author and UTC date", sha)
 			}
+			if c.Signed {
+				if _, err := read(ctx, "verify-commit", sha); err != nil {
+					return h, fmt.Errorf("cannot verify signature of outgoing commit %s: %w", sha, err)
+				}
+			}
 			if stamp.After(h.After) {
 				h.After = stamp
 			}

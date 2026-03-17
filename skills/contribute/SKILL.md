@@ -44,7 +44,7 @@ Tue 17    3 → 5      ███░░·
 █ counted   ▓ ahead   ░ new   · free
 ```
 
-**Commit queue**
+**Commit queue · one CI run requested after item 3**
 
 | # | UTC timestamp | Message | Files |
 | ---: | --- | --- | --- |
@@ -52,22 +52,39 @@ Tue 17    3 → 5      ███░░·
 | 2 | 2026-03-17 05:00:00 | `test: cover empty input` | `input_test.go` |
 | 3 | 2026-03-17 05:00:01 | `fix: reject empty input` | `input.go` |
 
-**3 of 3 fit.** The first push also sends the existing commit. One slot remains on Tuesday. Dates may shift as GitHub updates.
+**3 of 3 fit.** Check and push once after item 3, including the existing commit. One slot remains on Tuesday. Dates may shift as GitHub updates.
 
 - Use `Git.Remote..Git.Head` for the outgoing range. Omit the range when aligned. Group `Days` by Sunday week in calendar order. Use the week number from `lookup` when available and include the date range. Show each supplied day once. Lead with `Before.Profile → Expected.Profile` for changed days and a single count for unchanged days. Put the ceiling in the heading or alongside each day when limits vary. Keep repository counts for verification and discrepancy diagnostics only.
 - Draw one cell per slot in a fenced text block, in legend order using `Before.Profile`, `Ahead`, `Delta - Ahead` and free slots. Free slots equal `max(0, Ceiling - Expected.Profile)`. For limits above 40 use a proportional 40-cell bar, label it as scaled and keep exact counts beside the bar. Flag overflow explicitly.
 - Match each new item's message and paths to its timestamp by position in `Forecast`. Ahead commits are already counted separately. End with the number that fit, remaining capacity and whether execution will proceed.
 - On failure, show `Reason`, mark any unplaced items as unscheduled and stop before writing. Show only known data. Never invent timestamps, widen dates or raise limits.
 
+## Choose when to run CI
+
+Mark the push boundaries in the forecast before writing. Honor explicit grouping. For example, four commits and one push means four local commits, checks on the fourth SHA and a single publication. A calendar day change alone does not trigger a push.
+
+Read the repository’s required checks, workflow triggers and path filters. Keep dependent commits together until the combined tree builds, passes lint and tests, and contains all generated files. Keep a new command with its wiring and generated reference. Keep a skill with its packaging and installation assertions. Split at independent, testable changes when they need separate feedback, deployments or rollback. Keep groups small enough to verify and avoid concurrent publishers. One branch update can trigger several workflows.
+
 ## Run autonomously
 
-Once instructed to publish, proceed without waiting for a response to the forecast or asking again between items. For each item check that the checkout and diff remain in scope. Run one command with the same limits and the next message and files.
+For an authorized series, show the forecast and proceed without waiting for per-item approval. Preserve the reviewed branch, remote base and list. Verify the selected diff, including untracked files, before each item. Stop on any unexpected HEAD or scope change.
+
+1. For every item in a group, including the last, use `--local` with the same approved dates. Omit both write flags to preview. Never combine `--local` and `--apply`. Check for `committed locally`, verify `LocalSHA` against HEAD and keep that SHA for the next comparison. Dates may shift within scope. The local commits are still unpublished.
+2. At a boundary, inspect the full outgoing range and test the exact final SHA in a clean checkout, excluding planned work for later groups. Run the repository’s checks including formatting, regeneration and a clean diff, builds, tests and relevant installation checks. For a bundled skill, verify the installed names and digests for every supported agent in an empty home. If any check fails, keep the group local. Never skip a failing check to publish.
+3. Confirm HEAD still equals the tested SHA and the remote base has not changed. For an ordinary branch push pass that **saved full SHA** to `--apply --include-ahead` with no paths or message. Do not substitute an unreviewed current HEAD. For atomic branch and tag publication, leave the group local and follow the repository’s release handoff.
+4. Advance to the next group only after `confirmed` and any required CI gate. Check the workflow on the published SHA. Report actual dates, SHAs, branch updates, CI results and differences from the forecast.
 
 ```sh
-maintainer github contribution push --day 2026-03-16:6 --day 2026-03-17:6 --apply -m 'docs: explain setup' -- README.md
+maintainer github contribution push --day 2026-03-16:6 --day 2026-03-17:6 --local -m 'docs: explain setup' -- README.md
 ```
 
-For an authorized existing range include `--include-ahead FULL_HEAD_SHA` on the first invocation only. Stop on unexpected ahead commits. Each invocation recalculates its own timestamp. A move within scope needs no approval. Advance only on `confirmed`. Report actual dates, SHAs and any difference from the forecast at the end.
+After the last local commit and checks, publish the group with the reviewed SHA saved in `tested_sha`.
+
+```sh
+maintainer github contribution push --day 2026-03-16:6 --day 2026-03-17:6 --apply --include-ahead "$tested_sha"
+```
+
+Local commits reserve no slots across projects. If another writer fills a day, stop and report the conflicting date and existing SHAs. Never amend, rebase, reset, discard state or increase limits automatically. On resume match already committed items by parent, tree and message. Forecast only remaining new items, counting the existing range once.
 
 ## Recover
 

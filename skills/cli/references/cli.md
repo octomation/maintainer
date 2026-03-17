@@ -246,7 +246,10 @@ Flags:
 ## maintainer github contribution push
 
 Run at the checkout root with GITHUB_TOKEN. Preview by default.
-Choose a UTC author time from approved dates after reserving outgoing commits.
+Choose a UTC author time after counting the existing outgoing commits.
+Use --local with files and a message to commit without pushing.
+This still reads GitHub and reserves no capacity. At a CI boundary, test HEAD
+and use --apply --include-ahead SHA without files to publish the whole range.
 Use --forecast N to preview N new changes plus the existing outgoing range.
 Otherwise omit files and message to check only the existing outgoing range.
 Use --check to inspect an earlier push from any directory.
@@ -257,11 +260,12 @@ maintainer github contribution push [files...] [flags]
 
 Flags:
 
-- `--apply`: publish one item within the authorized scope
+- `--apply`: publish the outgoing range, optionally adding one commit
 - `--check`: verify any outstanding push without publishing
 - `--day stringArray`: past UTC date and daily ceiling YYYY-MM-DD:N (repeatable)
 - `--forecast int`: estimate UTC slots for N new changes without publishing
 - `--include-ahead string`: approve outgoing commits through this full HEAD SHA
+- `--local`: create one local commit without pushing (exclusive with --apply)
 - `-m, --message string`: one-line message for the named files
 - `--week stringArray`: completed UTC week, Sunday and daily ceiling YYYY-MM-DD:N (repeatable)
 

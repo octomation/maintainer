@@ -5,7 +5,7 @@ description: See your contribution pace and choose where to focus your next open
 
 # GitHub contributions
 
-Use your contribution calendar as a record of visible activity: read recent weeks, identify a lighter day, and choose a target for your next open source session. These commands read the account identified by `GITHUB_TOKEN` in the environment through GitHub's GraphQL API. Only `push --apply` can commit and push changes.
+Use your contribution calendar as a record of visible activity: read recent weeks, identify a lighter day, and choose a target for your next open source session. These commands read the account identified by `GITHUB_TOKEN` in the environment through GitHub's GraphQL API. Use `push --local` to commit locally or `push --apply` to publish.
 
 ```sh
 export GITHUB_TOKEN=your_token
@@ -124,13 +124,36 @@ maintainer github contribution push --day 2025-12-28:6 --day 2025-12-29:6 --fore
 
 With four contributions on each day and one Sunday commit ahead, the three `Forecast` timestamps fall on Sunday, Monday and Monday. The first push includes the existing commit. `Days` shows the expected totals. If the list does not fit, the forecast stops at the first item without a slot and returns the prefix that fits. It reserves nothing.
 
-Ask `maintainer:contribute` to publish the list within the specified limits. The agent shows the forecast and proceeds autonomously, running `--apply` once per item and waiting for confirmation before advancing. Each actual date can shift within the permitted range.
+Ask `maintainer:contribute` to publish the list within the specified limits. The agent shows the forecast and proceeds autonomously, grouping dependent changes and confirming each push before starting the next group. Each actual date can shift within the permitted range.
 
 Each date has a hard ceiling on profile activity. Repeat `--day` for past UTC days or use `--week 2025-12-28:6` for all seven days of a completed Sunday week. Dates cannot overlap. Maintainer picks the earliest available time from 05:00 up to 19:00 UTC after the remote and outgoing author times. It sets both commit dates. A fresh invocation recalculates the time.
 
 For example, with four contributions on Sunday and two outgoing Sunday commits, `Days` shows `Ahead` 2 and `Expected.Profile` 6. The new commit goes to Monday if there is room. With five already on Sunday the two outgoing commits alone exceed six, so the index stays untouched.
 
 Review the diff and the whole outgoing range. To authorize a commit and push, repeat the command with `--apply` before `--`. When ahead, also supply `--include-ahead` with the reviewed full HEAD SHA. Omit both the message and the paths to publish only existing commits. Hooks and configured signing still run. If the remote or counts change after the commit, the local commit can remain ahead.
+
+### Run CI once for a group of commits
+
+To keep a series local until the complete change can pass CI, use `--local` for each item. It reads GitHub, counts every outgoing commit and creates one commit with normal hooks and signing. It never pushes or reserves a slot. Omitting both `--local` and `--apply` previews a change. The two flags are mutually exclusive.
+
+For example, keep a command, its wiring, tests and documentation together. Run from the checkout root with a clean index and the changes ready in the named files. Stop on any error.
+
+```sh
+maintainer github contribution push --week 2025-12-28:6 --local -m 'feat: add lookup' -- lookup.go
+maintainer github contribution push --week 2025-12-28:6 --local -m 'feat: register lookup' -- main.go
+maintainer github contribution push --week 2025-12-28:6 --local -m 'test: cover lookup' -- lookup_test.go
+maintainer github contribution push --week 2025-12-28:6 --local -m 'docs: explain lookup' -- README.md
+```
+
+Each successful call returns `committed locally` and its `LocalSHA`. Review the entire outgoing range and save the last verified SHA in `tested_sha`. Run the required checks on that exact revision in a clean checkout. Once they pass, send all four commits without creating a fifth.
+
+```sh
+maintainer github contribution push --week 2025-12-28:6 --apply --include-ahead "$tested_sha"
+```
+
+The result is one branch update. Workflow triggers decide which checks run. If two commits land on Sunday and two on Monday, confirmation requires both counters to increase by two on **each** day. When commit signing is enabled, every outgoing signature must verify.
+
+Keep other publishers idle. If another project fills Sunday before you push, the command stops and your four commits stay local. Inspect the conflict before deciding how to proceed. Existing commits keep their dates. If releasing requires an atomic branch and tag push, stop after local checks and use your release process.
 
 ### Edge cases
 

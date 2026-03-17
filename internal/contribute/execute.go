@@ -14,16 +14,17 @@ import (
 
 type options struct {
 	change
-	limits         limits
-	forecast       int
-	apply, check   bool
-	ahead, discard string
+	limits              limits
+	forecast            int
+	apply, check, local bool
+	ahead, discard      string
 }
 type result struct {
 	Action                   string
 	Forecast                 []time.Time `json:",omitempty"`
 	Account, Project, Branch string
 	Git                      *history  `json:",omitempty"`
+	LocalSHA                 string    `json:",omitempty"`
 	Stamp                    string    `json:",omitempty"`
 	Tree                     string    `json:",omitempty"`
 	Days                     vector    `json:",omitempty"`
@@ -45,6 +46,9 @@ type runner struct {
 }
 
 func (r *runner) run(ctx context.Context, action string, o options) error {
+	if o.local && (action != "push" || o.apply || o.check || o.forecast != 0 || o.ahead != "" || o.Message == "" || len(o.Paths) == 0) {
+		return errors.New("local commit requires dates, files and a message without publication flags")
+	}
 	var c checkout
 	var e error
 	if action == "push" && !o.check {
@@ -197,15 +201,17 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 		r.result.Stamp = stamp.Format(time.RFC3339)
 	}
 	r.result.Action = "preview"
-	if !o.apply {
+	if !o.apply && !o.local {
 		return nil
 	}
-	if h.Head != h.Remote && o.ahead != h.Head || h.Head == h.Remote && o.ahead != "" {
+	if o.apply && (h.Head != h.Remote && o.ahead != h.Head || h.Head == h.Remote && o.ahead != "") {
 		return fmt.Errorf("review the outgoing range, require --include-ahead %s only when ahead", h.Head)
 	}
 	file := stateName(r.viewer.ViewerID)
-	if e = r.save(file, r.st); e != nil {
-		return e
+	if !o.local {
+		if e = r.save(file, r.st); e != nil {
+			return e
+		}
 	}
 	sha := h.Head
 	if create {
@@ -214,6 +220,11 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 		if e != nil {
 			return e
 		}
+		r.result.LocalSHA = sha
+	}
+	if o.local {
+		r.result.Action = "committed locally"
+		return nil
 	}
 	r.result.Action = "recheck before push"
 	id, e := r.src.PushViewer(ctx, c.Email)

@@ -190,7 +190,9 @@ files.
 ## Check a calendar push
 
 Follow `maintainer:contribute` for `maintainer github contribution push`.
-Forecast the list with `--forecast N`. A request to publish the list
-covers each `--apply` within scope and any included outgoing range. Inspect uncertain outcomes with
+Forecast the list with `--forecast N`. Use `--local` for each change in a
+group. Check the committed tree, then publish the tested range once with
+`--apply --include-ahead SHA` and no files. Without either write flag
+the command previews changes. Inspect uncertain outcomes with
 `maintainer github contribution push --check`. Show the saved forecast
 with `maintainer github contribution prune`. Leave discard to the owner.
