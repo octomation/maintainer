@@ -98,3 +98,82 @@ exec git "$@"
 	require.NoError(t, e)
 	return st, &fake{repo: "project", values: map[string]pair{first: {4, 1}, second: {4, 2}}}, options{change: change{"one", []string{"a"}}, limits: limits{first: 6, second: 6}, apply: true}
 }
+func TestHistory(t *testing.T) {
+	for _, kind := range []string{"aligned", "ahead", "split", "overflow", "behind", "diverged", "offset", "coauthor", "hook", "sign", "disk", "index", "lease", "merge"} {
+		t.Run(kind, func(t *testing.T) {
+			s, f, o := fixture(t)
+			ctx := t.Context()
+			r := simulated(s, f)
+			base := gitOK(t, "rev-parse", "HEAD")
+			switch kind {
+			case "ahead", "overflow", "split":
+				ahead(t, first+"T06:00:00Z")
+				day := first
+				if kind == "split" {
+					day = second
+				}
+				ahead(t, day+"T07:00:00Z")
+				o.ahead = gitOK(t, "rev-parse", "HEAD")
+				if kind == "overflow" {
+					o.limits[first] = 5
+				}
+			case "behind", "diverged", "lease":
+				ahead(t, first+"T06:00:00Z")
+				gitOK(t, "push", "origin", "main")
+				gitOK(t, "reset", "--hard", base)
+				if kind == "diverged" || kind == "lease" {
+					ahead(t, first+"T08:00:00Z")
+				}
+				if kind == "lease" {
+					require.Error(t, send(ctx, checkout{Branch: "main"}, base, gitOK(t, "rev-parse", "HEAD")))
+					return
+				}
+			case "merge":
+				gitOK(t, "checkout", "-b", "side")
+				ahead(t, first+"T06:00:00Z")
+				gitOK(t, "checkout", "main")
+				gitOK(t, "merge", "--no-ff", "side", "-m", "merge")
+			case "offset":
+				ahead(t, first+"T01:00:00+03:00")
+			case "coauthor":
+				gitOK(t, "commit", "--allow-empty", "-m", "Co-authored-by: A <a@example.invalid>")
+			case "index":
+				gitOK(t, "add", "b")
+			case "sign":
+				gitOK(t, "config", "commit.gpgsign", "true")
+				gitOK(t, "config", "gpg.program", "false")
+			case "hook":
+				require.NoError(t, os.WriteFile(".git/hooks/pre-commit", []byte("#!/bin/sh\nexit 1\n"), 0700))
+			case "disk":
+				r.syncFile = func(*os.File) error { return os.ErrPermission }
+			}
+			head, index := gitOK(t, "rev-parse", "HEAD"), gitOK(t, "write-tree")
+			wait := r.wait
+			r.wait = func(ctx context.Context, d time.Duration) error {
+				for k, v := range r.st.Pending.Days {
+					f.values[k] = v.Expected
+				}
+				return wait(ctx, d)
+			}
+			e := r.run(ctx, "push", o)
+			switch kind {
+			case "aligned", "ahead", "split":
+				require.NoError(t, e)
+				require.Equal(t, "confirmed", r.result.Action)
+				require.Equal(t, gitOK(t, "rev-parse", "HEAD"), gitOK(t, "rev-parse", "origin/main"))
+				require.Nil(t, r.st.Pending)
+				if kind != "aligned" {
+					require.Equal(t, second, r.result.Stamp[:10])
+					require.Equal(t, 3, r.result.Days[first].Delta+r.result.Days[second].Delta)
+				}
+			default:
+				require.Error(t, e)
+				require.Equal(t, head, gitOK(t, "rev-parse", "HEAD"))
+				require.Equal(t, index, gitOK(t, "write-tree"))
+				if kind == "behind" || kind == "diverged" {
+					require.ErrorContains(t, e, kind)
+				}
+			}
+		})
+	}
+}
