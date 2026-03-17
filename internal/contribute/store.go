@@ -118,7 +118,7 @@ func (s store) get(viewer string) (state, error) {
 		return st, errors.New("invalid contribution state, inspect the saved file")
 	}
 	if p := st.Pending; p != nil {
-		if p.Attempts < 0 || p.Viewer != viewer || p.SHA == "" || p.Repository == "" || len(p.Days) == 0 || p.Sent.IsZero() {
+		if p.Attempts < 0 || p.Attempts > len(backoff) || p.Viewer != viewer || p.SHA == "" || p.Repository == "" || len(p.Days) == 0 || p.Sent.IsZero() {
 			return st, errors.New("incomplete push receipt")
 		}
 		for k, v := range p.Days {
