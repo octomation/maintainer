@@ -2,13 +2,8 @@
 
 ## Features
 
-A larger feature goes from its issue to the code to the user guide.
-
-- **The issue comes first.** Before you implement it, its issue in
-  `.github/issues/MAIN-N.md` states the expected behavior, the limits and the
-  acceptance criteria. When the requirements change, update the issue before
-  the code. The issue sets the requirements: don't rewrite it to fit a defect
-  or a limit of the implementation.
+- If a feature has an issue, keep it in sync with changes to the requirements.
+  Don't rewrite it to fit a defect or a limit of the implementation.
 - **The guide finishes it.** A feature is done when `docs/content/` describes
   it for users: what it does, how to use it, and an example of the result.
   Update the command's page or add one; mention only the flags and limits
