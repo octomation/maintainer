@@ -65,6 +65,7 @@ closedAt: null
 - [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
 - [ ] [[MAIN-212]] — github: contribution: gate each push against the calendar with maintainer:contribute
+- [ ] [[MAIN-214]] — github: contribution: group local commits at CI boundaries
 
 ## Done
 

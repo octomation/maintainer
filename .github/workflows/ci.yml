@@ -181,7 +181,7 @@ jobs:
           "$binary" skill status --agent claude-code,codex --exact
           "$binary" skill status --agent claude-code,codex --exact --json | jq -se '
             ([.[] | [.agent, .skill]] | sort) ==
-              [("claude-code", "codex") as $agent | ("cli", "release", "review") | [$agent, .]]
+              [("claude-code", "codex") as $agent | ("cli", "contribute", "release", "review") | [$agent, .]]
             and all(.[]; .scope == "user" and .release_match == "exact"
               and .integrity == "intact" and .ownership == "maintainer")'
 
