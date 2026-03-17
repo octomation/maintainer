@@ -23,7 +23,7 @@ Installed the Cask before? [Switch to the Formula](/service/#move-from-the-cask)
 Without Homebrew, the [install script](https://install.octolab.org/catalog/maintainer/) puts the latest release into `./bin`; `-b` chooses another directory and a tag pins the version:
 
 ```sh
-curl -sSf https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin v0.6.3
+curl -sSf https://install.octolab.org/maintainer | sh -s -- -b ~/.local/bin v0.6.4
 ~/.local/bin/maintainer version
 ```
 
@@ -42,7 +42,7 @@ go install go.octolab.org/toolset/maintainer@latest
 - Before using an [agent skill](/agents/), check its tool-version-range against the installed binary. Stop if the version falls outside the range.
 - Stop before querying GitHub if the owner has not authorized access to the account. Never ask for the token in chat.
 
-For example, a skill marked `>=0.6.3 <0.7.0` accepts 0.6.3 and rejects 0.7.0. Run `maintainer skill status --exact` to check installed copies against the binary.
+For example, a skill marked `>=0.6.4 <0.7.0` accepts 0.6.4 and rejects 0.7.0. Run `maintainer skill status --exact` to check installed copies against the binary.
 
 ## Give it a GitHub token
 

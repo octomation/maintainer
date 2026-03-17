@@ -1,6 +1,6 @@
 ---
 title: Local hub and CLI for open source projects
-description: The whole picture of your open source work on your own computer. A local hub shows every checkout and every issue across your repositories; the CLI keeps the checkouts current and plans your next contribution. Three built-in skills guide coding agents.
+description: The whole picture of your open source work on your own computer. A local hub shows every checkout and every issue across your repositories; the CLI keeps the checkouts current and plans your next contribution. Four built-in skills guide coding agents.
 ---
 
 import Link from 'next/link'
@@ -16,7 +16,7 @@ octomation/maintainer   │ fetcher │ +12/-1 · 2f · ?1  │ ahead 1    │ �
 
 <div className="mnt-home">
   <section className="mnt-hero">
-    <Link className="release-pill" href="/changelog/v0.6.3/">Latest release · v0.6.3 <span aria-hidden="true">↗</span></Link>
+    <Link className="release-pill" href="/changelog/v0.6.4/">Latest release · v0.6.4 <span aria-hidden="true">↗</span></Link>
     <h1>maintainer brings your projects together. <em>One hub, one CLI.</em></h1>
     <p className="mnt-lead">maintainer is a daily companion for open source work. A local hub shows every checkout and every issue across your repositories in one place, and one CLI keeps the checkouts current and plans your next contribution.</p>
     <div className="mnt-hero-actions">
@@ -86,7 +86,7 @@ octomation/maintainer   │ fetcher │ +12/-1 · 2f · ?1  │ ahead 1    │ �
       <Link href="/status/"><code>maintainer status</code><h3>Find local work</h3><p>Uncommitted changes, divergence and push locks across every checkout, read from local refs.</p></Link>
       <Link href="/fetch/"><code>maintainer fetch</code><h3>Refresh the collection</h3><p>Review a plan of clones, moves and fetches, then apply it with <code>{'--apply'}</code>. Local work stays.</p></Link>
       <Link href="/workspace/"><code>fetch.toml</code><h3>Share one layout</h3><p>The workspace root, the path template and the pins that both commands and the hub follow.</p></Link>
-      <Link href="/agents/"><code>maintainer skill install</code><h3>Teach your agent</h3><p>Three skills for Claude Code and Codex ship with the binary.</p></Link>
+      <Link href="/agents/"><code>maintainer skill install</code><h3>Teach your agent</h3><p>Four skills for Claude Code and Codex ship with the binary.</p></Link>
     </div>
   </section>
 
@@ -101,7 +101,7 @@ octomation/maintainer   │ fetcher │ +12/-1 · 2f · ?1  │ ahead 1    │ �
     <CalendarFigure />
   </section>
 
-  <section className="release-band"><div><p className="eyebrow">THE LATEST RELEASE</p><h2>v0.6.3 — Three skills, one plugin.</h2><p>Use <code>cli</code> for daily commands, <code>review</code> for reports and <code>release</code> to prepare the next version.</p></div><Link className="button-primary" href="/changelog/v0.6.3/">Read the release <span aria-hidden="true">→</span></Link></section>
+  <section className="release-band"><div><p className="eyebrow">THE LATEST RELEASE</p><h2>v0.6.4 — One confirmed step at a time.</h2><p>Check daily limits, group local commits for CI and confirm each push on GitHub.</p></div><Link className="button-primary" href="/changelog/v0.6.4/">Read the release <span aria-hidden="true">→</span></Link></section>
 
   <section className="mnt-install">
     <div>
@@ -117,5 +117,5 @@ octomation/maintainer   │ fetcher │ +12/-1 · 2f · ?1  │ ahead 1    │ �
     <p className="mnt-install-note">No Homebrew? The <Link href="/quickstart/">quick start</Link> covers the <a href="https://install.octolab.org/catalog/maintainer/">install script</a>, <code>go install</code> and release archives.</p>
   </section>
 
-  <p className="scope-note">Maintainer helps you keep up your open source contribution: the contribution commands read the calendar of the token’s account, status inspects your checkouts offline, fetch clones, moves and refreshes them by a plan you review first, and the local hub shows the checkouts and the issues they mirror from GitHub in one place. <Link href="/contributions/">The calendar guide</Link>, <Link href="/fetch/">the fetch guide</Link> and <Link href="/service/">the service guide</Link> say what each command reads and changes; <Link href="/agents/">the agent skills</Link> guide your coding agent through everyday commands, review reports and releases.</p>
+  <p className="scope-note">Maintainer helps you keep up your open source contribution: the contribution commands read your GitHub calendar and verify each approved push, status inspects your checkouts offline, fetch clones, moves and refreshes them by a plan you review first, and the local hub shows the checkouts and the issues they mirror from GitHub in one place. <Link href="/contributions/">The calendar guide</Link>, <Link href="/fetch/">the fetch guide</Link> and <Link href="/service/">the service guide</Link> say what each command reads and changes; <Link href="/agents/">the agent skills</Link> guide your coding agent through everyday commands, review reports, releases and contributions.</p>
 </div>
