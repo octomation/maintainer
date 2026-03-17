@@ -385,4 +385,4 @@ service served, never from another site open in your browser.
 
 ## Contribution state
 
-Once all HTTP listeners are ready, the service checks local calendar push records and repeats hourly. It skips a busy store. Confirmed dates and outstanding forecasts expire after 24 hours. With the service stopped, records stay until the next sweep or explicit discard. No work list or Git history is removed.
+Once all HTTP listeners are ready, the service checks local [calendar push](/contributions/#check-a-calendar-push) records and repeats hourly. It skips a busy store. Confirmed dates and outstanding forecasts expire after 24 hours. With the service stopped, records stay until the next sweep or explicit discard. No work list or Git history is removed.

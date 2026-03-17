@@ -186,3 +186,11 @@ other tools unless explicitly selected; `--skill` picks one skill. `maintainer s
 writes one directory per skill under `skills/`, and
 `maintainer skill show --file references/cli.md` prints one of this skill's
 files.
+
+## Check a calendar push
+
+Use `maintainer github contribution push`.
+Forecast the list with `--forecast N`. A request to publish the list
+covers each `--apply` within scope and any included outgoing range. Inspect uncertain outcomes with
+`maintainer github contribution push --check`. Show the saved forecast
+with `maintainer github contribution prune`. Leave discard to the owner.

@@ -5,6 +5,7 @@ import (
 
 	"go.octolab.org/toolset/maintainer/internal/command/github/contribution"
 	"go.octolab.org/toolset/maintainer/internal/config"
+	"go.octolab.org/toolset/maintainer/internal/contribute"
 )
 
 // Contribution returns a command set to work with the contribution calendar,
@@ -30,6 +31,7 @@ a repository, or in one without commits, it is now.`,
   maintainer github contribution diff snap.json 2013`,
 	}
 
+	cmd.AddCommand(contribute.Push(cnf), contribute.Prune(cnf))
 	cmd.AddCommand(contribution.Diff(&cobra.Command{Use: "diff"}, cnf))
 	cmd.AddCommand(contribution.Histogram(&cobra.Command{Use: "histogram"}, cnf))
 	cmd.AddCommand(contribution.Lookup(&cobra.Command{Use: "lookup"}, cnf))

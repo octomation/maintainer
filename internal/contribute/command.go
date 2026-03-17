@@ -1,0 +1,93 @@
+package contribute
+
+import (
+	"encoding/json"
+	"errors"
+	"net/http"
+	"os"
+	"time"
+
+	"github.com/spf13/cobra"
+
+	"go.octolab.org/toolset/maintainer/internal/config"
+	web "go.octolab.org/toolset/maintainer/internal/pkg/http"
+	gh "go.octolab.org/toolset/maintainer/internal/service/github"
+)
+
+// Backdated pushes can change a past year whose request range stays
+// constant. Require HTTP revalidation even for those historical reads.
+type revalidate struct{ http.RoundTripper }
+
+func (t revalidate) RoundTrip(req *http.Request) (*http.Response, error) {
+	q := req.Clone(req.Context())
+	q.Header.Set("Cache-Control", "no-cache")
+	return t.RoundTripper.RoundTrip(q)
+}
+
+func Push(cnf *config.Tool) *cobra.Command {
+	var o options
+	var days, weeks []string
+	cmd := &cobra.Command{Use: "push [files...]", Short: "Preview or publish one calendar-checked change", Long: `Run at the checkout root with GITHUB_TOKEN. Preview by default.
+Choose a UTC author time from approved dates after reserving outgoing commits.
+Use --forecast N to preview N new changes plus the existing outgoing range.
+Otherwise omit files and message to check only the existing outgoing range.
+Use --check to inspect an earlier push from any directory.`}
+	f := cmd.Flags()
+	f.BoolVar(&o.apply, "apply", false, "publish one item within the authorized scope")
+	f.IntVar(&o.forecast, "forecast", 0, "estimate UTC slots for N new changes without publishing")
+	f.BoolVar(&o.check, "check", false, "verify any outstanding push without publishing")
+	f.StringVar(&o.ahead, "include-ahead", "", "approve outgoing commits through this full HEAD SHA")
+	f.StringVarP(&o.Message, "message", "m", "", "one-line message for the named files")
+	f.StringArrayVar(&days, "day", nil, "past UTC date and daily ceiling YYYY-MM-DD:N (repeatable)")
+	f.StringArrayVar(&weeks, "week", nil, "completed UTC week, Sunday and daily ceiling YYYY-MM-DD:N (repeatable)")
+	cmd.RunE = func(cmd *cobra.Command, args []string) error {
+		o.Paths = args
+		if cmd.Flags().Changed("forecast") && (o.forecast < 1 || o.apply || o.check || o.ahead != "" || o.Message != "" || len(args) > 0) {
+			return errors.New("use --forecast with a positive count and only --day or --week")
+		}
+		if o.check {
+			if len(args)+len(days)+len(weeks) > 0 || o.apply || o.ahead != "" || o.Message != "" {
+				return errors.New("use --check alone")
+			}
+		} else {
+			l, e := bounds(days, weeks, time.Now())
+			if e != nil {
+				return e
+			}
+			o.limits = l
+		}
+		return invoke(cnf, cmd, o)
+	}
+	return cmd
+}
+func Prune(cnf *config.Tool) *cobra.Command {
+	var o options
+	cmd := &cobra.Command{Use: "prune", Short: "Show the saved forecast and ResetID, or discard that exact state", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error { return invoke(cnf, cmd, o) }}
+	cmd.Flags().StringVar(&o.discard, "discard", "", "owner only: discard this ResetID after independent verification")
+	return cmd
+}
+func invoke(cnf *config.Tool, cmd *cobra.Command, o options) error {
+	if cnf.Token == "" {
+		return errors.New("set GITHUB_TOKEN")
+	}
+	ctx := cmd.Context()
+	home, _ := os.UserHomeDir()
+	client := web.TokenSourcedClient(ctx, cnf.Token)
+	client.Transport = revalidate{client.Transport}
+	st, e := openStore()
+	if e != nil {
+		return e
+	}
+	r := runner{store: st, src: gh.New(client).WithCache(gh.DefaultCacheDir(os.Getenv, home)), now: time.Now, wait: sleep}
+	r.result.Action = cmd.Name()
+	stop := r.tracing(ctx)
+	e = r.run(ctx, cmd.Name(), o)
+	stop()
+	r.result.TelemetryGaps = r.gaps.Load()
+	if e != nil {
+		r.result.Reason = e.Error()
+	}
+	enc := json.NewEncoder(cmd.OutOrStdout())
+	enc.SetIndent("", "  ")
+	return errors.Join(e, enc.Encode(r.result))
+}

@@ -231,6 +231,40 @@ maintainer github contribution lookup 2022/+10
 maintainer github contribution lookup now/-4
 ```
 
+## maintainer github contribution prune
+
+Show the saved forecast and ResetID, or discard that exact state
+
+```text
+maintainer github contribution prune [flags]
+```
+
+Flags:
+
+- `--discard string`: owner only: discard this ResetID after independent verification
+
+## maintainer github contribution push
+
+Run at the checkout root with GITHUB_TOKEN. Preview by default.
+Choose a UTC author time from approved dates after reserving outgoing commits.
+Use --forecast N to preview N new changes plus the existing outgoing range.
+Otherwise omit files and message to check only the existing outgoing range.
+Use --check to inspect an earlier push from any directory.
+
+```text
+maintainer github contribution push [files...] [flags]
+```
+
+Flags:
+
+- `--apply`: publish one item within the authorized scope
+- `--check`: verify any outstanding push without publishing
+- `--day stringArray`: past UTC date and daily ceiling YYYY-MM-DD:N (repeatable)
+- `--forecast int`: estimate UTC slots for N new changes without publishing
+- `--include-ahead string`: approve outgoing commits through this full HEAD SHA
+- `-m, --message string`: one-line message for the named files
+- `--week stringArray`: completed UTC week, Sunday and daily ceiling YYYY-MM-DD:N (repeatable)
+
 ## maintainer github contribution snapshot
 
 Prints the contributions of the token owner for a year as a JSON object:

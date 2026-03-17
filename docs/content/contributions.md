@@ -5,7 +5,7 @@ description: See your contribution pace and choose where to focus your next open
 
 # GitHub contributions
 
-Use your contribution calendar as a record of visible activity: read recent weeks, identify a lighter day, and choose a target for your next open source session. These commands read the account identified by `GITHUB_TOKEN` in the environment through GitHub's GraphQL API. They make no changes to your profile or repositories.
+Use your contribution calendar as a record of visible activity: read recent weeks, identify a lighter day, and choose a target for your next open source session. These commands read the account identified by `GITHUB_TOKEN` in the environment through GitHub's GraphQL API. Only `push --apply` can commit and push changes.
 
 ```sh
 export GITHUB_TOKEN=your_token
@@ -108,10 +108,60 @@ GitHub counts some contributions without saying when they happened, such as ones
 warn: the GitHub API gives no date for some contributions of 2023-06, such as ones in private repositories the token cannot read, so the days there are those of its calendar, where a review may be a day off
 ```
 
+## Check a calendar push
+
+Keep your list of changes separately. From the checkout root, preview one message and its files. Set `GITHUB_TOKEN` for the author’s account with access to the repository and verified email. Use a clean index and the writable default branch of a non-fork GitHub.com repository.
+
+```sh
+maintainer github contribution push --day 2025-12-28:6 --day 2025-12-29:6 -m 'docs: explain setup' -- README.md
+```
+
+To forecast a list, pass the number of new changes. Keep the ordered messages and paths with your agent.
+
+```sh
+maintainer github contribution push --day 2025-12-28:6 --day 2025-12-29:6 --forecast 3
+```
+
+With four contributions on each day and one Sunday commit ahead, the three `Forecast` timestamps fall on Sunday, Monday and Monday. The first push includes the existing commit. `Days` shows the expected totals. If the list does not fit, the forecast stops at the first item without a slot and returns the prefix that fits. It reserves nothing.
+
+Ask `maintainer:contribute` to publish the list within the specified limits. The agent shows the forecast and proceeds autonomously, running `--apply` once per item and waiting for confirmation before advancing. Each actual date can shift within the permitted range.
+
+Each date has a hard ceiling on profile activity. Repeat `--day` for past UTC days or use `--week 2025-12-28:6` for all seven days of a completed Sunday week. Dates cannot overlap. Maintainer picks the earliest available time from 05:00 up to 19:00 UTC after the remote and outgoing author times. It sets both commit dates. A fresh invocation recalculates the time.
+
+For example, with four contributions on Sunday and two outgoing Sunday commits, `Days` shows `Ahead` 2 and `Expected.Profile` 6. The new commit goes to Monday if there is room. With five already on Sunday the two outgoing commits alone exceed six, so the index stays untouched.
+
+Review the diff and the whole outgoing range. To authorize a commit and push, repeat the command with `--apply` before `--`. When ahead, also supply `--include-ahead` with the reviewed full HEAD SHA. Omit both the message and the paths to publish only existing commits. Hooks and configured signing still run. If the remote or counts change after the commit, the local commit can remain ahead.
+
+### Edge cases
+
+| Observation | Decision |
+| --- | --- |
+| Behind, diverged, unknown remote tip, staged work or unfinished Git operation | Stop before staging. Inspect both tips and integrate manually. |
+| Multiple commits ahead | Count each on its UTC author day. Reject merges, co-authors, a different author email, a nonzero UTC offset or any date without a ceiling. |
+| Another local writer or cleanup holds the lock | Stop immediately. Retry inspection after it finishes. |
+| Another project has an outstanding push on this account | Check that repository first, even for different dates. A missing or changed tip blocks progress. Confirmed work updates the shared profile for each affected date. |
+| Previous counts disagree with GitHub | Read again within a minute. Inspect the saved forecast if the difference persists. |
+| Missing data, ambiguous month boundary, overshoot or regression during confirmation | Stop. Compare the reported reason, expected and observed counts, and remote SHA. |
+| Accepted push with delayed counts | Wait for both the profile and repository on **every** affected date, including the last push. Poll after 5, 8, 12, 15 and 15 seconds at most, within 60 seconds including reads. |
+| Lost response or missing event | Keep the expected SHA and counts. Never send again automatically. |
+
+### Check or clear a forecast
+
+```sh
+maintainer github contribution push --check
+maintainer github contribution prune
+```
+
+The first command checks an outstanding push from any directory. Even a preview can confirm it. After timeout a later check gets one fresh observation. The second command prints the saved account state. Read the `ResetID` field from the JSON or extract it with `maintainer github contribution prune | jq -r '.ResetID'`. This fingerprint covers the whole saved account state. An empty value means there is nothing to discard. A stale value cannot clear newer observations. Only after independently checking all senders, commits and counts should the owner run `maintainer github contribution prune --discard RESET_ID`. It forgets all dates for this account without changing Git or GitHub.
+
+The [local service](/service/) removes records aged 24 hours or more during its hourly sweep of `~/.local/state/maintainer/contribute`. Manual deletion, expiry and discard remove evidence. The next call starts from live counts. A late event can then exceed a ceiling. Check any uncertain publication independently before continuing.
+
+The lock covers cooperating processes sharing the same home. Keep other machines and manual publishers idle. GitHub reports totals. An unrelated event can mask a missing one, and the final check cannot prevent an outside publication. Optional tracing with `MAINTAINER_CONTRIBUTE_OTLP=1` sends operation timings to your configured OTLP HTTP collector.
+
 ## Useful boundaries
 
 - A GitHub token is required when reading the live calendar, even for a public profile. The CLI queries the token owner's calendar rather than taking a username.
-- An input error exits with `2` before any request: an unknown subcommand or flag, an argument outside the command's grammar or in the future, or a missing token.
+- For the calendar readers, an input error exits with `2` before any request: an unknown subcommand or flag, an argument outside the command's grammar or in the future, or a missing token.
 - `snapshot` takes one year, while `histogram` accepts year, month, or day. `lookup` and `suggest` accept date anchors and week spans.
 - The `suggest` schedule is fixed at 05:00–19:00 UTC.
 - Use `maintainer github contribution <command> --help` for the grammar and examples of each command.
