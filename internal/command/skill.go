@@ -97,7 +97,7 @@ func skillCommand(list ...fs.FS) *cobra.Command {
 		Short: "show or install the agent skills for this release",
 		Long: "Shows or installs the agent skills for this release.\n\n" +
 			"The cli skill guides CLI use, review checks structured reports, release\n" +
-			"guides releases of maintainer and Tact Reminders. All three\n" +
+			"guides releases, and contribute checks each calendar push. All four\n" +
 			"ship inside the binary and match its version. These commands work offline,\n" +
 			"need no token and never read .env.",
 		// Overrides the root hook: no .env, no token, no GitHub.
@@ -205,7 +205,7 @@ func skillExportCommand(load func() ([]bundle, error)) *cobra.Command {
 		Short: "write the skills into a directory",
 		Long: "Write the skills into a directory, each into a folder named after it, with an\n" +
 			"ownership marker next to its SKILL.md: -o skills writes skills/cli, skills/review,\n" +
-			"and skills/release.\n\n" +
+			"skills/release and skills/contribute.\n\n" +
 			"A new or empty folder is written. --replace replaces a copy that maintainer\n" +
 			"installed and nobody changed since; any other folder is left alone. An extra skill\n" +
 			"of another tool is skipped unless named by --skill. A directory\n" +

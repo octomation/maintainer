@@ -8,9 +8,10 @@ import (
 	"slices"
 	"time"
 
+	"golang.org/x/sync/errgroup"
+
 	cal "go.octolab.org/toolset/maintainer/internal/model/github/contribution"
 	gh "go.octolab.org/toolset/maintainer/internal/service/github"
-	"golang.org/x/sync/errgroup"
 )
 
 type source interface {

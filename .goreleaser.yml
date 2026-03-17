@@ -7,6 +7,7 @@ archives:
     files:
       - LICENSE
       - skills/cli/**
+      - skills/contribute/**
       - skills/release/**
       - skills/review/**
     formats: [tar.gz]

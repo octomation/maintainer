@@ -7,6 +7,7 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
+
 	gh "go.octolab.org/toolset/maintainer/internal/service/github"
 )
 

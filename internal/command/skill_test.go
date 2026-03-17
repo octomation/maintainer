@@ -332,7 +332,7 @@ func TestSkill_foreignReview(t *testing.T) {
 	require.NoError(t, err, "a foreign review is skipped")
 	assert.Contains(t, out, "left "+foreign+" alone: it holds a review skill of another tool")
 	assert.Contains(t, out, "installed the cli skill")
-	assert.Contains(t, out, "/cli and /release in Claude Code")
+	assert.Contains(t, out, "/cli and /release and /contribute in Claude Code")
 	assert.NotContains(t, out, "/review in")
 
 	out, err = run(t, "skill", "install", "--agent", "claude-code", "--skill", "review")
@@ -361,12 +361,12 @@ func TestSkill_installHint(t *testing.T) {
 	home := sandbox(t)
 	out, err := run(t, "skill", "install", "--agent", "codex", "--project")
 	require.NoError(t, err)
-	assert.Contains(t, out, hint+"$cli and $review and $release in Codex.\n")
+	assert.Contains(t, out, hint+"$cli and $review and $release and $contribute in Codex.\n")
 	assert.NotContains(t, out, "Claude Code")
 
 	out, err = run(t, "skill", "install", "--agent", "claude-code", "--project")
 	require.NoError(t, err)
-	assert.Contains(t, out, hint+"/cli and /review and /release in Claude Code.\n")
+	assert.Contains(t, out, hint+"/cli and /review and /release and /contribute in Claude Code.\n")
 	assert.NotContains(t, out, "Codex")
 
 	foreign := filepath.Join(home, ".claude", "skills", "review")
@@ -376,7 +376,7 @@ func TestSkill_installHint(t *testing.T) {
 	out, err = run(t, "skill", "install", "--agent", "claude-code,codex")
 	require.NoError(t, err)
 	assert.Contains(t, out, "left "+foreign+" alone")
-	assert.Contains(t, out, hint+"/cli and /release in Claude Code, $cli and $review and $release in Codex.\n")
+	assert.Contains(t, out, hint+"/cli and /release and /contribute in Claude Code, $cli and $review and $release and $contribute in Codex.\n")
 
 	out, err = run(t, "skill", "install", "--agent", "codex,claude-code", "--skill", "cli")
 	require.NoError(t, err, "copies found in place are named too")

@@ -43,7 +43,7 @@ func TestEmbedded(t *testing.T) {
 		}
 	}
 	assert.ElementsMatch(t, found, skills.Names)
-	assert.Equal(t, []string{"cli", "review", "release"}, skills.Names)
+	assert.Equal(t, []string{"cli", "review", "release", "contribute"}, skills.Names)
 	for i, name := range skills.Names {
 		want, err := skill.Digest(os.DirFS(name))
 		require.NoError(t, err, name)

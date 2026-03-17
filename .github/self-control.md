@@ -8,6 +8,11 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ## Watch
 
+- [ ] **On the first owner-approved calendar push** ([MAIN-212](issues/MAIN-212.md)):
+  compare the remote SHA and both UTC counts with the preview. Confirm
+  the next checkout reads the updated profile. On drift stop, inspect
+  with `push --check` and record the discrepancy. Never resend blindly.
+
 - [ ] **Until 2027-01-07** ([MAIN-159](issues/MAIN-159.md), v0.4.0): `lookup`
   agrees with the profile on the edges of months, on reviews after 15:00 UTC
   and on 2026-12-31 and 2027-01-01:

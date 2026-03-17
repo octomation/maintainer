@@ -408,7 +408,7 @@ Flags:
 Shows or installs the agent skills for this release.
 
 The cli skill guides CLI use, review checks structured reports, release
-guides releases of maintainer and Tact Reminders. All three
+guides releases, and contribute checks each calendar push. All four
 ship inside the binary and match its version. These commands work offline,
 need no token and never read .env.
 
@@ -420,7 +420,7 @@ maintainer skill [command]
 
 Write the skills into a directory, each into a folder named after it, with an
 ownership marker next to its SKILL.md: -o skills writes skills/cli, skills/review,
-and skills/release.
+skills/release and skills/contribute.
 
 A new or empty folder is written. --replace replaces a copy that maintainer
 installed and nobody changed since; any other folder is left alone. An extra skill
@@ -435,7 +435,7 @@ Flags:
 
 - `-o, --output string` (required): directory to write the skills into
 - `--replace`: replace a copy that maintainer installed earlier
-- `--skill strings`: skills to write: cli, review, release (default all)
+- `--skill strings`: skills to write: cli, review, release, contribute (default all)
 
 ## maintainer skill info
 
@@ -448,7 +448,7 @@ maintainer skill info [flags]
 Flags:
 
 - `--json`: print one JSON object per skill
-- `--skill strings`: skills to print: cli, review, release (default all)
+- `--skill strings`: skills to print: cli, review, release, contribute (default all)
 
 ## maintainer skill install
 
@@ -470,7 +470,7 @@ Flags:
 - `--agent strings` (required): agents to install for: claude-code, codex
 - `--project`: install into the current directory instead of the user's skills
 - `--replace`: replace a copy that maintainer installed earlier
-- `--skill strings`: skills to install: cli, review, release (default all)
+- `--skill strings`: skills to install: cli, review, release, contribute (default all)
 
 Examples:
 
@@ -491,7 +491,7 @@ maintainer skill show [flags]
 Flags:
 
 - `--file string`: file to print, e.g. references/cli.md (default "SKILL.md")
-- `--skill string`: skill to print: cli, review, release (default "cli")
+- `--skill string`: skill to print: cli, review, release, contribute (default "cli")
 
 ## maintainer skill status
 
@@ -515,7 +515,7 @@ Flags:
 - `--agent strings`: agents to check: claude-code, codex (default all)
 - `--exact`: also fail when a copy differs from this release or a plugin lacks a skill
 - `--json`: print one JSON record per copy
-- `--skill strings`: skills to check: cli, review, release (default all)
+- `--skill strings`: skills to check: cli, review, release, contribute (default all)
 
 ## maintainer status
 

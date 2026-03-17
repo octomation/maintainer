@@ -8,12 +8,12 @@ import (
 
 //go:generate go run ../internal/skill/gen cli/references/cli.md
 
-//go:embed cli review release
+//go:embed cli review release contribute
 var files embed.FS
 
 // Names lists the skills that ship with maintainer, the main skill first.
 // Each is a directory here and in the catalog's plugin.
-var Names = []string{"cli", "review", "release"}
+var Names = []string{"cli", "review", "release", "contribute"}
 
 // Maintainer returns the CLI skill with SKILL.md at its root.
 func Maintainer() fs.FS { return Skill("cli") }

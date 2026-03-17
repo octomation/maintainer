@@ -90,7 +90,7 @@ jobs:
           link-file: .hub-links/skills.json
           catalog-repository: octolab/skills
           tool: maintainer
-          skills: cli review release
+          skills: cli review release contribute
       # /hub:link:skills
       # hub:link:vanity v1
       # link gives the facts of the module for the vanity showcase it names;
@@ -272,7 +272,7 @@ jobs:
           catalog-repository: octolab/skills
           token: ${{ steps.hub-token.outputs.token }}
           tool: maintainer
-          skills: cli review release
+          skills: cli review release contribute
           platforms: macos linux
           embedded: 'true'
           guide: https://maintainer.octolab.org/agents/

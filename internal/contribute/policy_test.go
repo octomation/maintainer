@@ -1,9 +1,10 @@
 package contribute
 
 import (
-	"github.com/stretchr/testify/require"
 	"testing"
 	"time"
+
+	"github.com/stretchr/testify/require"
 )
 
 const first = "2025-12-28"

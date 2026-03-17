@@ -323,7 +323,7 @@ jobs:
           command: check
           event-file: ${{ github.event_path }}
           tool: maintainer
-          skills: cli review release
+          skills: cli review release contribute
           platforms: macos linux
           embedded: 'true'
           guide: https://maintainer.octolab.org/agents/
