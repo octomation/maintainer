@@ -17,7 +17,7 @@ require (
 	github.com/fatih/color v1.19.0
 	github.com/go-git/go-git/v5 v5.19.5
 	github.com/gofrs/flock v0.13.2
-	github.com/google/go-github/v93 v93.0.0
+	github.com/google/go-github/v94 v94.0.0
 	github.com/mattn/go-isatty v0.0.24
 	github.com/mattn/go-runewidth v0.0.34
 	github.com/pelletier/go-toml/v2 v2.4.3
