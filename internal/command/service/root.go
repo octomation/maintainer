@@ -147,6 +147,8 @@ func runCommand() *cobra.Command {
 			if err != nil {
 				return err
 			}
+			stopMaintenance := afterReady(ctx, listeners, maintainContributions)
+			defer stopMaintenance()
 			return web.Serve(ctx, listeners, handler, 5*time.Second, release)
 		},
 	}
