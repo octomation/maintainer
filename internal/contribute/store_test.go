@@ -15,7 +15,7 @@ func TestRetention(t *testing.T) {
 	ctx := t.Context()
 	now := time.Now()
 	name := stateName("id")
-	st := state{Viewer: "id", Dates: map[string]confirmed{first: {At: now.Add(-24 * time.Hour)}, second: {At: now}}, Pending: &receipt{Viewer: "id", SHA: "tip", Repository: "A", Sent: now.Add(-24 * time.Hour), Days: vector{first: {Delta: 1, Ceiling: 1, Expected: pair{1, 1}}}}}
+	st := state{Viewer: "id", Dates: map[string]confirmed{first: {At: now.Add(-24 * time.Hour)}, second: {At: now}}, Pending: &receipt{Viewer: "id", SHA: "tip", Repo: "A", Branch: "main", Sent: now.Add(-24 * time.Hour), Days: vector{first: {Delta: 1, Ceiling: 1, Expected: 1}}}}
 	require.NoError(t, s.save(name, st))
 	info, e := os.Stat(s.path(name))
 	require.NoError(t, e)

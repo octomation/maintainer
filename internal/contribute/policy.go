@@ -14,10 +14,6 @@ import (
 )
 
 type limits map[string]int
-type pair struct{ Profile, Repository int }
-
-func (p pair) add(n int) pair { return pair{p.Profile + n, p.Repository + n} }
-
 type change struct {
 	Message string
 	Paths   []string
@@ -28,7 +24,7 @@ type step struct {
 	Stamp time.Time
 }
 type projection struct {
-	Before, Expected, Seen pair
+	Before, Expected, Seen int
 	Ahead, Delta, Ceiling  int
 }
 type vector map[string]projection
@@ -70,7 +66,7 @@ func dates[V any](m map[string]V) []string {
 
 // Choose the first eligible second after the latest outgoing author time.
 // Reserve the whole unpublished range before considering one new change.
-func project(l limits, counts map[string]pair, ahead map[string]int, anchor time.Time, create bool) (vector, time.Time, error) {
+func project(l limits, counts map[string]int, ahead map[string]int, anchor time.Time, create bool) (vector, time.Time, error) {
 	v := vector{}
 	var stamp time.Time
 	for _, k := range dates(ahead) {
@@ -81,15 +77,15 @@ func project(l limits, counts map[string]pair, ahead map[string]int, anchor time
 	h := cal.HeatMap{}
 	for _, k := range dates(l) {
 		b, ok := counts[k]
-		if !ok || b.Profile < 0 || b.Repository < 0 || b.Repository > b.Profile {
+		if !ok || b < 0 {
 			return v, stamp, fmt.Errorf("%s: missing or inconsistent counts %+v", k, b)
 		}
 		n := ahead[k]
-		v[k] = projection{b, b.add(n), b, n, n, l[k]}
-		if n > 0 && b.Profile+n > l[k] {
-			return v, stamp, fmt.Errorf("%s: profile %d + %d ahead exceeds %d", k, b.Profile, n, l[k])
+		v[k] = projection{b, b + n, b, n, n, l[k]}
+		if n > 0 && b+n > l[k] {
+			return v, stamp, fmt.Errorf("%s: profile %d + %d ahead exceeds %d", k, b, n, l[k])
 		}
-		h[dayOf(k)] = uint(b.Profile + n)
+		h[dayOf(k)] = uint(b + n)
 	}
 	if !create {
 		return v, stamp, nil
@@ -97,7 +93,7 @@ func project(l limits, counts map[string]pair, ahead map[string]int, anchor time
 	for _, k := range dates(l) {
 		d := dayOf(k)
 		a := v[k]
-		if a.Expected.Profile >= a.Ceiling {
+		if a.Expected >= a.Ceiling {
 			continue
 		}
 		start, end := d, d.Add(19*time.Hour-time.Second)
@@ -112,17 +108,17 @@ func project(l limits, counts map[string]pair, ahead map[string]int, anchor time
 			continue
 		}
 		a.Delta++
-		a.Expected = a.Before.add(a.Delta)
+		a.Expected = a.Before + a.Delta
 		v[k] = a
 		return v, pick.Time, nil
 	}
 	return v, stamp, fmt.Errorf("no slot at or after %s within approved days and ceilings", anchor.UTC().Format(time.RFC3339))
 }
 
-// No individual counter may regress, including after an interrupted wait.
-func compare(key string, p projection, got pair) (bool, error) {
+// No calendar day may regress, including after an interrupted wait.
+func compare(key string, p projection, got int) (bool, error) {
 	w := p.Expected
-	if got.Profile < p.Seen.Profile || got.Repository < p.Seen.Repository || got.Profile > w.Profile || got.Repository > w.Repository {
+	if got < p.Seen || got > w {
 		return false, fmt.Errorf("%s: drift from %+v to %+v, expected %+v", key, p.Seen, got, w)
 	}
 	return got == w, nil

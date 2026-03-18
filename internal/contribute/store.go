@@ -15,15 +15,15 @@ import (
 )
 
 type receipt struct {
-	Viewer, Repository, Repo, Branch, Parent, SHA string
-	Days                                          vector
-	Sent                                          time.Time
-	Attempts                                      int
+	Viewer, Repo, Branch, Parent, SHA string
+	Accepted                          bool
+	Days                              vector
+	Sent                              time.Time
+	Attempts                          int
 }
 type confirmed struct {
-	Profile      int
-	Repositories map[string]int
-	At           time.Time
+	Profile int
+	At      time.Time
 }
 type state struct {
 	Viewer  string
@@ -118,11 +118,11 @@ func (s store) get(viewer string) (state, error) {
 		return st, errors.New("invalid contribution state, inspect the saved file")
 	}
 	if p := st.Pending; p != nil {
-		if p.Attempts < 0 || p.Attempts > len(backoff) || p.Viewer != viewer || p.SHA == "" || p.Repository == "" || len(p.Days) == 0 || p.Sent.IsZero() {
+		if p.Attempts < 0 || p.Attempts > len(backoff) || p.Viewer != viewer || p.SHA == "" || p.Repo == "" || p.Branch == "" || len(p.Days) == 0 || p.Sent.IsZero() {
 			return st, errors.New("incomplete push receipt")
 		}
 		for k, v := range p.Days {
-			if dayOf(k).IsZero() || v.Delta <= 0 || v.Expected != v.Before.add(v.Delta) || v.Expected.Profile > v.Ceiling {
+			if dayOf(k).IsZero() || v.Delta <= 0 || v.Expected != v.Before+v.Delta || v.Expected > v.Ceiling {
 				return st, errors.New("invalid daily forecast")
 			}
 		}

@@ -4,85 +4,46 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"maps"
 	"slices"
 	"time"
-
-	"golang.org/x/sync/errgroup"
 
 	cal "go.octolab.org/toolset/maintainer/internal/model/github/contribution"
 	gh "go.octolab.org/toolset/maintainer/internal/service/github"
 )
 
 type source interface {
-	PushViewer(context.Context, string) (gh.PushIdentity, error)
-	PushCount(context.Context, string, string, time.Time) (gh.PushIdentity, int, error)
+	Viewer(context.Context) (gh.Viewer, error)
 	ExactYear(context.Context, string, int, []string) (cal.HeatMap, []string, error)
 	CheckBoundary(context.Context, string, time.Time, int) error
 }
-type snapshot struct {
-	ID     gh.PushIdentity
-	Values map[string]pair
-}
+type snapshot map[string]int
 
-func (r *runner) observe(ctx context.Context, repo, branch string, keys []string) (snapshot, error) {
-	out := snapshot{Values: map[string]pair{}}
-	ids := make([]gh.PushIdentity, len(keys))
-	totals := make([]int, len(keys))
-	heat := cal.HeatMap{}
-	years := map[int]bool{}
+// One calendar reconstruction per year, irrespective of the number of days.
+func (r *runner) observe(ctx context.Context, keys []string) (snapshot, error) {
+	ctx, end := r.span(ctx, "profile")
+	defer end()
+	out := snapshot{}
+	var heat cal.HeatMap
+	var bad []string
+	var year int
 	for _, key := range keys {
-		years[dayOf(key).Year()] = true
-	}
-	g, ctx := errgroup.WithContext(ctx)
-	g.SetLimit(3)
-	g.Go(func() error {
-		ctx, end := r.span(ctx, "profile")
-		defer end()
-		for y := range years {
-			h, bad, e := r.src.ExactYear(ctx, r.viewer.Login, y, keys)
-			if e != nil {
-				return fmt.Errorf("profile for %d: %w", y, e)
-			}
-			for _, k := range keys {
-				d := dayOf(k)
-				if d.Year() != y {
-					continue
-				}
-				n, ok := h[d]
-				if !ok || slices.Contains(bad, d.Format("2006-01")) {
-					return fmt.Errorf("%s: incomplete UTC calendar", k)
-				}
-				if e = r.src.CheckBoundary(ctx, r.viewer.Login, d, int(n)); e != nil {
-					return fmt.Errorf("%s: %w", k, e)
-				}
-				heat[d] = n
+		day := dayOf(key)
+		if day.Year() != year {
+			year = day.Year()
+			var err error
+			heat, bad, err = r.src.ExactYear(ctx, r.viewer.Login, year, keys)
+			if err != nil {
+				return nil, fmt.Errorf("profile for %d: %w", year, err)
 			}
 		}
-		return nil
-	})
-	for i, k := range keys {
-		g.Go(func() error {
-			ctx, end := r.span(ctx, "repository")
-			defer end()
-			id, n, e := r.src.PushCount(ctx, repo, branch, dayOf(k))
-			if e != nil {
-				return fmt.Errorf("%s %s: %w", repo, k, e)
-			}
-			ids[i], totals[i] = id, n
-			return nil
-		})
-	}
-	if e := g.Wait(); e != nil {
-		return out, e
-	}
-	for i, k := range keys {
-		id := ids[i]
-		if id.ViewerID != r.viewer.ViewerID || id.Login != r.viewer.Login || id != ids[0] {
-			return out, errors.New("inconsistent account, repository or default branch tip")
+		n, ok := heat[day]
+		if !ok || slices.Contains(bad, key[:7]) {
+			return nil, fmt.Errorf("%s: incomplete UTC calendar", key)
 		}
-		out.ID = id
-		out.Values[k] = pair{int(heat[dayOf(k)]), totals[i]}
+		if err := r.src.CheckBoundary(ctx, r.viewer.Login, day, int(n)); err != nil {
+			return nil, fmt.Errorf("%s: %w", key, err)
+		}
+		out[key] = int(n)
 	}
 	return out, nil
 }
@@ -118,6 +79,25 @@ func (r *runner) confirm(ctx context.Context, checkNow bool) error {
 	}
 	ctx, cancel := context.WithTimeout(ctx, min(limit, budget))
 	defer cancel()
+	// A successful git push already acknowledged the exact ref update.
+	// After a lost response, never infer delivery from an unrelated +1.
+	if !p.Accepted {
+		c, err := inspect(ctx)
+		if err != nil || c.Repo != p.Repo || c.Branch != p.Branch {
+			return fmt.Errorf("publication uncertain: run push --check in %s on %s", p.Repo, p.Branch)
+		}
+		tip, err := remote(ctx, c)
+		if err != nil {
+			return fmt.Errorf("%s: publication uncertain: %w", p.Repo, err)
+		}
+		if tip != p.SHA {
+			return fmt.Errorf("%s: publication uncertain, expected remote %s, got %s", p.Repo, p.SHA, tip)
+		}
+		p.Accepted = true
+		if err := r.save(stateName(p.Viewer), r.st); err != nil {
+			return err
+		}
+	}
 	for {
 		if !checkNow {
 			if p.Attempts >= len(backoff) || left() <= backoff[p.Attempts] {
@@ -134,7 +114,7 @@ func (r *runner) confirm(ctx context.Context, checkNow bool) error {
 				return err
 			}
 		}
-		actual, e := r.observe(ctx, p.Repo, p.Branch, dates(p.Days))
+		actual, e := r.observe(ctx, dates(p.Days))
 		if e != nil {
 			return e
 		}
@@ -167,14 +147,11 @@ func (r *runner) confirm(ctx context.Context, checkNow bool) error {
 
 func (r *runner) observeReceipt(ctx context.Context, actual snapshot) (bool, error) {
 	p := r.st.Pending
-	r.result.Observed = &actual
-	if actual.ID.RepositoryID != p.Repository || actual.ID.Tip != p.SHA {
-		return false, fmt.Errorf("%s: expected remote %s, got %s, publication uncertain", p.Repo, p.SHA, actual.ID.Tip)
-	}
+	r.result.Observed = actual
 	all := true
 	for _, k := range dates(p.Days) {
 		v := p.Days[k]
-		got, ok := actual.Values[k]
+		got, ok := actual[k]
 		if !ok {
 			return false, fmt.Errorf("missing %s", k)
 		}
@@ -185,11 +162,8 @@ func (r *runner) observeReceipt(ctx context.Context, actual snapshot) (bool, err
 		if !equal {
 			all = false
 		}
-		if got.Profile > v.Seen.Profile {
+		if got > v.Seen {
 			r.lag(ctx, "profile observed", p.Sent)
-		}
-		if got.Repository > v.Seen.Repository {
-			r.lag(ctx, "repository observed", p.Sent)
 		}
 		v.Seen = got
 		p.Days[k] = v
@@ -199,14 +173,6 @@ func (r *runner) observeReceipt(ctx context.Context, actual snapshot) (bool, err
 
 func (r *runner) record(p *receipt) {
 	for day, delta := range p.Days {
-		prev := r.st.Dates[day]
-		prev.Repositories = maps.Clone(prev.Repositories)
-		if prev.Repositories == nil {
-			prev.Repositories = map[string]int{}
-		}
-		prev.Profile = delta.Expected.Profile
-		prev.Repositories[p.Repository] = delta.Expected.Repository
-		prev.At = r.now().UTC()
-		r.st.Dates[day] = prev
+		r.st.Dates[day] = confirmed{Profile: delta.Expected, At: r.now().UTC()}
 	}
 }

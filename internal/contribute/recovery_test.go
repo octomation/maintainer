@@ -25,9 +25,18 @@ exec git "$@"
 	st, e := s.get("id")
 	require.NoError(t, e)
 	require.Equal(t, gitOK(t, "rev-parse", "HEAD"), st.Pending.SHA)
-	f.tip = "old"
+	gitOK(t, "--git-dir=remote.git", "update-ref", "refs/heads/main", st.Pending.Parent)
+	f.values[first] = 5
 	require.ErrorContains(t, simulated(s, f).run(ctx, "push", options{check: true}), "uncertain")
-	f.tip = st.Pending.SHA
+	gitOK(t, "--git-dir=remote.git", "update-ref", "refs/heads/main", st.Pending.SHA)
+	// Persist the Git acknowledgement even if the next calendar read fails.
+	f.readErr = context.DeadlineExceeded
+	require.ErrorIs(t, simulated(s, f).run(ctx, "push", options{check: true}), f.readErr)
+	st, e = s.get("id")
+	require.NoError(t, e)
+	require.True(t, st.Pending.Accepted)
+	f.readErr = nil
+	f.values[first] = 4
 	blocked := simulated(s, f)
 	start := blocked.now()
 	require.ErrorContains(t, blocked.run(ctx, "push", options{check: true}), "5 polls")
@@ -36,7 +45,7 @@ exec git "$@"
 	require.NoError(t, e)
 	require.Equal(t, 5, st.Pending.Attempts)
 	require.ErrorContains(t, simulated(s, f).run(ctx, "push", o), "5 polls")
-	f.values[first] = pair{5, 2}
+	f.values[first] = 5
 	require.NoError(t, simulated(s, f).run(ctx, "push", options{check: true}))
 	sent, e := os.ReadFile("sent")
 	require.NoError(t, e)
@@ -46,15 +55,15 @@ exec git "$@"
 	require.NoError(t, e)
 	b := simulated(s, f)
 	b.st = st
-	b.record(&receipt{Repository: "B", Days: vector{first: {Expected: pair{6, 1}}}})
+	b.record(&receipt{Repo: "B", Days: vector{first: {Expected: 6}}})
 	require.NoError(t, s.save(stateName("id"), b.st))
-	f.values[first] = pair{6, 2}
+	f.values[first] = 6
 	o.apply = false
 	o.Paths = []string{"b"}
 	a := simulated(s, f)
 	require.NoError(t, a.run(ctx, "push", o))
 	require.Equal(t, second, a.result.Stamp[:10])
-	f.values[first] = pair{7, 2}
+	f.values[first] = 7
 	require.ErrorContains(t, simulated(s, f).run(ctx, "push", o), "previous profile")
 	p := simulated(s, f)
 	require.NoError(t, p.run(ctx, "prune", options{}))
@@ -66,18 +75,18 @@ exec git "$@"
 func TestPartialObservation(t *testing.T) {
 	s, f, _ := fixture(t)
 	ctx := t.Context()
-	f.tip = "tip"
+
 	r := simulated(s, f)
-	r.viewer, _ = f.PushViewer(ctx, "")
+	r.viewer, _ = f.Viewer(ctx)
 	v, _, e := project(limits{first: 6, second: 6}, f.values, map[string]int{first: 1, second: 1}, time.Time{}, false)
 	require.NoError(t, e)
-	r.st = state{Viewer: "id", Dates: map[string]confirmed{}, Pending: &receipt{Viewer: "id", Repository: f.repo, SHA: f.tip, Days: v, Sent: r.now()}}
+	r.st = state{Viewer: "id", Dates: map[string]confirmed{}, Pending: &receipt{Viewer: "id", Repo: "example/project", Branch: "main", Accepted: true, SHA: "tip", Days: v, Sent: r.now()}}
 	wait := r.wait
 	r.wait = func(ctx context.Context, d time.Duration) error {
 		if d == 5*time.Second {
-			f.values[first] = pair{5, 2}
+			f.values[first] = 5
 		} else {
-			f.values[second] = pair{5, 3}
+			f.values[second] = 5
 		}
 		return wait(ctx, d)
 	}
@@ -107,7 +116,7 @@ func TestExistingOnly(t *testing.T) {
 	require.ErrorContains(t, simulated(s, f).run(ctx, "push", o), "include-ahead")
 	o.ahead = head
 	r := simulated(s, f)
-	r.wait = func(context.Context, time.Duration) error { f.values[first] = pair{5, 2}; return nil }
+	r.wait = func(context.Context, time.Duration) error { f.values[first] = 5; return nil }
 	require.NoError(t, r.run(ctx, "push", o))
 	require.Equal(t, head, gitOK(t, "rev-parse", "origin/main"))
 }
@@ -131,8 +140,8 @@ func TestSeriesForecast(t *testing.T) {
 		}
 	}
 	require.Equal(t, 1, r.result.Days[first].Ahead)
-	require.Equal(t, pair{6, 3}, r.result.Days[first].Expected)
-	require.Equal(t, pair{6, 4}, r.result.Days[second].Expected)
+	require.Equal(t, 6, r.result.Days[first].Expected)
+	require.Equal(t, 6, r.result.Days[second].Expected)
 	o.forecast++
 	r = simulated(s, f)
 	require.ErrorContains(t, r.run(ctx, "push", o), "item 4 of 4")

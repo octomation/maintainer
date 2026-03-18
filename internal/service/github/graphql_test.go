@@ -633,7 +633,7 @@ func (c *calendar) months() []string {
 func (c *calendar) handle(t *testing.T) http.HandlerFunc {
 	return func(rw http.ResponseWriter, req *http.Request) {
 		if req.URL.Path == "/user" {
-			_, _ = io.WriteString(rw, `{"login":"kamilsk"}`)
+			_, _ = io.WriteString(rw, `{"login":"kamilsk","node_id":"account"}`)
 			return
 		}
 
@@ -858,4 +858,21 @@ func (r redirect) RoundTrip(req *http.Request) (*http.Response, error) {
 	proxy.Host = r.target.Host
 
 	return http.DefaultTransport.RoundTrip(proxy)
+}
+
+func TestCalendarWeekRequestCount(t *testing.T) {
+	c := &calendar{commits: map[string]uint{"2025-03-17": 3}}
+	service := serve(t, c.handle(t))
+	keys := []string{"2025-03-16", "2025-03-17", "2025-03-18", "2025-03-19", "2025-03-20", "2025-03-21", "2025-03-22"}
+	heat, bad, err := service.ExactYear(t.Context(), "example", 2025, keys)
+	require.NoError(t, err)
+	require.Empty(t, bad)
+	for _, key := range keys {
+		d, err := time.Parse(time.DateOnly, key)
+		require.NoError(t, err)
+		require.NoError(t, service.CheckBoundary(t.Context(), "example", d, int(heat[d])))
+	}
+	require.Len(t, c.requests("totals"), 1)
+	require.Len(t, c.requests("month"), 1)
+	require.Len(t, c.seen, 2)
 }

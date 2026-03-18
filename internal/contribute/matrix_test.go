@@ -7,8 +7,6 @@ import (
 	"time"
 
 	"github.com/stretchr/testify/require"
-
-	gh "go.octolab.org/toolset/maintainer/internal/service/github"
 )
 
 // Cross the decisions in publication order. Read actual histories once per
@@ -50,7 +48,7 @@ func TestMatrix(t *testing.T) {
 			require.Error(t, busy)
 			for _, capacity := range []string{"room", "last", "full", "excluded", "partial"} {
 				l := limits{first: 7, second: 7}
-				counts := map[string]pair{first: {4, 1}, second: {4, 2}}
+				counts := snapshot{first: 4, second: 4}
 				switch capacity {
 				case "last":
 					l[first] = 5
@@ -70,22 +68,22 @@ func TestMatrix(t *testing.T) {
 						if agent == "different" {
 							key = "2025-12-21"
 						}
-						r.record(&receipt{Repository: "B", Days: vector{key: {Expected: pair{5, 1}}}})
+						r.record(&receipt{Repo: "B", Days: vector{key: {Expected: 5}}})
 						if key == first {
-							counts[first] = pair{5, 1}
+							counts[first] = 5
 						}
 					}
 					if agent != "other" {
-						counts[first] = pair{4, 1}
+						counts[first] = 4
 					}
 					v, stamp, err := project(l, counts, h.Ahead, h.After, true)
-					for _, network := range []string{"exact", "profile", "repo", "partial", "lost", "jump", "regress", "tip", "unavailable"} {
+					for _, network := range []string{"exact", "delayed", "last-poll", "partial", "lost", "jump", "regress", "below-base", "unavailable"} {
 						outcome := ""
 						switch {
 						case agent == "busy" && busy != nil:
 							outcome = "busy"
 						case agent == "pending":
-							p := projection{Before: pair{3, 0}, Seen: pair{3, 0}, Expected: pair{4, 1}, Delta: 1}
+							p := projection{Before: 3, Seen: 3, Expected: 4, Delta: 1}
 							ok, e := compare(first, p, p.Before)
 							require.NoError(t, e)
 							require.False(t, ok)
@@ -107,7 +105,7 @@ func TestMatrix(t *testing.T) {
 							want = "capacity"
 						case network == "lost":
 							want = "timeout"
-						case network == "jump" || network == "regress" || network == "tip" || network == "unavailable":
+						case network == "jump" || network == "regress" || network == "below-base" || network == "unavailable":
 							want = "drift"
 						}
 						row := []string{kind, capacity, agent, network, outcome}
@@ -135,38 +133,34 @@ func TestMatrix(t *testing.T) {
 
 func simulateRead(t *testing.T, v vector, mode string) string {
 	t.Helper()
-	p := &receipt{Repository: "A", SHA: "new", Days: vector{}}
-	actual := snapshot{ID: gh.PushIdentity{RepositoryID: "A", Tip: "new"}, Values: map[string]pair{}}
+	p := &receipt{Repo: "A", Branch: "main", SHA: "new", Days: vector{}}
+	actual := snapshot{}
 	for key, d := range v {
 		if d.Delta > 0 {
 			p.Days[key] = d
-			actual.Values[key] = d.Expected
+			actual[key] = d.Expected
 		}
 	}
 	key := dates(p.Days)[0]
 	d := p.Days[key]
 	r := runner{st: state{Pending: p}}
 	switch mode {
-	case "profile":
-		actual.Values[key] = pair{d.Before.Profile, d.Expected.Repository}
-	case "repo":
-		actual.Values[key] = pair{d.Expected.Profile, d.Before.Repository}
-	case "partial", "lost":
-		actual.Values[key] = d.Before
+	case "delayed", "last-poll", "lost":
+		actual[key] = d.Before
+	case "partial":
+		actual[key] = d.Expected - 1
 	case "jump":
-		actual.Values[key] = d.Expected.add(1)
+		actual[key] = d.Expected + 1
 	case "regress":
-		actual.Values[key] = pair{d.Expected.Profile, d.Before.Repository}
-		ok, e := r.observeReceipt(t.Context(), actual)
-		require.NoError(t, e)
-		require.False(t, ok)
-		actual.Values[key] = d.Before
-	case "tip":
-		actual.ID.Tip = "other"
+		d.Seen = d.Expected
+		p.Days[key] = d
+		actual[key] = d.Before
+	case "below-base":
+		actual[key] = d.Before - 1
 	case "unavailable":
-		delete(actual.Values, key)
+		delete(actual, key)
 	}
-	for range backoff {
+	for i := range backoff {
 		ok, e := r.observeReceipt(t.Context(), actual)
 		if e != nil {
 			return "drift"
@@ -174,8 +168,8 @@ func simulateRead(t *testing.T, v vector, mode string) string {
 		if ok {
 			return "confirmed"
 		}
-		if mode != "lost" {
-			actual.Values[key] = d.Expected
+		if mode != "lost" && (mode != "last-poll" || i == len(backoff)-2) {
+			actual[key] = d.Expected
 		}
 	}
 	return "timeout"

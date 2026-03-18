@@ -66,20 +66,22 @@ func TestLocalGroup(t *testing.T) {
 	require.ErrorContains(t, simulated(s, f).run(ctx, "push", send), "include-ahead")
 	require.NoFileExists(t, "remote.git/updates")
 	send.ahead = head
+	f.reads = 0
 	r := simulated(s, f)
 	sleep := r.wait
 	polls := 0
 	r.wait = func(ctx context.Context, d time.Duration) error {
 		polls++
-		f.values[first] = pair{6, 3}
-		f.values[second] = pair{6, 3}
+		f.values[first] = 6
+		f.values[second] = 5
 		if polls == 2 {
-			f.values[second] = pair{6, 4}
+			f.values[second] = 6
 		}
 		return sleep(ctx, d)
 	}
 	require.NoError(t, r.run(ctx, "push", send))
 	require.Equal(t, 2, polls)
+	require.Equal(t, 1+polls, f.reads)
 	require.Equal(t, "confirmed", r.result.Action)
 	require.Equal(t, head, gitOK(t, "--git-dir=remote.git", "rev-parse", "main"))
 	updates, e := os.ReadFile("remote.git/updates")
@@ -89,8 +91,7 @@ func TestLocalGroup(t *testing.T) {
 	require.NoError(t, e)
 	require.Nil(t, st.Pending)
 	for k, want := range f.values {
-		require.Equal(t, want.Profile, st.Dates[k].Profile)
-		require.Equal(t, want.Repository, st.Dates[k].Repositories[f.repo])
+		require.Equal(t, want, st.Dates[k].Profile)
 	}
 }
 
@@ -109,7 +110,7 @@ func TestLocalStops(t *testing.T) {
 				require.Equal(t, base, gitOK(t, "rev-parse", "HEAD"))
 				return
 			case "pending":
-				p := receipt{Viewer: "id", Repo: "example/other", Repository: "other", Branch: "main", SHA: "unverified", Sent: dayOf("2026-01-01"), Days: vector{first: {Delta: 1, Ceiling: 6, Expected: pair{1, 1}}}}
+				p := receipt{Viewer: "id", Repo: "example/other", Branch: "main", SHA: "unverified", Sent: dayOf("2026-01-01"), Days: vector{first: {Delta: 1, Ceiling: 6, Expected: 1}}}
 				require.NoError(t, s.save(stateName("id"), state{Viewer: "id", Dates: map[string]confirmed{}, Pending: &p}))
 				expected = "uncertain"
 			case "hook":
@@ -128,12 +129,13 @@ func TestLocalStops(t *testing.T) {
 					gitOK(t, "config", "commit.gpgsign", "true")
 					expected = "signature"
 				case "moved":
-					f.tip = "other"
-					expected = "remote tip"
+					gitOK(t, "--git-dir=remote.git", "symbolic-ref", "HEAD", "refs/heads/other")
+					gitOK(t, "--git-dir=remote.git", "update-ref", "refs/heads/other", base)
+					expected = "default branch"
 				case "capacity":
 					// A different repository used both available slots while we ran CI.
-					f.values[first] = pair{6, 1}
-					require.NoError(t, s.save(stateName("id"), state{Viewer: "id", Dates: map[string]confirmed{first: {Profile: 6, Repositories: map[string]int{"B": 2}}}}))
+					f.values[first] = 6
+					require.NoError(t, s.save(stateName("id"), state{Viewer: "id", Dates: map[string]confirmed{first: {Profile: 6}}}))
 					expected = "exceeds"
 				}
 			}
@@ -165,9 +167,9 @@ exec git "$@"`, 1)), 0700))
 	send := options{apply: true, limits: o.limits, ahead: head}
 	require.ErrorContains(t, simulated(s, f).run(ctx, "push", send), "outcome unknown")
 	require.Equal(t, head, gitOK(t, "--git-dir=remote.git", "rev-parse", "main"))
-	f.values[first] = pair{5, 2}
+	f.values[first] = 5
 	require.ErrorContains(t, simulated(s, f).run(ctx, "push", send), "5 polls")
-	f.values[first] = pair{6, 3}
+	f.values[first] = 6
 	require.NoError(t, simulated(s, f).run(ctx, "push", options{check: true}))
 	attempts, e := os.ReadFile("attempts")
 	require.NoError(t, e)
@@ -205,7 +207,7 @@ func TestLocalSignedRange(t *testing.T) {
 	require.ErrorContains(t, simulated(s, f).run(ctx, "push", send), gitOK(t, "rev-parse", "HEAD^"))
 	require.NoError(t, os.WriteFile(signers, append([]byte("test@example.invalid "), pub...), 0600))
 	r := simulated(s, f)
-	r.wait = func(context.Context, time.Duration) error { f.values[first] = pair{6, 3}; return nil }
+	r.wait = func(context.Context, time.Duration) error { f.values[first] = 6; return nil }
 	require.NoError(t, r.run(ctx, "push", send))
 	require.Equal(t, "confirmed", r.result.Action)
 }

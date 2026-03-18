@@ -110,7 +110,7 @@ warn: the GitHub API gives no date for some contributions of 2023-06, such as on
 
 ## Check a calendar push
 
-Keep your list of changes separately. From the checkout root, preview one message and its files. Set `GITHUB_TOKEN` for the author’s account with access to the repository and verified email. Use a clean index and the writable default branch of a non-fork GitHub.com repository.
+Keep your list of changes separately. From the checkout root, preview one message and its files. Set `GITHUB_TOKEN` for the account whose calendar you want to track. Git sets the author from `user.name` and `user.email`. Maintainer does not request access to your email list. Use a clean index and the writable default branch of a non-fork GitHub.com repository.
 
 ```sh
 maintainer github contribution push --day 2025-12-28:6 --day 2025-12-29:6 -m 'docs: explain setup' -- README.md
@@ -126,9 +126,9 @@ With four contributions on each day and one Sunday commit ahead, the three `Fore
 
 Ask `maintainer:contribute` to publish the list within the specified limits. The agent shows the forecast and proceeds autonomously, grouping dependent changes and confirming each push before starting the next group. Each actual date can shift within the permitted range.
 
-Each date has a hard ceiling on profile activity. Repeat `--day` for past UTC days or use `--week 2025-12-28:6` for all seven days of a completed Sunday week. Dates cannot overlap. Maintainer picks the earliest available time from 05:00 up to 19:00 UTC after the remote and outgoing author times. It sets both commit dates. A fresh invocation recalculates the time.
+Each date has a hard ceiling on profile activity. Maintainer uses the same calendar and scheduling rule as `suggest`, with explicit daily limits and no random shift. It counts each outgoing commit once on its UTC author day. It does not query repository contribution counts. Repeat `--day` for past UTC days or use `--week 2025-12-28:6` for all seven days of a completed Sunday week. Dates cannot overlap. Maintainer picks the earliest available time from 05:00 up to 19:00 UTC after the remote and outgoing author times. It sets both commit dates. A fresh invocation recalculates the time.
 
-For example, with four contributions on Sunday and two outgoing Sunday commits, `Days` shows `Ahead` 2 and `Expected.Profile` 6. The new commit goes to Monday if there is room. With five already on Sunday the two outgoing commits alone exceed six, so the index stays untouched.
+For example, with four contributions on Sunday and two outgoing Sunday commits, `Days` shows `Ahead` 2 and `Expected` 6. The new commit goes to Monday if there is room. With five already on Sunday the two outgoing commits alone exceed six, so the index stays untouched.
 
 Review the diff and the whole outgoing range. To authorize a commit and push, repeat the command with `--apply` before `--`. When ahead, also supply `--include-ahead` with the reviewed full HEAD SHA. Omit both the message and the paths to publish only existing commits. Hooks and configured signing still run. If the remote or counts change after the commit, the local commit can remain ahead.
 
@@ -151,21 +151,23 @@ Each successful call returns `committed locally` and its `LocalSHA`. Review the 
 maintainer github contribution push --week 2025-12-28:6 --apply --include-ahead "$tested_sha"
 ```
 
-The result is one branch update. Workflow triggers decide which checks run. If two commits land on Sunday and two on Monday, confirmation requires both counters to increase by two on **each** day. When commit signing is enabled, every outgoing signature must verify.
+The result is one branch update. Workflow triggers decide which checks run. If two commits land on Sunday and two on Monday, confirmation requires the calendar count to increase by two on **each** day. When commit signing is enabled, every outgoing signature must verify.
 
-Keep other publishers idle. If another project fills Sunday before you push, the command stops and your four commits stay local. Inspect the conflict before deciding how to proceed. Existing commits keep their dates. If releasing requires an atomic branch and tag push, stop after local checks and use your release process.
+A file lock covers the calendar read, Git operation and confirmation for commands sharing the same state directory. Other machines, manual pushes and GitHub activity bypass it. An unrelated increase of one can match a pending contribution before it arrives. A larger increase stops the command. Keep other publishers idle. If another project fills Sunday before you push, the command stops and your four commits stay local. Inspect the conflict before deciding how to proceed. Existing commits keep their dates. If releasing requires an atomic branch and tag push, stop after local checks and use your release process.
 
 ### Edge cases
 
 | Observation | Decision |
 | --- | --- |
 | Behind, diverged, unknown remote tip, staged work or unfinished Git operation | Stop before staging. Inspect both tips and integrate manually. |
+| Fork | Git checks the default branch. Maintainer does not query fork status. A push to a fork may succeed without increasing the calendar, leaving confirmation pending. |
+| Author email belongs to another account | Git can publish the commit, but confirmation stops if the calendar does not advance. Check the author email and the calendar before another push. |
 | Multiple commits ahead | Count each on its UTC author day. Reject merges, co-authors, a different author email, a nonzero UTC offset or any date without a ceiling. |
 | Another local writer or cleanup holds the lock | Stop immediately. Retry inspection after it finishes. |
-| Another project has an outstanding push on this account | Check that repository first, even for different dates. A missing or changed tip blocks progress. Confirmed work updates the shared profile for each affected date. |
+| Another project has an outstanding push on this account | Resolve the earlier push before choosing a new slot. Two cooperating projects that each send one commit on the same date advance the shared forecast from 20 to 21 to 22. |
 | Previous counts disagree with GitHub | Read again within a minute. Inspect the saved forecast if the difference persists. |
 | Missing data, ambiguous month boundary, overshoot or regression during confirmation | Stop. Compare the reported reason, expected and observed counts, and remote SHA. |
-| Accepted push with delayed counts | Wait for both the profile and repository on **every** affected date, including the last push. Poll after 5, 8, 12, 15 and 15 seconds at most, within 60 seconds including reads. |
+| Accepted push with delayed counts | Wait for the forecast calendar count on **every** affected date, including the last push. Poll after 5, 8, 12, 15 and 15 seconds at most, within 60 seconds including reads. |
 | Lost response or missing event | Keep the expected SHA and counts. Never send again automatically. |
 
 ### Check or clear a forecast
@@ -175,7 +177,7 @@ maintainer github contribution push --check
 maintainer github contribution prune
 ```
 
-The first command checks an outstanding push from any directory. Even a preview can confirm it. After timeout a later check gets one fresh observation. The second command prints the saved account state. Read the `ResetID` field from the JSON or extract it with `maintainer github contribution prune | jq -r '.ResetID'`. This fingerprint covers the whole saved account state. An empty value means there is nothing to discard. A stale value cannot clear newer observations. Only after independently checking all senders, commits and counts should the owner run `maintainer github contribution prune --discard RESET_ID`. It forgets all dates for this account without changing Git or GitHub.
+The first command checks the calendar from any directory after Git has acknowledged the push. If Git lost the response, run it at the original checkout root on the published branch. The remote tip must match the saved SHA. Even a preview can confirm it. After timeout a later check gets one fresh observation. The second command prints the saved account state. Read the `ResetID` field from the JSON or extract it with `maintainer github contribution prune | jq -r '.ResetID'`. This fingerprint covers the whole saved account state. An empty value means there is nothing to discard. A stale value cannot clear newer observations. Only after independently checking all senders, commits and counts should the owner run `maintainer github contribution prune --discard RESET_ID`. It forgets all dates for this account without changing Git or GitHub.
 
 The [local service](/service/) removes records aged 24 hours or more during its hourly sweep of `~/.local/state/maintainer/contribute`. Manual deletion, expiry and discard remove evidence. The next call starts from live counts. A late event can then exceed a ceiling. Check any uncertain publication independently before continuing.
 

@@ -23,21 +23,21 @@ type result struct {
 	Action                   string
 	Forecast                 []time.Time `json:",omitempty"`
 	Account, Project, Branch string
-	Git                      *history  `json:",omitempty"`
-	LocalSHA                 string    `json:",omitempty"`
-	Stamp                    string    `json:",omitempty"`
-	Tree                     string    `json:",omitempty"`
-	Days                     vector    `json:",omitempty"`
-	Previous                 *state    `json:",omitempty"`
-	Observed                 *snapshot `json:",omitempty"`
-	Pending                  *receipt  `json:",omitempty"`
+	Git                      *history `json:",omitempty"`
+	LocalSHA                 string   `json:",omitempty"`
+	Stamp                    string   `json:",omitempty"`
+	Tree                     string   `json:",omitempty"`
+	Days                     vector   `json:",omitempty"`
+	Previous                 *state   `json:",omitempty"`
+	Observed                 snapshot `json:",omitempty"`
+	Pending                  *receipt `json:",omitempty"`
 	ResetID, Reason          string
 	TelemetryGaps            int64
 }
 type runner struct {
 	store
 	telemetry
-	viewer gh.PushIdentity
+	viewer gh.Viewer
 	src    source
 	st     state
 	now    func() time.Time
@@ -58,12 +58,12 @@ func (r *runner) run(ctx context.Context, action string, o options) error {
 		}
 		r.result.Project, r.result.Branch = c.Repo, c.Branch
 	}
-	r.viewer, e = r.src.PushViewer(ctx, c.Email)
-	if e != nil {
-		return e
-	}
-	r.result.Account = r.viewer.Login
 	return r.locked(func() error {
+		r.viewer, e = r.src.Viewer(ctx)
+		if e != nil {
+			return e
+		}
+		r.result.Account = r.viewer.Login
 		r.st, e = r.get(r.viewer.ViewerID)
 		if e != nil {
 			return e
@@ -98,9 +98,9 @@ func (r *runner) prune(ctx context.Context, discard string) error {
 	id := fingerprint(r.st)
 	r.result.ResetID = id
 	if p := r.st.Pending; p != nil {
-		current, e := r.observe(ctx, p.Repo, p.Branch, dates(p.Days))
+		current, e := r.observe(ctx, dates(p.Days))
 		if e == nil {
-			r.result.Observed = &current
+			r.result.Observed = current
 		} else if discard == "" {
 			return fmt.Errorf("cannot verify outstanding publication: %w", e)
 		}
@@ -115,10 +115,10 @@ func (r *runner) prune(ctx context.Context, discard string) error {
 	return os.Remove(r.path(stateName(r.st.Viewer)))
 }
 
-func (r *runner) baseline(ctx context.Context, c checkout, h history, l limits) (snapshot, error) {
+func (r *runner) baseline(ctx context.Context, h history, l limits) (snapshot, error) {
 	for k, n := range h.Ahead {
 		if l[k] == 0 {
-			return snapshot{}, fmt.Errorf("%s: %d ahead without permission", k, n)
+			return nil, fmt.Errorf("%s: %d ahead without permission", k, n)
 		}
 	}
 	keys := dates(l)
@@ -126,24 +126,19 @@ func (r *runner) baseline(ctx context.Context, c checkout, h history, l limits) 
 	defer cancel()
 	start := r.now()
 	for i := 0; ; i++ {
-		s, e := r.observe(ctx, c.Repo, c.Branch, keys)
+		s, e := r.observe(ctx, keys)
 		if e != nil {
 			return s, e
 		}
-		r.result.Observed = &s
-		if s.ID.Tip != h.Remote {
-			return s, fmt.Errorf("remote tip %s differs from GitHub %s", h.Remote, s.ID.Tip)
-		}
+		r.result.Observed = s
 		var drift error
 		for _, k := range keys {
 			old, ok := r.st.Dates[k]
 			if !ok {
 				continue
 			}
-			got := s.Values[k]
-			previous, known := old.Repositories[s.ID.RepositoryID]
-			if old.Profile != got.Profile || known && previous != got.Repository {
-				drift = fmt.Errorf("%s: previous profile %d, repository %d (known=%t), current %+v; inspect prune", k, old.Profile, previous, known, got)
+			if got := s[k]; old.Profile != got {
+				drift = fmt.Errorf("%s: previous profile %d, current %d; inspect prune", k, old.Profile, got)
 				break
 			}
 		}
@@ -174,15 +169,18 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 	if !create && h.Head == h.Remote && o.forecast == 0 {
 		return errors.New("nothing ahead, provide -m and files")
 	}
-	before, e := r.baseline(ctx, c, h, o.limits)
+	if o.apply && (h.Head != h.Remote && o.ahead != h.Head || h.Head == h.Remote && o.ahead != "") {
+		return fmt.Errorf("review the outgoing range, require --include-ahead %s only when ahead", h.Head)
+	}
+	before, e := r.baseline(ctx, h, o.limits)
 	if e != nil {
 		return e
 	}
 	if o.forecast > 0 {
 		r.result.Action = "forecast"
-		return r.forecast(o.limits, before.Values, h, o.forecast)
+		return r.forecast(o.limits, before, h, o.forecast)
 	}
-	v, stamp, e := project(o.limits, before.Values, h.Ahead, h.After, create)
+	v, stamp, e := project(o.limits, before, h.Ahead, h.After, create)
 	r.result.Days = v
 	if e != nil {
 		return e
@@ -204,9 +202,6 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 	if !o.apply && !o.local {
 		return nil
 	}
-	if o.apply && (h.Head != h.Remote && o.ahead != h.Head || h.Head == h.Remote && o.ahead != "") {
-		return fmt.Errorf("review the outgoing range, require --include-ahead %s only when ahead", h.Head)
-	}
 	file := stateName(r.viewer.ViewerID)
 	if !o.local {
 		if e = r.save(file, r.st); e != nil {
@@ -226,25 +221,26 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 		r.result.Action = "committed locally"
 		return nil
 	}
-	r.result.Action = "recheck before push"
-	id, e := r.src.PushViewer(ctx, c.Email)
-	if e != nil || id != r.viewer {
-		return errors.Join(errors.New("author or viewer changed, inspect local HEAD"), e)
-	}
-	after, e := r.observe(ctx, c.Repo, c.Branch, dates(o.limits))
-	if e != nil {
-		return e
-	}
-	r.result.Observed = &after
-	if after.ID != before.ID || !maps.Equal(before.Values, after.Values) {
-		return fmt.Errorf("GitHub changed after inspection, check local HEAD %s and the outgoing range", sha)
+	if create {
+		r.result.Action = "recheck before push"
+		tip, err := remote(ctx, c)
+		if err != nil {
+			return err
+		}
+		if tip != h.Remote {
+			return fmt.Errorf("remote drift from %s to %s: inspect before retrying", h.Remote, tip)
+		}
+		after, err := r.observe(ctx, dates(o.limits))
+		if err != nil {
+			return err
+		}
+		r.result.Observed = after
+		if !maps.Equal(before, after) {
+			return fmt.Errorf("calendar changed after inspection, check local HEAD %s and the outgoing range", sha)
+		}
 	}
 	if e = ready(ctx, c, sha); e != nil {
 		return e
-	}
-	tip, e := remote(ctx, c)
-	if e != nil || tip != h.Remote {
-		return fmt.Errorf("remote drift from %s to %s: inspect before retrying", h.Remote, tip)
 	}
 	days := vector{}
 	for key, d := range v {
@@ -252,7 +248,7 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 			days[key] = d
 		}
 	}
-	p := &receipt{Viewer: r.viewer.ViewerID, Repository: before.ID.RepositoryID, Repo: c.Repo, Branch: c.Branch, Parent: h.Remote, SHA: sha, Days: days, Sent: r.now().UTC()}
+	p := &receipt{Viewer: r.viewer.ViewerID, Repo: c.Repo, Branch: c.Branch, Parent: h.Remote, SHA: sha, Days: days, Sent: r.now().UTC()}
 	r.result.Action = "save intent"
 	r.st.Pending = p
 	if e = r.save(file, r.st); e != nil {
@@ -266,6 +262,7 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 	if e != nil {
 		return fmt.Errorf("push outcome unknown, use push --check: %w", e)
 	}
+	p.Accepted = true
 	p.Sent = r.now().UTC()
 	if e = r.save(file, r.st); e != nil {
 		return e
@@ -281,13 +278,13 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 
 // Forecast assumes each earlier push was confirmed. Only the first push
 // includes the existing outgoing range. No slot is reserved by a forecast.
-func (r *runner) forecast(l limits, counts map[string]pair, h history, n int) error {
+func (r *runner) forecast(l limits, counts map[string]int, h history, n int) error {
 	days, _, err := project(l, counts, h.Ahead, h.After, false)
 	r.result.Days = days
 	if err != nil {
 		return err
 	}
-	current := make(map[string]pair, len(days))
+	current := make(map[string]int, len(days))
 	for k, d := range days {
 		current[k] = d.Expected
 	}
@@ -300,7 +297,7 @@ func (r *runner) forecast(l limits, counts map[string]pair, h history, n int) er
 		key := stamp.Format(time.DateOnly)
 		d := days[key]
 		d.Delta++
-		d.Expected = d.Expected.add(1)
+		d.Expected++
 		days[key] = d
 		current[key] = d.Expected
 		r.result.Forecast = append(r.result.Forecast, stamp)

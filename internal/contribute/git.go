@@ -106,13 +106,14 @@ func ready(ctx context.Context, c checkout, head string) error {
 
 func remote(ctx context.Context, c checkout) (string, error) {
 	ref := "refs/heads/" + c.Branch
-	out, err := read(ctx, "ls-remote", "--exit-code", "origin", ref)
+	out, err := read(ctx, "ls-remote", "--exit-code", "--symref", "origin", "HEAD")
 	if err != nil {
 		return "", err
 	}
-	sha, name, _ := strings.Cut(out, "\t")
-	if name != ref {
-		return "", errors.New("unexpected remote ref")
+	sym, target, _ := strings.Cut(out, "\n")
+	sha, name, _ := strings.Cut(target, "\t")
+	if sym != "ref: "+ref+"\tHEAD" || name != "HEAD" || sha == "" {
+		return "", errors.New("checkout must match the remote default branch")
 	}
 	return sha, nil
 }
@@ -229,7 +230,7 @@ func inspectRange(ctx context.Context, c checkout) (history, error) {
 			stamp, e := time.Parse(time.RFC3339, fields[3])
 			_, offset := stamp.Zone()
 			if e != nil || offset != 0 || fields[1] != prev || !strings.EqualFold(fields[2], c.Email) || strings.Contains(strings.ToLower(fields[4]), "co-authored-by:") {
-				return h, fmt.Errorf("cannot attribute ahead commit %s: need a single parent, sole verified author and UTC date", sha)
+				return h, fmt.Errorf("cannot attribute ahead commit %s: need a single parent, one author matching Git user.email and UTC date", sha)
 			}
 			if c.Signed {
 				if _, err := read(ctx, "verify-commit", sha); err != nil {

@@ -181,9 +181,9 @@ func (srv *Service) ContributionHeatMap(
 	ctx context.Context,
 	scope xtime.Range,
 ) (contribution.HeatMap, error) {
-	u, _, err := srv.client.Users.Get(ctx, "")
+	viewer, err := srv.Viewer(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("fetch github user: %w", err)
+		return nil, err
 	}
 
 	chm := make(contribution.HeatMap)
@@ -200,7 +200,7 @@ func (srv *Service) ContributionHeatMap(
 	if year := srv.now().UTC().Year(); max > year {
 		max = year
 	}
-	for i, user := min, u.GetLogin(); i <= max; i++ {
+	for i, user := min, viewer.Login; i <= max; i++ {
 		year := i
 		group.Go(func() error {
 			src, months, err := srv.fetchYear(cascade, user, year)

@@ -22,13 +22,13 @@ func TestBounds(t *testing.T) {
 }
 func TestReserve(t *testing.T) {
 	l := limits{first: 6, second: 6}
-	counts := map[string]pair{first: {4, 2}, second: {3, 1}}
+	counts := snapshot{first: 4, second: 3}
 	ahead := map[string]int{first: 2}
 	v, stamp, e := project(l, counts, ahead, dayOf(first), true)
 	require.NoError(t, e)
 	require.Equal(t, second, stamp.Format(time.DateOnly))
-	require.Equal(t, pair{6, 4}, v[first].Expected)
-	require.Equal(t, pair{4, 2}, v[second].Expected)
+	require.Equal(t, 6, v[first].Expected)
+	require.Equal(t, 4, v[second].Expected)
 	_, _, e = project(l, counts, ahead, dayOf(second).Add(19*time.Hour), true)
 	require.Error(t, e)
 	l[first] = 5

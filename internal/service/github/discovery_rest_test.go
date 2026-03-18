@@ -233,3 +233,22 @@ func TestRESTDiscoverer_OwnersIgnoreCase(t *testing.T) {
 		assert.Len(t, ids, 3, owners)
 	}
 }
+
+func TestViewerReadsOnlyAccount(t *testing.T) {
+	const route = "GET /user?page=1"
+	f := &fakeTransport{routes: map[string]fakeResponse{
+		route: {status: 200, body: `{"login":"example","node_id":"account"}`},
+	}, seen: map[string]int{}}
+	client, err := gh.NewClient(gh.WithTransport(f))
+	require.NoError(t, err)
+	s := github.New(client)
+	viewer, err := s.Viewer(t.Context())
+	require.NoError(t, err)
+	require.Equal(t, github.Viewer{Login: "example", ViewerID: "account"}, viewer)
+	require.Equal(t, map[string]int{route: 1}, f.seen)
+	for _, body := range []string{`{"login":"example"}`, `{"node_id":"account"}`} {
+		f.routes[route] = fakeResponse{status: 200, body: body}
+		_, err = s.Viewer(t.Context())
+		require.ErrorContains(t, err, "missing viewer")
+	}
+}

@@ -46,7 +46,7 @@ func (c calendarTransport) RoundTrip(r *http.Request) (*http.Response, error) {
 		return nil, fmt.Errorf("missing API authentication")
 	}
 
-	body := `{"login":"traveller"}`
+	body := `{"login":"traveller","node_id":"account"}`
 	if r.URL.Path == "/graphql" {
 		var request struct {
 			Query     string            `json:"query"`

@@ -15,27 +15,23 @@ import (
 )
 
 type fake struct {
-	values    map[string]pair
-	tip, repo string
+	values         snapshot
+	reads, viewers int
+	readErr        error
 }
 
-func (f *fake) PushViewer(context.Context, string) (gh.PushIdentity, error) {
-	return gh.PushIdentity{ViewerID: "id", Login: "me"}, nil
-}
-func (f *fake) PushCount(ctx context.Context, repo, branch string, d time.Time) (gh.PushIdentity, int, error) {
-	id, _ := f.PushViewer(ctx, "")
-	id.RepositoryID = f.repo
-	id.Tip = f.tip
-	var e error
-	if id.Tip == "" {
-		id.Tip, e = remote(ctx, checkout{Branch: branch})
-	}
-	return id, f.values[d.Format(time.DateOnly)].Repository, e
+func (f *fake) Viewer(context.Context) (gh.Viewer, error) {
+	f.viewers++
+	return gh.Viewer{ViewerID: "id", Login: "me"}, nil
 }
 func (f *fake) ExactYear(context.Context, string, int, []string) (cal.HeatMap, []string, error) {
+	f.reads++
+	if f.readErr != nil {
+		return nil, nil, f.readErr
+	}
 	h := cal.HeatMap{}
 	for k, v := range f.values {
-		h[dayOf(k)] = uint(v.Profile)
+		h[dayOf(k)] = uint(v)
 	}
 	return h, nil, nil
 }
@@ -73,7 +69,7 @@ func fixture(t *testing.T) (store, *fake, options) {
 	must("config", "user.name", "Example")
 	must("config", "user.email", "test@example.invalid")
 	must("config", "commit.gpgsign", "false")
-	must("init", "--bare", "-q", "remote.git")
+	must("init", "--bare", "-q", "-b", "main", "remote.git")
 	_, e := git(ctx, []string{"GIT_AUTHOR_DATE=2025-12-01T00:00:00Z"}, "commit", "--allow-empty", "-m", "base")
 	require.NoError(t, e)
 	must("remote", "add", "origin", filepath.Join(dir, "remote.git"))
@@ -96,7 +92,7 @@ exec git "$@"
 	}
 	st, e := openStore()
 	require.NoError(t, e)
-	return st, &fake{repo: "project", values: map[string]pair{first: {4, 1}, second: {4, 2}}}, options{change: change{"one", []string{"a"}}, limits: limits{first: 6, second: 6}, apply: true}
+	return st, &fake{values: snapshot{first: 4, second: 4}}, options{change: change{"one", []string{"a"}}, limits: limits{first: 6, second: 6}, apply: true}
 }
 func TestHistory(t *testing.T) {
 	for _, kind := range []string{"aligned", "ahead", "split", "overflow", "behind", "diverged", "offset", "coauthor", "hook", "sign", "disk", "index", "lease", "merge"} {
@@ -176,4 +172,66 @@ func TestHistory(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestCalendarGate(t *testing.T) {
+	s, f, o := fixture(t)
+	ctx := t.Context()
+	require.NoError(t, s.locked(func() error {
+		require.ErrorIs(t, simulated(s, f).run(ctx, "push", o), errBusy)
+		return nil
+	}))
+	require.Zero(t, f.viewers)
+	require.Zero(t, f.reads)
+	base := gitOK(t, "rev-parse", "HEAD")
+	r := simulated(s, f)
+	// Git accepts the author but the token account gets no credit.
+	require.ErrorContains(t, r.run(ctx, "push", o), "5 polls")
+	require.Equal(t, 1, f.viewers)
+	require.Equal(t, 2+len(backoff), f.reads)
+	tip := gitOK(t, "rev-parse", "HEAD")
+	require.NotEqual(t, base, tip)
+	require.Equal(t, tip, gitOK(t, "--git-dir=remote.git", "rev-parse", "refs/heads/main"))
+	st, err := s.get("id")
+	require.NoError(t, err)
+	require.NotNil(t, st.Pending)
+	require.Equal(t, tip, st.Pending.SHA)
+	o.Paths = []string{"b"}
+	require.ErrorContains(t, simulated(s, f).run(ctx, "push", o), "5 polls")
+	require.Equal(t, tip, gitOK(t, "rev-parse", "HEAD"))
+}
+
+func TestSharedCalendar(t *testing.T) {
+	// Two distinct origins, one state directory and one calendar.
+	s, f, o := fixture(t)
+	ctx := t.Context()
+	for _, repo := range []string{"project", "second"} {
+		if repo == "second" {
+			gitOK(t, "init", "-q", "--bare", "-b", "main", "second.git")
+			gitOK(t, "remote", "set-url", "origin", "second.git")
+			gitOK(t, "push", "origin", "HEAD:main")
+			script, err := os.ReadFile("git")
+			require.NoError(t, err)
+			require.NoError(t, os.WriteFile("git", []byte(strings.ReplaceAll(string(script), "project.git", "second.git")), 0700))
+			o.Paths = []string{"b"}
+		}
+		r := simulated(s, f)
+		before := f.values[first]
+		r.wait = func(ctx context.Context, _ time.Duration) error {
+			// No other process can observe or mutate the forecast mid-push.
+			require.ErrorIs(t, simulated(s, f).run(ctx, "push", o), errBusy)
+			f.values[first]++
+			return nil
+		}
+		require.NoError(t, r.run(ctx, "push", o))
+		require.Equal(t, "example/"+repo, r.result.Project)
+		require.Equal(t, before, r.result.Days[first].Before)
+		require.Equal(t, before+1, r.st.Dates[first].Profile)
+	}
+	require.Equal(t, 2, f.viewers)
+	require.Equal(t, 6, f.values[first])
+	o.apply, o.Paths = false, []string{"other"}
+	r := simulated(s, f)
+	require.NoError(t, r.run(ctx, "push", o))
+	require.Equal(t, second, r.result.Stamp[:10])
 }

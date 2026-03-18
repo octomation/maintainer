@@ -34,7 +34,8 @@ This still reads GitHub and reserves no capacity. At a CI boundary, test HEAD
 and use --apply --include-ahead SHA without files to publish the whole range.
 Use --forecast N to preview N new changes plus the existing outgoing range.
 Otherwise omit files and message to check only the existing outgoing range.
-Use --check to inspect an earlier push from any directory.`}
+Use --check to inspect an earlier push. After a lost Git response, run it
+from the original repository on the published branch.`}
 	f := cmd.Flags()
 	f.BoolVar(&o.apply, "apply", false, "publish the outgoing range, optionally adding one commit")
 	f.BoolVar(&o.local, "local", false, "create one local commit without pushing (exclusive with --apply)")
