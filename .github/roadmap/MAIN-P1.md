@@ -49,6 +49,7 @@ closedAt: null
 - [ ] [[MAIN-194]] — pages: help keep custom-domain GitHub Pages sites under the owner's control
 - [ ] [[MAIN-213]] — service: coordinate GitHub contribution batches across local agents
 - [ ] [[MAIN-215]] — github: contribution: support commit messages with a body
+- [ ] [[MAIN-216]] — github: contribution: vary the intervals between scheduled commits
 
 ## To do
 
