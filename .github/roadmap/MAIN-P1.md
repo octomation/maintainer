@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2026-12-29T17:49:38Z
+updatedAt: 2026-12-30T08:39:56Z
 closedAt: null
 ---
 
@@ -48,6 +48,7 @@ closedAt: null
 - [ ] [[MAIN-207]] — fetch: show the previous path when adopt replaces a recorded checkout
 - [ ] [[MAIN-194]] — pages: help keep custom-domain GitHub Pages sites under the owner's control
 - [ ] [[MAIN-213]] — service: coordinate GitHub contribution batches across local agents
+- [ ] [[MAIN-215]] — github: contribution: support commit messages with a body
 
 ## To do
 
