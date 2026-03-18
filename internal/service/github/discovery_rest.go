@@ -9,7 +9,8 @@ import (
 	"strings"
 
 	"github.com/google/go-github/v94/github"
-	"golang.org/x/oauth2"
+
+	xhttp "go.octolab.org/toolset/maintainer/internal/pkg/http"
 )
 
 // perPage is the maximum page size GitHub allows (§9).
@@ -50,11 +51,9 @@ type ClientFactory func(ctx context.Context, token string) *github.Client
 // DefaultClientFactory builds an oauth2-authenticated client whose transport is
 // wrapped by the RateGuard (§8.3).
 func DefaultClientFactory(ctx context.Context, token string) *github.Client {
-	src := oauth2.StaticTokenSource(&oauth2.Token{AccessToken: token})
-	httpClient := oauth2.NewClient(ctx, src)
-	httpClient.Transport = NewRateGuard(httpClient.Transport)
-	client, _ := github.NewClient(github.WithHTTPClient(httpClient))
-	return client
+	return xhttp.GitHubClient(ctx, token, func(base http.RoundTripper) http.RoundTripper {
+		return NewRateGuard(base)
+	})
 }
 
 // RESTDiscoverer implements Discoverer and Confirmer over the GitHub REST API.

@@ -69,7 +69,7 @@ type fakeHub struct {
 }
 
 func (h *fakeHub) factory(_ context.Context, token string) *gh.Client {
-	client, _ := gh.NewClient(gh.WithHTTPClient(&http.Client{Transport: hubTransport{hub: h, token: token}}))
+	client, _ := gh.NewClient(gh.WithTransport(hubTransport{hub: h, token: token}))
 	return client
 }
 

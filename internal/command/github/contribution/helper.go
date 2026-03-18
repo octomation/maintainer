@@ -54,7 +54,7 @@ var ErrNoToken = errors.New(
 // reporting on stderr what it cannot show.
 func NewService(cmd *cobra.Command, cnf *config.Tool) *github.Service {
 	home, _ := os.UserHomeDir()
-	return github.New(http.TokenSourcedClient(cmd.Context(), cnf.Token)).
+	return github.New(http.GitHubClient(cmd.Context(), string(cnf.Token), nil)).
 		WithCache(github.DefaultCacheDir(os.Getenv, home)).
 		WithWarnings(cmd.ErrOrStderr())
 }

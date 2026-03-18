@@ -2,7 +2,6 @@ package github
 
 import (
 	"io"
-	"net/http"
 	"time"
 
 	"github.com/google/go-github/v94/github"
@@ -14,12 +13,8 @@ import (
 const concurrentRequests = 4
 
 // New returns a new GitHub service.
-func New(client *http.Client) *Service {
-	srv := &Service{now: time.Now, slots: make(chan struct{}, concurrentRequests), warn: io.Discard}
-	// WithHTTPClient never fails for a non-enterprise client.
-	srv.client, _ = github.NewClient(github.WithHTTPClient(client))
-
-	return srv
+func New(client *github.Client) *Service {
+	return &Service{client: client, now: time.Now, slots: make(chan struct{}, concurrentRequests), warn: io.Discard}
 }
 
 type Service struct {

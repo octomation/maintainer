@@ -7,9 +7,9 @@ import (
 
 	"github.com/google/go-github/v94/github"
 	"github.com/spf13/cobra"
-	"golang.org/x/oauth2"
 
 	"go.octolab.org/toolset/maintainer/internal/config"
+	"go.octolab.org/toolset/maintainer/internal/pkg/http"
 	gitprovider "go.octolab.org/toolset/maintainer/internal/service/git/provider"
 )
 
@@ -72,16 +72,7 @@ func Issue(cmd *cobra.Command, cnf *config.Tool) *cobra.Command {
 			return fmt.Errorf("could not determine GitHub owner and repository from remotes")
 		}
 
-		// Create GitHub client
-		var opts []github.ClientOptionsFunc
-		token := string(cnf.Token)
-		if token != "" {
-			ts := oauth2.StaticTokenSource(
-				&oauth2.Token{AccessToken: token},
-			)
-			opts = append(opts, github.WithHTTPClient(oauth2.NewClient(ctx, ts)))
-		}
-		client, _ := github.NewClient(opts...)
+		client := http.GitHubClient(ctx, string(cnf.Token), nil)
 
 		// Fetch all issues
 		opt := &github.IssueListByRepoOptions{

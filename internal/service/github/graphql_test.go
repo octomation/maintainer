@@ -19,6 +19,7 @@ import (
 	"testing"
 	"time"
 
+	gh "github.com/google/go-github/v94/github"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
@@ -844,7 +845,8 @@ func serve(t *testing.T, handler http.HandlerFunc) *github.Service {
 	target, err := url.Parse(server.URL)
 	require.NoError(t, err)
 
-	return github.New(&http.Client{Transport: redirect{target}})
+	client, _ := gh.NewClient(gh.WithTransport(redirect{target}))
+	return github.New(client)
 }
 
 // redirect routes a request to the target host, whatever host it asks for.

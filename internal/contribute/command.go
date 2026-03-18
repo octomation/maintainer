@@ -79,8 +79,9 @@ func invoke(cnf *config.Tool, cmd *cobra.Command, o options) error {
 	}
 	ctx := cmd.Context()
 	home, _ := os.UserHomeDir()
-	client := web.TokenSourcedClient(ctx, cnf.Token)
-	client.Transport = revalidate{client.Transport}
+	client := web.GitHubClient(ctx, string(cnf.Token), func(base http.RoundTripper) http.RoundTripper {
+		return revalidate{base}
+	})
 	st, e := openStore()
 	if e != nil {
 		return e

@@ -21,7 +21,7 @@ func New(cnf *config.Tool) *cobra.Command {
 		Short: "fetch data from GitHub and Trello to manage it",
 
 		RunE: func(cmd *cobra.Command, args []string) error {
-			client, _ := github.NewClient(github.WithHTTPClient(http.TokenSourcedClient(cmd.Context(), cnf.Token)))
+			client := http.GitHubClient(cmd.Context(), string(cnf.Token), nil)
 
 			opt := new(github.ListAllIssuesOptions)
 			opt.PerPage = 100

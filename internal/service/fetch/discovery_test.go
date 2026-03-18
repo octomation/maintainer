@@ -61,7 +61,7 @@ func (f *restTransport) requests() []string {
 func restAPI(fake http.RoundTripper) *github.RESTDiscoverer {
 	guard := github.NewRateGuard(fake, github.WithSleeper(func(context.Context, time.Duration) error { return nil }))
 	return github.NewRESTDiscoverer(func(context.Context, string) *gh.Client {
-		c, _ := gh.NewClient(gh.WithHTTPClient(&http.Client{Transport: guard}))
+		c, _ := gh.NewClient(gh.WithTransport(guard))
 		return c
 	})
 }

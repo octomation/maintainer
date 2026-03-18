@@ -10,7 +10,6 @@ import (
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.octolab.org/toolkit/config"
 
 	xhttp "go.octolab.org/toolset/maintainer/internal/pkg/http"
 	xtime "go.octolab.org/toolset/maintainer/internal/pkg/time"
@@ -22,7 +21,7 @@ func TestService_ContributionHeatMap(t *testing.T) {
 	defer cancel()
 
 	day := xtime.UTC().Year(2013).Month(time.December).Day(12).Time()
-	service := github.New(xhttp.TokenSourcedClient(ctx, config.Secret(os.Getenv("GITHUB_TOKEN"))))
+	service := github.New(xhttp.GitHubClient(ctx, os.Getenv("GITHUB_TOKEN"), nil))
 	chm, err := service.ContributionHeatMap(ctx, xtime.RangeByYears(day, 1, false))
 	require.NoError(t, err)
 	require.Equal(t, uint(7), chm.Count(day))
@@ -32,7 +31,7 @@ func TestService_FetchContributions(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), 30*time.Second)
 	defer cancel()
 
-	service := github.New(xhttp.TokenSourcedClient(ctx, config.Secret(os.Getenv("GITHUB_TOKEN"))))
+	service := github.New(xhttp.GitHubClient(ctx, os.Getenv("GITHUB_TOKEN"), nil))
 	chm, err := service.FetchContributions(ctx, "kamilsk", 2013)
 	require.NoError(t, err)
 	assert.Len(t, chm, 365)
@@ -48,7 +47,7 @@ func TestService_FetchContributions_ProfileDays(t *testing.T) {
 	ctx, cancel := context.WithTimeout(context.Background(), time.Minute)
 	defer cancel()
 
-	service := github.New(xhttp.TokenSourcedClient(ctx, config.Secret(os.Getenv("GITHUB_TOKEN"))))
+	service := github.New(xhttp.GitHubClient(ctx, os.Getenv("GITHUB_TOKEN"), nil))
 	chm, err := service.FetchContributions(ctx, "kamilsk", 2024)
 	require.NoError(t, err)
 	assert.Len(t, chm, 366)
@@ -70,7 +69,7 @@ func TestService_FetchContributions_Consistency(t *testing.T) {
 	defer cancel()
 
 	year := time.Now().UTC().Year()
-	service := github.New(xhttp.TokenSourcedClient(ctx, config.Secret(os.Getenv("GITHUB_TOKEN"))))
+	service := github.New(xhttp.GitHubClient(ctx, os.Getenv("GITHUB_TOKEN"), nil))
 	seen, err := service.FetchContributions(ctx, "kamilsk", year)
 	require.NoError(t, err)
 

@@ -83,7 +83,7 @@ func TestRESTDiscoverer_List(t *testing.T) {
 	}}
 
 	factory := func(ctx context.Context, token string) *gh.Client {
-		c, _ := gh.NewClient(gh.WithHTTPClient(&http.Client{Transport: fake}))
+		c, _ := gh.NewClient(gh.WithTransport(fake))
 		return c
 	}
 	d := github.NewRESTDiscoverer(factory)
@@ -119,7 +119,7 @@ func TestRESTDiscoverer_WildcardExpandsToMemberOrgs(t *testing.T) {
 			repoJSON(3, "globex", "tool", "public", false) + "]"},
 	}}
 	factory := func(_ context.Context, _ string) *gh.Client {
-		c, _ := gh.NewClient(gh.WithHTTPClient(&http.Client{Transport: fake}))
+		c, _ := gh.NewClient(gh.WithTransport(fake))
 		return c
 	}
 	d := github.NewRESTDiscoverer(factory)
@@ -151,7 +151,7 @@ func TestRESTDiscoverer_WildcardKeepsNamedOwners(t *testing.T) {
 			repoJSON(3, "stranger", "x", "public", false) + "]"},
 	}}
 	factory := func(_ context.Context, _ string) *gh.Client {
-		c, _ := gh.NewClient(gh.WithHTTPClient(&http.Client{Transport: fake}))
+		c, _ := gh.NewClient(gh.WithTransport(fake))
 		return c
 	}
 	d := github.NewRESTDiscoverer(factory)
@@ -179,7 +179,7 @@ func TestRESTDiscoverer_UserFallbackOn404(t *testing.T) {
 			repoJSON(5, "ghost", "pub", "public", false) + "]"},
 	}}
 	factory := func(ctx context.Context, token string) *gh.Client {
-		c, _ := gh.NewClient(gh.WithHTTPClient(&http.Client{Transport: fake}))
+		c, _ := gh.NewClient(gh.WithTransport(fake))
 		return c
 	}
 	d := github.NewRESTDiscoverer(factory)
@@ -211,7 +211,7 @@ func TestRESTDiscoverer_OwnersIgnoreCase(t *testing.T) {
 				repoJSON(3, "Stranger", "tool", "public", false) + "]"},
 		}}
 		factory := func(context.Context, string) *gh.Client {
-			c, _ := gh.NewClient(gh.WithHTTPClient(&http.Client{Transport: fake}))
+			c, _ := gh.NewClient(gh.WithTransport(fake))
 			return c
 		}
 		got, err := github.NewRESTDiscoverer(factory).List(context.Background(), github.Profile{Name: "p", Token: "t", Owners: owners})
