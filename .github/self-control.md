@@ -8,12 +8,6 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ## Watch
 
-- [ ] **After publishing v0.6.4** ([MAIN-212](issues/MAIN-212.md),
-  [MAIN-214](issues/MAIN-214.md)): verify all four skills in the release
-  archives and catalog, then check both agents against the installed CLI.
-  In another checkout on the same account, preview the next authorized
-  change and compare the saved daily forecast with the live calendar.
-  On drift, stop and inspect `push --check` before any further push.
 - [ ] **After the first 24 hours on v0.6.4** ([MAIN-212](issues/MAIN-212.md)):
   confirm that the running service expires idle calendar records and
   leaves recent records intact. If an expired record survives the next
