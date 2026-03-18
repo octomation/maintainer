@@ -16,8 +16,8 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-29T12:36:27Z
-updatedAt: 2026-12-29T12:36:28Z
-lastEditedAt: null
+updatedAt: 2026-12-29T17:46:52Z
+lastEditedAt: 2026-12-29T17:46:52Z
 closedAt: null
 ---
 
@@ -35,14 +35,14 @@ Run one coordinator per OS user in `maintainer service`. Share its interprocess 
 
 - Expose a versioned local API under `/api/v1/contribute` over an owner-checked Unix socket with mode `0600` in a private directory. Same-user clients are trusted participants. Keep browser cookies and public pages outside the write path. Show queue position, depth, current step, wait reason, progress, observations and ETA in the hub. Provide owner controls through the protected channel.
 - Register immutable plans and separate owner approval by digest and step limit. Support claim, prepared, status, pause, resume, reconcile and report. Agents cannot approve themselves. Persist idempotency keys, versions and results. Identical retries return the prior result, changed payloads conflict.
-- Acquire one transactional slot per GitHub host and viewer node ID before allowing a commit. Lock the repository ID and ref in the same transaction. Recheck the baseline and remaining daily capacity at admission. Block stale or overlapping plans for review. Keep the slot until the exact SHA and both increments are verified under the same deadline and ceiling rules as [[MAIN-212]].
+- Acquire one transactional slot per GitHub host and viewer node ID before allowing a commit. Lock the repository ID and ref in the same transaction. Recheck the baseline and remaining daily capacity at admission. Block stale or overlapping plans for review. Keep the slot until Git delivery and the profile calendar increment on each affected day are confirmed under the same deadline and ceiling rules as [[MAIN-212]].
 - Bound queues per account and client. Allow one active claim per agent. Serve ready requests FIFO and rotate plans after each step. Return `202` for accepted work, `429` with `Retry-After` at capacity, `409` for conflicts and `503` when unavailable. Respect GitHub rate limits, use jitter for repeated reads only and let unrelated accounts proceed.
 
 ### Publication and recovery
 
 - Bind plan digest and step ordinal to account, repository, ref, parent, UTC day, baseline and a monotonically increasing claim epoch. The agent commits in an owner-registered checkout with normal hooks and signing. Accept only a checkout ID and prepared SHA. Resolve the canonical path, Git common directory, worktree, branch and origin locally. Reject arbitrary paths and commands.
 - Only the coordinator pushes. Verify the epoch, Git object, sole parent, tree, author, timestamps, message, signing policy and fresh counts before publishing the exact SHA conditional on its parent. Check credentials, SSH agent and pre-push hooks under the service environment. Stop with diagnostics if unavailable.
-- Journal the intent transactionally. Reject stale executors. Expire a preparation only after excluding publication. A timeout, expired lease or dead parent cannot free a possibly published step. GitHub cannot enforce a local epoch. On restart first exclude surviving push processes, then reconcile the remote ref and both counters with persisted observations and deadline. Never resend an uncertain push. Return the stored confirmation after a lost response.
+- Journal the intent transactionally. Reject stale executors. Expire a preparation only after excluding publication. A timeout, expired lease or dead parent cannot free a possibly published step. GitHub cannot enforce a local epoch. On restart first exclude surviving push processes, then reconcile the remote ref and the daily profile counts with persisted observations and deadline. Never resend an uncertain push. Return the stored confirmation after a lost response.
 
 ## Acceptance criteria for one machine
 

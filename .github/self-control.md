@@ -8,10 +8,16 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ## Watch
 
-- [ ] **On the first owner-approved calendar push** ([MAIN-212](issues/MAIN-212.md)):
-  compare the remote SHA and both UTC counts with the preview. Confirm
-  the next checkout reads the updated profile. On drift stop, inspect
-  with `push --check` and record the discrepancy. Never resend blindly.
+- [ ] **After publishing v0.6.4** ([MAIN-212](issues/MAIN-212.md),
+  [MAIN-214](issues/MAIN-214.md)): verify all four skills in the release
+  archives and catalog, then check both agents against the installed CLI.
+  In another checkout on the same account, preview the next authorized
+  change and compare the saved daily forecast with the live calendar.
+  On drift, stop and inspect `push --check` before any further push.
+- [ ] **After the first 24 hours on v0.6.4** ([MAIN-212](issues/MAIN-212.md)):
+  confirm that the running service expires idle calendar records and
+  leaves recent records intact. If an expired record survives the next
+  hourly sweep, check the service log and lock before removing anything.
 
 - [ ] **Until 2027-01-07** ([MAIN-159](issues/MAIN-159.md), v0.4.0): `lookup`
   agrees with the profile on the edges of months, on reviews after 15:00 UTC

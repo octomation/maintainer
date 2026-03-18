@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2026-12-29T11:44:03Z
+updatedAt: 2026-12-29T17:49:38Z
 closedAt: null
 ---
 
@@ -64,8 +64,6 @@ closedAt: null
 - [ ] [[MAIN-50]] — command: separate command structure and command execution
 - [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
-- [ ] [[MAIN-212]] — github: contribution: gate each push against the calendar with maintainer:contribute
-- [ ] [[MAIN-214]] — github: contribution: group local commits at CI boundaries
 
 ## Done
 
@@ -199,6 +197,8 @@ closedAt: null
 - [x] [[MAIN-164]] — fetch: config: write a template that loads in the format of the config path
 - [x] [[MAIN-210]] — skills: ship cli, review and release in the maintainer plugin
 - [x] [[MAIN-204]] — install: install from install.octolab.org/maintainer
+- [x] [[MAIN-214]] — github: contribution: group local commits at CI boundaries
+- [x] [[MAIN-212]] — github: contribution: gate each push against the calendar with maintainer:contribute
 
 ## Won't do
 
