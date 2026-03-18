@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2026-12-30T08:39:56Z
+updatedAt: 2026-12-31T06:14:49Z
 closedAt: null
 ---
 
@@ -48,8 +48,6 @@ closedAt: null
 - [ ] [[MAIN-207]] — fetch: show the previous path when adopt replaces a recorded checkout
 - [ ] [[MAIN-194]] — pages: help keep custom-domain GitHub Pages sites under the owner's control
 - [ ] [[MAIN-213]] — service: coordinate GitHub contribution batches across local agents
-- [ ] [[MAIN-215]] — github: contribution: support commit messages with a body
-- [ ] [[MAIN-216]] — github: contribution: vary the intervals between scheduled commits
 
 ## To do
 
@@ -58,6 +56,10 @@ closedAt: null
 - [ ] [[MAIN-44]] — github: contribution: refactor command and view
 - [ ] [[MAIN-45]] — github: contribution: extend support lookup for a month
 - [ ] [[MAIN-48]] — ci/cd: tools: test act for local development
+- [ ] [[MAIN-215]] — github: contribution: support commit messages with a body
+- [ ] [[MAIN-216]] — github: contribution: vary the intervals between scheduled commits
+- [ ] [[MAIN-217]] — github: contribution: derive the forecast from the Git suggestion by default
+- [ ] [[MAIN-218]] — github: contribution: reconcile external calendar changes before forecasting
 
 ## In progress
 
