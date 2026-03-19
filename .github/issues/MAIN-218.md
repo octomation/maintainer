@@ -16,35 +16,14 @@ state: OPEN
 stateReason: null
 duplicateOf: null
 createdAt: 2026-12-31T06:13:11Z
-updatedAt: 2026-12-31T06:13:11Z
-lastEditedAt: null
+updatedAt: 2026-12-31T06:17:56Z
+lastEditedAt: 2026-12-31T06:17:56Z
 closedAt: null
 ---
 
 # github: contribution: reconcile external calendar changes before forecasting
 
 ## Problem
-
-[what breaks, whom it affects and how — one or two sentences.]
-
-## PoC
-
-```bash
-$ [the command or steps that show the defect]
-```
-
-## Expected behavior
-
-[what should happen.]
-
-## Acceptance criteria
-
-- [ ] [a checkable result: the same PoC gives the expected behavior.]
-
-## Out of scope
-
-[what this task does not do.]
-## Motivation
 
 A confirmed contribution in another repository can leave a saved profile count behind GitHub. In v0.6.4 a forecast for two commits waited until the deadline even though the day had six free slots. Moving the batch to another date hides the discrepancy and changes the user's plan.
 
@@ -56,6 +35,8 @@ Start with a confirmed profile count of 18 on March 18, 2026 and no pending publ
 maintainer github contribution prune
 maintainer github contribution push --day 2026-03-18:25 --forecast 2
 ```
+
+## Expected behavior
 
 The saved count is 18. Expect a forecast of 19 → 21 of 25 on March 18, with no manual reset.
 
