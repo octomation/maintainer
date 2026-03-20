@@ -21,6 +21,7 @@ import (
 
 	"go.octolab.org/toolset/maintainer/internal/config"
 	"go.octolab.org/toolset/maintainer/internal/service/hub"
+	"go.octolab.org/toolset/maintainer/internal/service/hub/mirror"
 	"go.octolab.org/toolset/maintainer/internal/service/status"
 	"go.octolab.org/toolset/maintainer/internal/service/web"
 )
@@ -455,6 +456,39 @@ func TestCheckoutsAPI(t *testing.T) {
 	_, data = f.do(t, http.MethodGet, "/api/v0/checkouts", nil).envelope(t)
 	require.NoError(t, json.Unmarshal(data, &checkouts))
 	assert.Equal(t, 1, checkouts.Total)
+}
+
+func TestFilteredTasksOverHTTP(t *testing.T) {
+	if testing.Short() {
+		t.Skip()
+	}
+	root := t.TempDir()
+	require.NoError(t, mirror.Generate(root, "acme", "big", "BIG", 3000))
+	index := hub.New(func(context.Context) ([]hub.Root, error) {
+		return []hub.Root{{Path: root, Owner: "acme", Name: "big"}}, nil
+	}, config.Weights{Impact: 1, Effort: 1, Type: 1, Age: 1, Due: 1, AgeHorizonDays: 365, DueHorizonDays: 30}, nil)
+	require.NoError(t, index.Scan(t.Context()))
+	require.Len(t, index.Snapshot().Tasks, 3000)
+	f := newFixture(t, func(o *web.Options) { o.Index = index })
+	query := func() time.Duration {
+		start := time.Now()
+		resp := f.do(t, http.MethodGet, "/api/v0/tasks?label=scope:%20code&q=fetch&state=all&sort=importance", nil)
+		elapsed := time.Since(start)
+		require.Equal(t, http.StatusOK, resp.StatusCode)
+		_, data := resp.envelope(t)
+		var page hub.Page
+		require.NoError(t, json.Unmarshal(data, &page))
+		require.Positive(t, page.Total)
+		require.Less(t, page.Total, 3000)
+		return elapsed
+	}
+	query() // Warm the connection and the filtered query.
+	best := query()
+	for range 4 {
+		best = min(best, query())
+	}
+	t.Logf("fastest warm response: %s", best)
+	assert.Less(t, best, 100*time.Millisecond)
 }
 
 func TestTasksAPI(t *testing.T) {
