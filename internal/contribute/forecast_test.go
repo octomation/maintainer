@@ -60,3 +60,60 @@ func TestSpacing(t *testing.T) {
 	require.Equal(t, []time.Time{anchor, anchor.Add(time.Second)}, r.result.Forecast[:2])
 	require.Equal(t, second, r.result.Forecast[2].Format(time.DateOnly))
 }
+
+func TestExternalIncrease(t *testing.T) {
+	s, f, _ := fixture(t)
+	ctx := t.Context()
+	const day = "2026-03-18"
+	ahead(t, day+"T05:33:23Z")
+	gitOK(t, "push", "origin", "main")
+	f.values[day] = 19
+	require.NoError(t, s.save(stateName("id"), state{Viewer: "id", Dates: map[string]confirmed{day: {Profile: 18}}}))
+	o := options{limits: limits{day: 25}, forecast: 2}
+	r := simulated(s, f)
+	require.NoError(t, r.run(ctx, "push", o))
+	require.Equal(t, 2, f.reads)
+	require.Equal(t, 18, r.result.Adjustments[day].Previous)
+	require.Equal(t, 19, r.result.Adjustments[day].Observed)
+	require.Equal(t, 21, r.result.Days[day].Expected)
+	// A delayed count can catch up to the confirmed value on retry.
+	f.values[day] = 17
+	r = simulated(s, f)
+	r.wait = func(context.Context, time.Duration) error { f.values[day] = 18; return nil }
+	require.NoError(t, r.run(ctx, "push", o))
+	require.Empty(t, r.result.Adjustments)
+	require.Equal(t, 20, r.result.Days[day].Expected)
+	f.values[day] = 25
+	require.ErrorContains(t, simulated(s, f).run(ctx, "push", o), "item 1")
+	for _, n := range []int{17, 19} {
+		f.values[day] = n
+		r = simulated(s, f)
+		wait := r.wait
+		r.wait = func(ctx context.Context, d time.Duration) error {
+			if n == 19 {
+				f.values[day] = 39 - f.values[day]
+			}
+			return wait(ctx, d)
+		}
+		require.ErrorContains(t, r.run(ctx, "push", o), "previous profile 18")
+		require.Empty(t, r.result.Adjustments)
+	}
+}
+
+type changingCalendar struct{ *fake }
+
+func (c changingCalendar) CheckBoundary(_ context.Context, _ string, day time.Time, _ int) error {
+	c.values[day.Format(time.DateOnly)]++
+	return nil
+}
+
+func TestRevalidateAhead(t *testing.T) {
+	s, f, o := fixture(t)
+	ahead(t, first+"T08:00:00Z")
+	o.change = change{}
+	o.ahead = gitOK(t, "rev-parse", "HEAD")
+	r := simulated(s, f)
+	r.src = changingCalendar{f}
+	require.ErrorContains(t, r.run(t.Context(), "push", o), "calendar changed")
+	require.NotEqual(t, o.ahead, gitOK(t, "--git-dir=remote.git", "rev-parse", "main"))
+}

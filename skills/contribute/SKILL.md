@@ -90,6 +90,8 @@ Local commits reserve no slots across projects. If another writer fills a day, s
 
 ## Recover
 
+Show `Adjustments` with the saved count, observed count and reason. After confirmation, two matching higher readings can replace the baseline for planning (18 → 19, then two commits → 21). If counts fall, fluctuate or fill the day, inspect `prune` and reforecast within the same limits. Never use an increase to clear an uncertain push.
+
 After interruption or uncertainty, check HEAD, index, remote and the profile calendar. If Git lost the response, run `--check` at the original checkout root on the published branch. Never retry a write blindly.
 
 ```sh

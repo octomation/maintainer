@@ -20,7 +20,8 @@ type options struct {
 }
 type result struct {
 	Action                   string
-	Forecast                 []time.Time `json:",omitempty"`
+	Adjustments              map[string]adjustment `json:",omitempty"`
+	Forecast                 []time.Time           `json:",omitempty"`
 	Account, Project, Branch string
 	Git                      *history `json:",omitempty"`
 	LocalSHA                 string   `json:",omitempty"`
@@ -124,24 +125,38 @@ func (r *runner) baseline(ctx context.Context, h history, l limits) (snapshot, e
 	ctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
 	start := r.now()
+	var previous snapshot
+	var drift error
 	for i := 0; ; i++ {
 		s, e := r.observe(ctx, keys)
 		if e != nil {
-			return s, e
+			return s, errors.Join(drift, e)
 		}
 		r.result.Observed = s
-		var drift error
+		drift = nil
+		verified := map[string]adjustment{}
 		for _, k := range keys {
 			old, ok := r.st.Dates[k]
 			if !ok {
 				continue
 			}
 			if got := s[k]; old.Profile != got {
+				if got > old.Profile && previous[k] == got {
+					verified[k] = adjustment{old.Profile, got, "external increase verified by two consecutive profile reads"}
+					continue
+				}
 				drift = fmt.Errorf("%s: previous profile %d, current %d; inspect prune", k, old.Profile, got)
 				break
 			}
 		}
+		previous = s
 		if drift == nil {
+			if len(verified) > 0 {
+				if r.result.Adjustments == nil {
+					r.result.Adjustments = map[string]adjustment{}
+				}
+				maps.Copy(r.result.Adjustments, verified)
+			}
 			return s, nil
 		}
 		if i == len(backoff) || r.now().Sub(start)+backoff[i] >= budget {
@@ -220,22 +235,23 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 		r.result.Action = "committed locally"
 		return nil
 	}
-	if create {
-		r.result.Action = "recheck before push"
-		tip, err := remote(ctx, c)
-		if err != nil {
-			return err
-		}
-		if tip != h.Remote {
-			return fmt.Errorf("remote drift from %s to %s: inspect before retrying", h.Remote, tip)
-		}
-		after, err := r.observe(ctx, dates(o.limits))
-		if err != nil {
-			return err
-		}
-		r.result.Observed = after
-		if !maps.Equal(before, after) {
-			return fmt.Errorf("calendar changed after inspection, check local HEAD %s and the outgoing range", sha)
+	r.result.Action = "recheck before push"
+	tip, err := remote(ctx, c)
+	if err != nil {
+		return err
+	}
+	if tip != h.Remote {
+		return fmt.Errorf("remote drift from %s to %s: inspect before retrying", h.Remote, tip)
+	}
+	keys := dates(before)
+	after, err := r.observe(ctx, keys)
+	if err != nil {
+		return err
+	}
+	r.result.Observed = after
+	for _, k := range keys {
+		if before[k] != after[k] {
+			return fmt.Errorf("%s: calendar changed after inspection from %d to %d, check local HEAD %s and forecast again", k, before[k], after[k], sha)
 		}
 	}
 	if e = ready(ctx, c, sha); e != nil {
@@ -303,4 +319,9 @@ func (r *runner) forecast(l limits, counts map[string]int, h history, n int) err
 		anchor = stamp.Add(time.Second)
 	}
 	return nil
+}
+
+type adjustment struct {
+	Previous, Observed int
+	Reason             string
 }

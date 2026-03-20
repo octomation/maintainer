@@ -247,7 +247,8 @@ Flags:
 
 Run at the checkout root with GITHUB_TOKEN. Preview by default.
 Choose a UTC author time after counting the existing outgoing commits.
-Author times vary reproducibly within 05:00–19:00 UTC.
+Author times vary reproducibly within 05:00–19:00 UTC. A stable increase
+over a confirmed count is rechecked and reported in Adjustments.
 Use -m 'subject' -m 'body' or one multiline message. No co-authors.
 Use --local with files and a message to commit without pushing.
 This still reads GitHub and reserves no capacity. At a CI boundary, test HEAD

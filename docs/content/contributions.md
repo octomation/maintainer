@@ -167,7 +167,7 @@ A file lock covers the calendar read, Git operation and confirmation for command
 | Multiple commits ahead | Count each on its UTC author day. Reject merges, co-authors, a different author email, a nonzero UTC offset or any date without a ceiling. |
 | Another local writer or cleanup holds the lock | Stop immediately. Retry inspection after it finishes. |
 | Another project has an outstanding push on this account | Resolve the earlier push before choosing a new slot. Two cooperating projects that each send one commit on the same date advance the shared forecast from 20 to 21 to 22. |
-| Previous counts disagree with GitHub | Read again within a minute. Inspect the saved forecast if the difference persists. |
+| Previous counts disagree with GitHub | After confirmation, two consecutive readings of a higher total let the forecast use it. `Adjustments` explains the change, for example 18 → 19, so two more commits give 21. Decreases and unstable totals that persist for the retry budget (up to one minute) require inspection with `prune`. A pending push still needs separate confirmation. |
 | Missing data, ambiguous month boundary, overshoot or regression during confirmation | Stop. Compare the reported reason, expected and observed counts, and remote SHA. |
 | Accepted push with delayed counts | Wait for the forecast calendar count on **every** affected date, including the last push. Poll after 5, 8, 12, 15 and 15 seconds at most, within 60 seconds including reads. |
 | Lost response or missing event | Keep the expected SHA and counts. Never send again automatically. |

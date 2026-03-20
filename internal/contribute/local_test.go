@@ -87,7 +87,7 @@ func TestLocalGroup(t *testing.T) {
 	}
 	require.NoError(t, r.run(ctx, "push", send))
 	require.Equal(t, 2, polls)
-	require.Equal(t, 1+polls, f.reads)
+	require.Equal(t, 2+polls, f.reads)
 	require.Equal(t, "confirmed", r.result.Action)
 	require.Equal(t, head, gitOK(t, "--git-dir=remote.git", "rev-parse", "main"))
 	updates, e := os.ReadFile("remote.git/updates")

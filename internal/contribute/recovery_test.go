@@ -55,16 +55,19 @@ exec git "$@"
 	require.NoError(t, e)
 	b := simulated(s, f)
 	b.st = st
-	b.record(&receipt{Repo: "B", Days: vector{first: {Expected: 6}}})
+	b.record(&receipt{Repo: "B", Days: vector{first: {Expected: 25}}})
 	require.NoError(t, s.save(stateName("id"), b.st))
-	f.values[first] = 6
+	f.values[first] = 25
 	o.apply = false
 	o.Paths = []string{"b"}
 	a := simulated(s, f)
 	require.NoError(t, a.run(ctx, "push", o))
 	require.Equal(t, second, a.result.Stamp[:10])
-	f.values[first] = 7
-	require.ErrorContains(t, simulated(s, f).run(ctx, "push", o), "previous profile")
+	f.values[first] = 26
+	a = simulated(s, f)
+	require.NoError(t, a.run(ctx, "push", o))
+	require.Equal(t, 26, a.result.Adjustments[first].Observed)
+	require.Equal(t, second, a.result.Stamp[:10])
 	p := simulated(s, f)
 	require.NoError(t, p.run(ctx, "prune", options{}))
 	require.ErrorContains(t, p.run(ctx, "prune", options{discard: "wrong"}), "state changed")
