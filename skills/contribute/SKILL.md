@@ -28,6 +28,8 @@ Run the forecast with the number of **new** items. The CLI includes existing out
 maintainer github contribution push --day 2026-03-16:6 --day 2026-03-17:6 --forecast 3
 ```
 
+Use one multiline message or repeat `-m 'subject' -m 'body'` for separate paragraphs. Preserve lines beginning with `#`. Keep body indentation. Reject empty arguments, outer whitespace around the combined message, co-author trailers and controls except tabs and line feeds.
+
 ## Show the forecast
 
 Always present the following four parts in the user's language before the first write and whenever you reforecast. Use the actual CLI output and the ordered work list. The numbers here illustrate the format.

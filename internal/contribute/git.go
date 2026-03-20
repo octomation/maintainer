@@ -10,6 +10,8 @@ import (
 	"regexp"
 	"strings"
 	"time"
+	"unicode"
+	"unicode/utf8"
 )
 
 type checkout struct {
@@ -118,9 +120,25 @@ func remote(ctx context.Context, c checkout) (string, error) {
 	return sha, nil
 }
 
+func validMessage(s string) bool {
+	if s == "" || !utf8.ValidString(s) || strings.TrimSpace(s) != s || hasCoauthor(s) {
+		return false
+	}
+	for _, c := range s {
+		if unicode.IsControl(c) && c != '\n' && c != '\t' {
+			return false
+		}
+	}
+	return true
+}
+
+var coauthor = regexp.MustCompile(`(?i)co-authored-by[ \t]*:`)
+
+func hasCoauthor(s string) bool { return coauthor.MatchString(s) }
+
 func tree(ctx context.Context, base string, change change) (string, error) {
-	if len(change.Paths) == 0 || strings.TrimSpace(change.Message) != change.Message || change.Message == "" || strings.ContainsAny(change.Message, "\r\n\x00") {
-		return "", errors.New("expected files and one message line")
+	if len(change.Paths) == 0 || !validMessage(change.Message) {
+		return "", errors.New("expected files and a valid sole-author message")
 	}
 	for _, path := range change.Paths {
 		if !filepath.IsLocal(path) || filepath.Clean(path) != path || path == "." {
@@ -229,7 +247,7 @@ func inspectRange(ctx context.Context, c checkout) (history, error) {
 			sha := strings.TrimSpace(fields[0])
 			stamp, e := time.Parse(time.RFC3339, fields[3])
 			_, offset := stamp.Zone()
-			if e != nil || offset != 0 || fields[1] != prev || !strings.EqualFold(fields[2], c.Email) || strings.Contains(strings.ToLower(fields[4]), "co-authored-by:") {
+			if e != nil || offset != 0 || fields[1] != prev || !strings.EqualFold(fields[2], c.Email) || hasCoauthor(fields[4]) {
 				return h, fmt.Errorf("cannot attribute ahead commit %s: need a single parent, one author matching Git user.email and UTC date", sha)
 			}
 			if c.Signed {
@@ -271,7 +289,7 @@ func commit(ctx context.Context, c checkout, parent string, s step) (string, err
 		return "", errors.New("unexpected staging, inspect index")
 	}
 	stamp := s.Stamp.Format(time.RFC3339)
-	_, e = git(ctx, []string{"GIT_AUTHOR_DATE=" + stamp, "GIT_COMMITTER_DATE=" + stamp}, "commit", "-m", s.Message)
+	_, e = git(ctx, []string{"GIT_AUTHOR_DATE=" + stamp, "GIT_COMMITTER_DATE=" + stamp}, "commit", "--cleanup=verbatim", "-m", s.Message)
 	if e != nil {
 		head, he := read(ctx, "rev-parse", "HEAD")
 		idx, ie := read(ctx, "write-tree")

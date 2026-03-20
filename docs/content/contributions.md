@@ -116,6 +116,8 @@ Keep your list of changes separately. From the checkout root, preview one messag
 maintainer github contribution push --day 2025-12-28:6 --day 2025-12-29:6 -m 'docs: explain setup' -- README.md
 ```
 
+Pass one multiline message or repeat `-m` for separate paragraphs. For example, `-m 'docs: explain setup' -m 'Keep the command next to the expected output.'` adds an explanation after a blank line. Lines starting with `#` survive. Each argument must contain text. Body indentation is preserved. The combined message must have no outer whitespace, co-author trailers or control characters other than line feeds and tabs.
+
 To forecast a list, pass the number of new changes. Keep the ordered messages and paths with your agent.
 
 ```sh

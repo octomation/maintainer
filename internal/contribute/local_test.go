@@ -39,6 +39,7 @@ func TestLocalGroup(t *testing.T) {
 	base := gitOK(t, "rev-parse", "HEAD")
 	require.NoError(t, os.WriteFile("remote.git/hooks/post-receive", []byte("#!/bin/sh\ncat >>updates\n"), 0700))
 	o.apply = false
+	o.Message = "docs: explain setup\n\n# details\nKeep this.\n\nOne more paragraph."
 	preview := simulated(s, f)
 	require.NoError(t, preview.run(ctx, "push", o))
 	require.Equal(t, "preview", preview.result.Action)
@@ -47,13 +48,14 @@ func TestLocalGroup(t *testing.T) {
 	o.local = true
 	head := base
 	for i := range 4 {
-		o.Message = fmt.Sprintf("change %d", i+1)
+		o.Message = fmt.Sprintf("change %d\n\n# details\nKeep this.\n\nOne more paragraph.", i+1)
 		require.NoError(t, os.WriteFile("a", []byte(o.Message), 0600))
 		r := simulated(s, f)
 		require.NoError(t, r.run(ctx, "push", o))
 		require.Equal(t, "committed locally", r.result.Action)
 		require.Equal(t, head, gitOK(t, "rev-parse", "HEAD^"))
 		head = r.result.LocalSHA
+		require.Equal(t, o.Message+"\n", gitOK(t, "log", "-1", "--format=%B"))
 		require.Equal(t, head, gitOK(t, "rev-parse", "HEAD"))
 		require.Equal(t, []string{first, first, second, second}[i], r.result.Stamp[:10])
 		require.Equal(t, base, gitOK(t, "--git-dir=remote.git", "rev-parse", "main"))

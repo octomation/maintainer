@@ -5,6 +5,7 @@ import (
 	"errors"
 	"net/http"
 	"os"
+	"strings"
 	"time"
 
 	"github.com/spf13/cobra"
@@ -26,9 +27,10 @@ func (t revalidate) RoundTrip(req *http.Request) (*http.Response, error) {
 
 func Push(cnf *config.Tool) *cobra.Command {
 	var o options
-	var days, weeks []string
+	var messages, days, weeks []string
 	cmd := &cobra.Command{Use: "push [files...]", Short: "Preview or publish one calendar-checked change", Long: `Run at the checkout root with GITHUB_TOKEN. Preview by default.
 Choose a UTC author time after counting the existing outgoing commits.
+Use -m 'subject' -m 'body' or one multiline message. No co-authors.
 Use --local with files and a message to commit without pushing.
 This still reads GitHub and reserves no capacity. At a CI boundary, test HEAD
 and use --apply --include-ahead SHA without files to publish the whole range.
@@ -42,11 +44,16 @@ from the original repository on the published branch.`}
 	f.IntVar(&o.forecast, "forecast", 0, "estimate UTC slots for N new changes without publishing")
 	f.BoolVar(&o.check, "check", false, "verify any outstanding push without publishing")
 	f.StringVar(&o.ahead, "include-ahead", "", "approve outgoing commits through this full HEAD SHA")
-	f.StringVarP(&o.Message, "message", "m", "", "one-line message for the named files")
+	f.StringArrayVarP(&messages, "message", "m", nil, "commit message (repeat for separate paragraphs)")
 	f.StringArrayVar(&days, "day", nil, "past UTC date and daily ceiling YYYY-MM-DD:N (repeatable)")
 	f.StringArrayVar(&weeks, "week", nil, "completed UTC week, Sunday and daily ceiling YYYY-MM-DD:N (repeatable)")
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		o.Paths = args
+		message, err := joinMessage(messages)
+		if err != nil {
+			return err
+		}
+		o.Message = message
 		if o.local && (o.apply || o.check || cmd.Flags().Changed("include-ahead") || cmd.Flags().Changed("forecast") || len(args) == 0 || o.Message == "") {
 			return errors.New("use --local only with dates, -m and files, without --apply, --include-ahead, --check or --forecast")
 		}
@@ -68,6 +75,20 @@ from the original repository on the published branch.`}
 	}
 	return cmd
 }
+
+func joinMessage(messages []string) (string, error) {
+	for _, m := range messages {
+		if strings.TrimSpace(m) == "" {
+			return "", errors.New("expected a nonempty sole-author message paragraph")
+		}
+	}
+	msg := strings.Join(messages, "\n\n")
+	if len(messages) > 0 && !validMessage(msg) {
+		return "", errors.New("expected a nonempty sole-author message without invalid control characters or outer whitespace")
+	}
+	return msg, nil
+}
+
 func Prune(cnf *config.Tool) *cobra.Command {
 	var o options
 	cmd := &cobra.Command{Use: "prune", Short: "Show the saved forecast and ResetID, or discard that exact state", Args: cobra.NoArgs, RunE: func(cmd *cobra.Command, _ []string) error { return invoke(cnf, cmd, o) }}

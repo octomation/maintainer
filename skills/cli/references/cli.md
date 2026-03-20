@@ -247,6 +247,7 @@ Flags:
 
 Run at the checkout root with GITHUB_TOKEN. Preview by default.
 Choose a UTC author time after counting the existing outgoing commits.
+Use -m 'subject' -m 'body' or one multiline message. No co-authors.
 Use --local with files and a message to commit without pushing.
 This still reads GitHub and reserves no capacity. At a CI boundary, test HEAD
 and use --apply --include-ahead SHA without files to publish the whole range.
@@ -267,7 +268,7 @@ Flags:
 - `--forecast int`: estimate UTC slots for N new changes without publishing
 - `--include-ahead string`: approve outgoing commits through this full HEAD SHA
 - `--local`: create one local commit without pushing (exclusive with --apply)
-- `-m, --message string`: one-line message for the named files
+- `-m, --message stringArray`: commit message (repeat for separate paragraphs)
 - `--week stringArray`: completed UTC week, Sunday and daily ceiling YYYY-MM-DD:N (repeatable)
 
 ## maintainer github contribution snapshot

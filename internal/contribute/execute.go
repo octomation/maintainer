@@ -6,7 +6,6 @@ import (
 	"fmt"
 	"maps"
 	"os"
-	"strings"
 	"time"
 
 	gh "go.octolab.org/toolset/maintainer/internal/service/github"
@@ -163,7 +162,7 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 		return e
 	}
 	create := len(o.Paths) > 0
-	if create != (o.Message != "") || strings.Contains(strings.ToLower(o.Message), "co-authored-by:") {
+	if create != (o.Message != "") || create && !validMessage(o.Message) {
 		return errors.New("supply files and one sole-author message together")
 	}
 	if !create && h.Head == h.Remote && o.forecast == 0 {
