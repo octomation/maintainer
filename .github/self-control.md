@@ -48,27 +48,19 @@ Overrides in `docs/package.json`:
   has a PID and `/status` answers `200` before anyone restarts it. On
   2026-11-07 the log had six starts and no errors, but every start since the
   upgrade was by hand.
-- [ ] **Next time the hub is open on the real collection** (v0.3.0,
-  [MAIN-155](issues/MAIN-155.md)–[MAIN-158](issues/MAIN-158.md)): `/status`
-  shows every row of `maintainer status --format=plain` and sorts and searches
-  without a visible delay; setting `impact: high` in `/inbox` changes only that
-  label line of the issue file (`git diff`); `/tablo` shows the columns of
-  `MAIN-P1` and the `MAIN-M3` filter adds up to the milestone's count. Tick the
-  matching criteria of those issues. Once all three checks pass, remove the
-  pending verification sentence from [MAIN-M3](roadmap/MAIN-M3.md), publish
-  the description and close the milestone. If a check fails, file what
-  differs and keep the milestone open.
-
-- [ ] **After the upgrade to v0.5.1 on a Mac with the service**
-  ([MAIN-184](issues/MAIN-184.md)): with `access = "open"` in
-  `service.toml`, an open tab of `http://maintainer.localhost:17841/` shows
-  the data after `brew services restart octolab/tap/maintainer` without any
-  command, and the theme stays. Once, `maintainer service open` opens the
-  label address with data in the browser in daily use (Safari, Chrome,
-  Firefox), and `ls ~/.local/state/maintainer/service/` shows `17841.label`
-  with mode `0600` while the service runs. The label flow was checked in
-  headless Chrome only: a browser that does not open the label address goes
-  into an issue with its name and version.
+- [ ] **Before closing [MAIN-M3](roadmap/MAIN-M3.md)**, check the evidence for
+  the upgrade from the v0.2.x Formula ([MAIN-125](issues/MAIN-125.md)),
+  search latency ([MAIN-156](issues/MAIN-156.md)) and the conflicting board
+  memberships ([MAIN-158](issues/MAIN-158.md)). After all three pass, compare
+  the live columns and milestone totals again, publish the updated description
+  and close M3. If a check fails, record the result on the original issue and
+  keep the milestone open.
+- [ ] **Next time the hub opens in a daily browser**
+  ([MAIN-184](issues/MAIN-184.md)), confirm that `maintainer service open`
+  opens the label address with data. If it fails, record the browser and
+  version on the issue and reopen it. Headless Chromium verified the label
+  flow. With open access on v0.6.5, the running service held the label file
+  at mode `0600` and the open tab kept its theme and data across a restart.
 
 - [ ] **On the next security review** ([MAIN-203](issues/MAIN-203.md)): the
   report names the dismissed zod alert (#97) in the evidence of its Gates
@@ -107,7 +99,8 @@ Overrides in `docs/package.json`:
   (`internal/service/git/sync.go`): go-git writes by path after the
   reservation, and `Move` checks with `Lstat` before `Rename` without a
   no-replace rename.
-- [ ] **Texts of older issues** MAIN-19, MAIN-25, MAIN-48 and MAIN-119 need
+- [ ] **Texts of older issues** [MAIN-19](issues/MAIN-19.md) and
+  [MAIN-48](issues/MAIN-48.md) need
   refining to the current product. For MAIN-19: `UpdateRemote` does not check
   the expected previous URL, and `--apply` rebuilds the plan instead of
   applying the reviewed one.
@@ -115,11 +108,6 @@ Overrides in `docs/package.json`:
   the badges and every install channel.
 - [ ] **Unused secrets** of the organization and the repository: review and
   remove the ones no workflow uses.
-- [ ] **Hub tests that the criteria still miss**: a `/status` component test
-  against a fixture recorded with a sort chain and a query
-  ([MAIN-156](issues/MAIN-156.md)), and the 3000-task check of
-  [MAIN-155](issues/MAIN-155.md) through `GET /tasks` over HTTP rather than in
-  process.
 
 ## Checks by occasion
 

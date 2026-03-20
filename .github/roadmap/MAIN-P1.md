@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2026-12-31T10:46:44Z
+updatedAt: 2026-12-31T11:31:50Z
 closedAt: null
 ---
 
@@ -48,6 +48,10 @@ closedAt: null
 - [ ] [[MAIN-207]] — fetch: show the previous path when adopt replaces a recorded checkout
 - [ ] [[MAIN-194]] — pages: help keep custom-domain GitHub Pages sites under the owner's control
 - [ ] [[MAIN-213]] — service: coordinate GitHub contribution batches across local agents
+- [ ] [[MAIN-203]] — skills: review: read the GitHub security alerts in security mode
+- [ ] [[MAIN-206]] — workspace: publish the layout as a versioned contract for other tools
+- [ ] [[MAIN-209]] — github: protection: presets of branch protection and rulesets, apply and watch drift
+- [ ] [[MAIN-211]] — release: check hub admission before the tag and publish the tap through brew-action
 
 ## To do
 
@@ -56,6 +60,9 @@ closedAt: null
 - [ ] [[MAIN-44]] — github: contribution: refactor command and view
 - [ ] [[MAIN-45]] — github: contribution: extend support lookup for a month
 - [ ] [[MAIN-48]] — ci/cd: tools: test act for local development
+- [ ] [[MAIN-125]] — release: homebrew: ship one formula with the service and retire the cask
+- [ ] [[MAIN-156]] — service: status: the checkout table in the browser
+- [ ] [[MAIN-158]] — service: tablo: the issues of the collection as a kanban board
 
 ## In progress
 
@@ -69,7 +76,11 @@ closedAt: null
 
 > state: CLOSED · stateReason: COMPLETED
 
+- [x] [[MAIN-35]] — define tool config
 - [x] [[MAIN-33]] — provide github access token by command flag
+- [x] [[MAIN-34]] — disable hub subcommands
+- [x] [[MAIN-36]] — command: github contribution lookup doesn't work well with now()
+- [x] [[MAIN-20]] — contribution chart
 - [x] [[MAIN-26]] — implement github contribution lookup command
 - [x] [[MAIN-38]] — github: contribution: lookup shows incorrect scope for 1 week with now ts
 - [x] [[MAIN-41]] — github: contribution: lookup forward/backward
@@ -134,7 +145,7 @@ closedAt: null
 - [x] [[MAIN-118]] — github: suggestion: reduce jitter
 - [x] [[MAIN-120]] — ci/cd: Continuous integration healthcheck doesn't work properly
 - [x] [[MAIN-121]] — github: contributions: GitHub changed a way to provide data
-- [x] [[MAIN-125]] — release: homebrew: ship one formula with the service and retire the cask
+- [x] [[MAIN-37]] — deps: up go-github to v44.1.0
 - [x] [[MAIN-129]] — fetch: adopt: keep adoption of a pinned checkout additive
 - [x] [[MAIN-133]] — fetch: selection: honor owners, profiles and adoption filters
 - [x] [[MAIN-134]] — fetch: discovery: isolate repository failures and respect rate limits
@@ -149,9 +160,7 @@ closedAt: null
 - [x] [[MAIN-138]] — org: release: prepare v0.2.0
 - [x] [[MAIN-140]] — release: publishing: write the tap through the OctoLab Releaser App
 - [x] [[MAIN-155]] — service: hub: runtime for the pages at maintainer.localhost
-- [x] [[MAIN-156]] — service: status: the checkout table in the browser
 - [x] [[MAIN-157]] — service: inbox: the issues of the collection as a mail app
-- [x] [[MAIN-158]] — service: tablo: the issues of the collection as a kanban board
 - [x] [[MAIN-151]] — service: serve maintainer locally at maintainer.localhost
 - [x] [[MAIN-131]] — command: exit codes: enforce the documented codes for usage errors
 - [x] [[MAIN-136]] — fetch: apply: refresh successfully reconciled checkouts in the same run
@@ -203,6 +212,34 @@ closedAt: null
 - [x] [[MAIN-216]] — github: contribution: vary the intervals between scheduled commits
 - [x] [[MAIN-217]] — github: contribution: derive the forecast from the Git suggestion by default
 - [x] [[MAIN-218]] — github: contribution: reconcile external calendar changes before forecasting
+- [x] [[MAIN-1]] — import go code from vanity project
+- [x] [[MAIN-12]] — fetch current state of labels of all repositories
+- [x] [[MAIN-122]] — github: contribution: incorrect week number
+- [x] [[MAIN-123]] — fetch: prevent destructive clone reconciliation for occupied targets
+- [x] [[MAIN-124]] — fetch: treat an empty upstream as a successful no-op
+- [x] [[MAIN-126]] — github: contribution: calendar counts are read from an inconsistent source
+- [x] [[MAIN-13]] — label presets
+- [x] [[MAIN-17]] — extend gh tool
+- [x] [[MAIN-18]] — update github client
+- [x] [[MAIN-189]] — fetch: state: refuse an unknown profile in state prune
+- [x] [[MAIN-190]] — fetch: root: scan the folder of a working directory reached through a symlink
+- [x] [[MAIN-191]] — skills: maintainer: tell the plugin copy from the binary copy and state what skill status checks
+- [x] [[MAIN-192]] — skills: maintainer: give the token, anchor and exits of the contribution commands
+- [x] [[MAIN-193]] — skills: maintainer: cover the configuration keys, exit codes and verbose output that users need
+- [x] [[MAIN-195]] — skills: install: name only the skills and agents that the run set up
+- [x] [[MAIN-196]] — skills: review: ignore only the folder of private reports, not .agents/
+- [x] [[MAIN-197]] — build: dist: keep bin/install when godownloader is missing
+- [x] [[MAIN-198]] — fetch: plan: name the path of a scan conflict that has no repository
+- [x] [[MAIN-199]] — service: checkouts: run one more collection for refreshes during a collection
+- [x] [[MAIN-200]] — service: hub: close the issue page without a duplicate history entry
+- [x] [[MAIN-201]] — skills: review: say how to treat a large target, test fixtures and Excluded
+- [x] [[MAIN-202]] — skills: review: write reports to .github/reports/ and .agents/reports/
+- [x] [[MAIN-205]] — status: bound git status of a slow checkout and show its counts as unknown
+- [x] [[MAIN-22]] — update github client
+- [x] [[MAIN-23]] — sync with latest template
+- [x] [[MAIN-3]] — import go code from makefiles project
+- [x] [[MAIN-7]] — remove double new lines
+- [x] [[MAIN-8]] — big picture: labels
 
 ## Won't do
 
@@ -224,3 +261,8 @@ closedAt: null
 - [x] [[MAIN-107]] — go: vanity: build from git submodules and go.work instead of modules.yml
 - [x] [[MAIN-108]] — go: rename: command to rename current module and others
 - [x] [[MAIN-109]] — github: contribution: incorrect suggest for today
+- [x] [[MAIN-10]] — template: automate sync with upstream
+- [x] [[MAIN-11]] — integrate markdown parser
+- [x] [[MAIN-2]] — implement doctoc
+- [x] [[MAIN-5]] — integrate or implement embedmd
+- [x] [[MAIN-9]] — research: automate update golangci-lint config

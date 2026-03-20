@@ -17,13 +17,13 @@ assignees:
 milestone: "[[MAIN-M3]]"
 parent: null
 issueFields: {}
-state: CLOSED
-stateReason: COMPLETED
+state: OPEN
+stateReason: REOPENED
 duplicateOf: null
 createdAt: 2026-10-21T04:50:49Z
-updatedAt: 2026-11-21T06:33:18Z
-lastEditedAt: 2026-11-21T06:33:06Z
-closedAt: 2026-10-21T09:28:19Z
+updatedAt: 2026-12-31T11:30:03Z
+lastEditedAt: 2026-12-31T11:29:19Z
+closedAt: null
 ---
 
 # service: status: the checkout table in the browser
@@ -47,7 +47,7 @@ closedAt: 2026-10-21T09:28:19Z
 
 ## Acceptance criteria
 
-- [ ] For the fixtures of `internal/service/status`, the page's requests to `GET /api/v0/checkouts` with a sort chain and a query render the cells, the order and the summary that the exported adapter gives `Plain` for the same input (component test against the JSON fixtures of [[MAIN-155]]).
+- [x] For the fixtures of `internal/service/status`, the page's requests to `GET /api/v0/checkouts` with a sort chain and a query render the cells, the order and the summary that the exported adapter gives `Plain` for the same input (component test against the JSON fixtures of [[MAIN-155]]).
 - [ ] On the owner's collection the table shows every row of `maintainer status --format=plain`, sorting and searching answer under 100 ms, and refresh completes without freezing the page.
 - [x] `npm run check` and `npm test` pass in the page's branch; the full `make web-check`, with the rebuilt `web/dist`, is the integration gate; the page has no dependency beyond the shell's.
 
@@ -59,4 +59,8 @@ Related: [[MAIN-155]], [[MAIN-143]], [[MAIN-M3]].
 
 <!-- 2026-11-21T06:45Z https://github.com/octomation/maintainer/issues/512#issuecomment-7058681706
 Audit of the criteria after v0.5.0: `make web-check` is the gate and is green in CI. Left unticked: the component test renders only the `sort=-status` fixture, so a recorded fixture with a sort chain and a query is missing (chains and queries are covered at the Go level by `TestCheckoutsAPI`); the table on the owner's collection is a manual check with no record.
+-->
+
+<!-- 2026-12-31T11:28Z https://github.com/octomation/maintainer/issues/512#issuecomment-8252714376
+On v0.6.5 the table matched all 173 CLI checkouts. With the Filter menu open, changing the search to `maintainer`, clearing it and entering `octomation` took 143, 149 and 152 ms from input to changed rows in Chromium. The requests took 2–6 ms, but SEARCH_DEBOUNCE_MS alone is 120 ms. The end-to-end target is under 100 ms. Retest sorting, search and refresh together after addressing the delay. A new local component test passed against the Go fixture for `sort=-repository,path&q=octomation`, including cells, order and summary.
 -->

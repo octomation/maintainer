@@ -15,13 +15,13 @@ assignees:
 milestone: "[[MAIN-M3]]"
 parent: null
 issueFields: {}
-state: CLOSED
-stateReason: COMPLETED
+state: OPEN
+stateReason: REOPENED
 duplicateOf: null
 createdAt: 2026-09-25T05:49:59Z
-updatedAt: 2026-11-21T06:33:14Z
+updatedAt: 2026-12-31T11:30:01Z
 lastEditedAt: 2026-10-21T11:02:34Z
-closedAt: 2026-10-21T11:02:59Z
+closedAt: null
 ---
 
 # release: homebrew: ship one formula with the service and retire the cask
@@ -55,4 +55,8 @@ Related: [[MAIN-30]], [[MAIN-151]], [[MAIN-152]], [GoReleaser: brews deprecation
 
 <!-- 2026-11-21T06:45Z https://github.com/octomation/maintainer/issues/456#issuecomment-7058680863
 Audit of the criteria after v0.5.0: the last one is an owner check that nothing in the repository records. The tap got the v0.3.0 Formula on 2026-10-21 and the Cask was retired the same day; this Mac now runs the Formula 0.5.0 under `brew services`, and the hub answers 200. Left unticked as unrecorded.
+-->
+
+<!-- 2026-12-31T11:28Z https://github.com/octomation/maintainer/issues/456#issuecomment-8252711997
+The remaining acceptance check is the upgrade from an installed v0.2.x Formula. The recorded Cask migration and the successful v0.6.4 → v0.6.5 Formula upgrade with HTTP 200 after restart exercise different starting versions. No record of the v0.2.x Formula upgrade was found. This is a verification gap. Reproduce it on an isolated Mac or provide a dated record of the original upgrade, including the service response.
 -->

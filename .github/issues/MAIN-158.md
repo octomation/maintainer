@@ -17,13 +17,13 @@ assignees:
 milestone: "[[MAIN-M3]]"
 parent: null
 issueFields: {}
-state: CLOSED
-stateReason: COMPLETED
+state: OPEN
+stateReason: REOPENED
 duplicateOf: null
 createdAt: 2026-10-21T04:50:57Z
-updatedAt: 2026-11-21T06:33:23Z
-lastEditedAt: 2026-11-21T06:33:11Z
-closedAt: 2026-10-21T09:28:20Z
+updatedAt: 2026-12-31T11:30:06Z
+lastEditedAt: 2026-12-31T11:29:23Z
+closedAt: null
 ---
 
 # service: tablo: the issues of the collection as a kanban board
@@ -44,7 +44,7 @@ The boards of the owner's projects differ, but most work fits five columns: Back
 ## Acceptance criteria
 
 - [ ] On the owner's collection the board shows the issues of this repository in the columns of `.github/roadmap/MAIN-P1.md` for its listed tasks, closed tasks under Done or Won't do by their state reason, and unlisted open tasks under Backlog.
-- [ ] The milestone filter `MAIN-M3` shows only its tasks across the columns and the counts add up to the milestone's total.
+- [x] The milestone filter `MAIN-M3` shows only its tasks across the columns and the counts add up to the milestone's total.
 - [x] Component tests cover the column layout, the per-column paging, the reset on a filter change and the flag marker against the mocked API of [[MAIN-155]]; `npm run check` and `npm test` pass in the page's branch, the full `make web-check` is the integration gate.
 - [x] The page's Go side adds nothing beyond [[MAIN-155]]; if it needs a change there, the change is made in the runtime with its tests.
 
@@ -56,4 +56,8 @@ Related: [[MAIN-155]], [[MAIN-157]], [[MAIN-M3]].
 
 <!-- 2026-11-21T06:45Z https://github.com/octomation/maintainer/issues/514#issuecomment-7058682562
 Audit of the criteria after v0.5.0: the component tests and the Go side are proven. Left unticked: the board on the owner's collection and the `MAIN-M3` filter are manual checks with no record; the column rules are tested by `TestDeriveColumn`.
+-->
+
+<!-- 2026-12-31T11:28Z https://github.com/octomation/maintainer/issues/514#issuecomment-8252715934
+On v0.6.5, reindex the collection and open Tablo filtered to octomation/maintainer. Of 217 cards, #45 alone appeared in Backlog instead of the Platform board’s To do. A second board assigns a conflicting section. The runtime sets ambiguous and falls back to Backlog as specified in #511. Resolve the conflict between the repository-board criterion and the multi-board rule, then compare all columns again. The M3 filter returned exactly seven expected issues, six Done and one Won’t do, before reopening.
 -->
