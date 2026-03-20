@@ -75,12 +75,13 @@ func TestFrontendFixtures(t *testing.T) {
 		decode  any
 	}
 	routes := map[string]route{
-		"tasks.json":             {handler, http.MethodGet, "/api/v0/tasks?repo=octomation/maintainer&state=all&sort=score", "", http.StatusOK, &envelopeOf[hub.Page]{}},
-		"task.json":              {handler, http.MethodGet, "/api/v0/tasks/" + taskID, "", http.StatusOK, &envelopeOf[web.TaskDetail]{}},
-		"catalog.json":           {handler, http.MethodGet, "/api/v0/catalog", "", http.StatusOK, &envelopeOf[hub.Catalog]{}},
-		"checkouts.json":         {handler, http.MethodGet, "/api/v0/checkouts?sort=-status", "", http.StatusOK, &envelopeOf[web.CheckoutsData]{}},
-		"checkouts-pending.json": {pending, http.MethodGet, "/api/v0/checkouts", "", http.StatusAccepted, &envelopeOf[*web.CheckoutsData]{}},
-		"error.json":             {handler, http.MethodGet, "/api/v0/tasks/not-an-id!", "", http.StatusBadRequest, &web.ErrorBody{}},
+		"tasks.json":              {handler, http.MethodGet, "/api/v0/tasks?repo=octomation/maintainer&state=all&sort=score", "", http.StatusOK, &envelopeOf[hub.Page]{}},
+		"task.json":               {handler, http.MethodGet, "/api/v0/tasks/" + taskID, "", http.StatusOK, &envelopeOf[web.TaskDetail]{}},
+		"catalog.json":            {handler, http.MethodGet, "/api/v0/catalog", "", http.StatusOK, &envelopeOf[hub.Catalog]{}},
+		"checkouts-filtered.json": {handler, http.MethodGet, "/api/v0/checkouts?sort=-repository,path&q=octomation", "", http.StatusOK, &envelopeOf[web.CheckoutsData]{}},
+		"checkouts.json":          {handler, http.MethodGet, "/api/v0/checkouts?sort=-status", "", http.StatusOK, &envelopeOf[web.CheckoutsData]{}},
+		"checkouts-pending.json":  {pending, http.MethodGet, "/api/v0/checkouts", "", http.StatusAccepted, &envelopeOf[*web.CheckoutsData]{}},
+		"error.json":              {handler, http.MethodGet, "/api/v0/tasks/not-an-id!", "", http.StatusBadRequest, &web.ErrorBody{}},
 	}
 	for name, r := range routes {
 		t.Run(name, func(t *testing.T) {

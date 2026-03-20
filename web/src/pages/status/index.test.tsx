@@ -1,5 +1,6 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/preact';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import filtered from '../../api/fixtures/checkouts-filtered.json';
 import { ApiClient } from '../../api/client';
 import { fixtures, json, mockApi, type MockApi } from '../../api/mock';
 import type { CheckoutsData, Envelope } from '../../api/types';
@@ -86,6 +87,26 @@ describe('StatusPage', () => {
     expect(checkoutCalls(api)[0].url.search).toBe('');
     await waitFor(() => expect(onStatus).toHaveBeenLastCalledWith('collected 2026-10-20 12:00:00Z'));
     expect(within(display()).getByText('snapshot 2026-10-20 12:00:00Z')).toBeTruthy();
+  });
+
+  it('renders the Go checkout response for a sort chain and a search together', async () => {
+    const api = mockApi({
+      route: ({ url }) => url.pathname === '/api/v0/checkouts' && url.searchParams.get('sort') === '-repository,path' && url.searchParams.get('q') === 'octomation' ? json(filtered) : undefined,
+    });
+    await renderPage(api);
+    fireEvent.change(within(display()).getByLabelText('Grouping'), { target: { value: 'none' } });
+    fireEvent.click(orderingKey('Repository'));
+    fireEvent.click(orderingKey('Repository'));
+    fireEvent.click(orderingKey('Path'), { shiftKey: true });
+    fireEvent.input(searchBox(), { target: { value: 'octomation' } });
+    await waitFor(() => expect(bodyRows()).toHaveLength(2));
+    const cells = bodyRows().map((row) => {
+      const values = cellsOf(row);
+      values[4] = row.querySelector('[aria-label="Push locked"]') ? '🔒' : '';
+      return values;
+    });
+    expect(cells).toEqual(filtered.data.rows.map((row) => row.cells));
+    expect(within(display()).getByTestId('summary').textContent).toBe('shown 2 / 4 · ' + summaryLine(filtered.data.summary));
   });
 
   it('marks the error and orphan rows as the TUI does', async () => {
