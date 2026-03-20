@@ -246,7 +246,11 @@ Flags:
 ## maintainer github contribution push
 
 Run at the checkout root with GITHUB_TOKEN. Preview by default.
-Choose a UTC author time after counting the existing outgoing commits.
+Without bounds, preview from Git after HEAD on past UTC days, using the
+higher of 25 and each Sunday week's peak (suggest --target 25 git/3).
+Every author timestamp must follow its parent strictly. Even explicit
+limits cannot skip an earlier open day after the remote tip.
+Pin the reviewed ceilings with --day or --week for --local and --apply.
 Author times vary reproducibly within 05:00–19:00 UTC. A stable increase
 over a confirmed count is rechecked and reported in Adjustments.
 Use -m 'subject' -m 'body' or one multiline message. No co-authors.
@@ -318,7 +322,7 @@ git, now, YYYY, YYYY-MM, YYYY-MM-DD, or RFC 3339, the weeks add to the week
 of the date: +N after it, -N before it, or N/2, rounded down, on each side,
 so an even N shows N+1 weeks; 5 without them, five weeks. The date is
 the anchor; YYYY and YYYY-MM are anchored at the first day. An empty date
-or git is the author date of HEAD in the current repository, or in the one
+or git starts one second after the author date of HEAD in the current repository, or in the one
 GIT_DIR points to; outside a repository, or in one without commits, it is
 now. N is at most 53, so the table shows up to 54 weeks, and the year is not
 before 1970.

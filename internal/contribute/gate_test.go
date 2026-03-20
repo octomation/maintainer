@@ -70,7 +70,7 @@ func fixture(t *testing.T) (store, *fake, options) {
 	must("config", "user.email", "test@example.invalid")
 	must("config", "commit.gpgsign", "false")
 	must("init", "--bare", "-q", "-b", "main", "remote.git")
-	_, e := git(ctx, []string{"GIT_AUTHOR_DATE=2025-12-01T00:00:00Z"}, "commit", "--allow-empty", "-m", "base")
+	_, e := git(ctx, []string{"GIT_AUTHOR_DATE=2025-12-28T00:00:00Z"}, "commit", "--allow-empty", "-m", "base")
 	require.NoError(t, e)
 	must("remote", "add", "origin", filepath.Join(dir, "remote.git"))
 	must("push", "origin", "HEAD:refs/heads/main")
@@ -92,7 +92,11 @@ exec git "$@"
 	}
 	st, e := openStore()
 	require.NoError(t, e)
-	return st, &fake{values: snapshot{first: 4, second: 4}}, options{change: change{"one", []string{"a"}}, limits: limits{first: 6, second: 6}, apply: true}
+	values := snapshot{first: 4, second: 4}
+	for i := 2; i < 7; i++ {
+		values[dayOf(first).AddDate(0, 0, i).Format(time.DateOnly)] = 0
+	}
+	return st, &fake{values: values}, options{change: change{"one", []string{"a"}}, limits: limits{first: 6, second: 6}, apply: true}
 }
 func TestHistory(t *testing.T) {
 	for _, kind := range []string{"aligned", "ahead", "split", "overflow", "behind", "diverged", "offset", "coauthor", "hook", "sign", "disk", "index", "lease", "merge"} {
@@ -103,10 +107,13 @@ func TestHistory(t *testing.T) {
 			base := gitOK(t, "rev-parse", "HEAD")
 			switch kind {
 			case "ahead", "overflow", "split":
+				f.values[first] = 23
+				o.limits[first] = 25
 				ahead(t, first+"T06:00:00Z")
 				day := first
 				if kind == "split" {
 					day = second
+					f.values[first] = 24
 				}
 				ahead(t, day+"T07:00:00Z")
 				o.ahead = gitOK(t, "rev-parse", "HEAD")
@@ -230,6 +237,7 @@ func TestSharedCalendar(t *testing.T) {
 	}
 	require.Equal(t, 2, f.viewers)
 	require.Equal(t, 6, f.values[first])
+	f.values[first] = 25
 	o.apply, o.Paths = false, []string{"other"}
 	r := simulated(s, f)
 	require.NoError(t, r.run(ctx, "push", o))

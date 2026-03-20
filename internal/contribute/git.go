@@ -200,6 +200,8 @@ type history struct {
 	Head, Remote string
 	Ahead        map[string]int
 	After        time.Time
+	remoteTime   time.Time
+	last         map[string]time.Time
 }
 
 func inspectRange(ctx context.Context, c checkout) (history, error) {
@@ -233,6 +235,8 @@ func inspectRange(ctx context.Context, c checkout) (history, error) {
 	if err != nil {
 		return h, err
 	}
+	h.remoteTime = h.After.UTC()
+	h.last = map[string]time.Time{h.remoteTime.Format(time.DateOnly): h.remoteTime}
 	if h.Head != h.Remote {
 		log, e := read(ctx, "log", "--reverse", "--format=%H%x00%P%x00%ae%x00%aI%x00%B%x00", h.Remote+".."+h.Head)
 		if e != nil {
@@ -255,9 +259,11 @@ func inspectRange(ctx context.Context, c checkout) (history, error) {
 					return h, fmt.Errorf("cannot verify signature of outgoing commit %s: %w", sha, err)
 				}
 			}
-			if stamp.After(h.After) {
-				h.After = stamp
+			if !stamp.After(h.After) {
+				return h, fmt.Errorf("%s: author time %s must be strictly after parent %s", sha, stamp, h.After)
 			}
+			h.After = stamp
+			h.last[stamp.Format(time.DateOnly)] = stamp
 			h.Ahead[stamp.Format(time.DateOnly)]++
 			prev, log = sha, fields[5]
 		}

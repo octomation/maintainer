@@ -40,6 +40,13 @@ func (r *runner) observe(ctx context.Context, keys []string) (snapshot, error) {
 		if !ok || slices.Contains(bad, key[:7]) {
 			return nil, fmt.Errorf("%s: incomplete UTC calendar", key)
 		}
+		// Only weekly peak checks read the open day, for the current weekly peak.
+		// An overlapping month check would query tomorrow. Dates that can
+		// receive commits always go through the full boundary check.
+		if day.Equal(r.now().UTC().Truncate(24 * time.Hour)) {
+			out[key] = int(n)
+			continue
+		}
 		if err := r.src.CheckBoundary(ctx, r.viewer.Login, day, int(n)); err != nil {
 			return nil, fmt.Errorf("%s: %w", key, err)
 		}

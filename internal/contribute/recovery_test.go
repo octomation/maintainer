@@ -131,6 +131,8 @@ func TestSeriesForecast(t *testing.T) {
 	head := gitOK(t, "rev-parse", "HEAD")
 	o.change = change{}
 	o.apply = false
+	f.values[first] = 23
+	o.limits[first] = 25
 	o.forecast = 3
 	r := simulated(s, f)
 	require.NoError(t, r.run(ctx, "push", o))
@@ -143,7 +145,7 @@ func TestSeriesForecast(t *testing.T) {
 		}
 	}
 	require.Equal(t, 1, r.result.Days[first].Ahead)
-	require.Equal(t, 6, r.result.Days[first].Expected)
+	require.Equal(t, 25, r.result.Days[first].Expected)
 	require.Equal(t, 6, r.result.Days[second].Expected)
 	o.forecast++
 	r = simulated(s, f)

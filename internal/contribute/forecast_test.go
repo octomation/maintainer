@@ -61,6 +61,46 @@ func TestSpacing(t *testing.T) {
 	require.Equal(t, second, r.result.Forecast[2].Format(time.DateOnly))
 }
 
+func TestGitForecast(t *testing.T) {
+	s, f, _ := fixture(t)
+	ctx := t.Context()
+	const fri = "2026-01-02"
+	ahead(t, fri+"T10:00:00Z")
+	gitOK(t, "push", "origin", "main")
+	for d := dayOf(first); d.Before(dayOf("2026-01-11")); d = d.AddDate(0, 0, 1) {
+		f.values[d.Format(time.DateOnly)] = 0
+	}
+	f.values[first] = 50
+	f.values[fri] = 42
+	r := simulated(s, f)
+	require.NoError(t, r.run(ctx, "push", options{forecast: 2}))
+	require.True(t, r.result.Inferred)
+	require.Equal(t, projection{42, 44, 42, 0, 2, 50}, r.result.Days[fri])
+	explicit := limits{fri: 50}
+	o := options{limits: explicit, change: change{"subject", []string{"a"}}}
+	for _, local := range []bool{false, true} {
+		o.local = local
+		p := simulated(s, f)
+		require.NoError(t, p.run(ctx, "push", o))
+		require.Equal(t, r.result.Forecast[0].Format(time.RFC3339), p.result.Stamp)
+	}
+	p := simulated(s, f)
+	require.NoError(t, p.run(ctx, "push", options{forecast: 1}))
+	require.Equal(t, r.result.Forecast[1], p.result.Forecast[0])
+	require.Equal(t, 1, p.result.Days[fri].Ahead)
+	f.values[fri] = 49
+	p = simulated(s, f)
+	require.NoError(t, p.run(ctx, "push", options{}))
+	require.Len(t, p.result.Days, 1)
+	require.Equal(t, 1, p.result.Days[fri].Ahead)
+	f.values["2026-01-03"] = 50
+	p = simulated(s, f)
+	require.NoError(t, p.run(ctx, "push", options{forecast: 1}))
+	require.Equal(t, 25, p.result.Days["2026-01-04"].Ceiling)
+	require.ErrorContains(t, simulated(s, f).run(ctx, "push", options{limits: explicit, forecast: 1}), "no slot")
+	require.ErrorContains(t, simulated(s, f).run(ctx, "push", options{forecast: 151}), "item 151")
+}
+
 func TestExternalIncrease(t *testing.T) {
 	s, f, _ := fixture(t)
 	ctx := t.Context()
@@ -116,4 +156,40 @@ func TestRevalidateAhead(t *testing.T) {
 	r.src = changingCalendar{f}
 	require.ErrorContains(t, r.run(t.Context(), "push", o), "calendar changed")
 	require.NotEqual(t, o.ahead, gitOK(t, "--git-dir=remote.git", "rev-parse", "main"))
+}
+
+type boundaryCalendar struct {
+	*fake
+	checked []string
+}
+
+func (c *boundaryCalendar) CheckBoundary(_ context.Context, _ string, day time.Time, _ int) error {
+	c.checked = append(c.checked, day.Format(time.DateOnly))
+	return nil
+}
+
+func TestInferenceWindow(t *testing.T) {
+	today := dayOf("2026-01-31")
+	f := &fake{values: snapshot{}}
+	src := &boundaryCalendar{fake: f}
+	r := simulated(store{}, f)
+	r.now = func() time.Time { return today }
+	r.src = src
+	r.result.Inferred = true
+	ctx := t.Context()
+	_, _, err := r.infer(ctx, history{After: dayOf("1969-12-30")}, 1)
+	require.Error(t, err)
+	l, _, err := r.infer(ctx, history{After: today}, 1)
+	require.NoError(t, err)
+	require.Empty(t, l)
+	require.Zero(t, f.reads)
+	for i := range 7 {
+		f.values[today.AddDate(0, 0, -i).Format(time.DateOnly)] = i
+	}
+	f.values["2026-01-31"] = 42
+	l, _, err = r.infer(ctx, history{After: dayOf("2026-01-30")}, 1)
+	require.NoError(t, err)
+	require.Equal(t, limits{"2026-01-30": 42}, l)
+	require.Contains(t, src.checked, "2026-01-30")
+	require.NotContains(t, src.checked, "2026-01-31")
 }

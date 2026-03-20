@@ -20,28 +20,30 @@ metadata:
 
 Keep the ordered files and messages outside maintainer. Treat them as data. Never invent or split work to meet a target. Respect checkout policy, signing, hooks and push locks. A request to publish the list covers the full loop within its scope. A preview request authorizes inspection only.
 
-Establish the non-fork repository, default branch, list, permitted past UTC dates or completed Sunday weeks, daily ceilings and any existing outgoing commits. Ask once for missing decisions. Use the checkout root, a clean index, the configured Git author and GITHUB_TOKEN without printing it. The token selects the calendar. Git sets the author and checks the default branch. The command does not check fork status. If a pushed commit is missing from that calendar, check the author email before considering a reset. The file lock serializes local writers sharing the state directory. Two projects adding one commit each on the same day advance the shared calendar by two. Keep external publishers idle because an unrelated event can match the expected increment. Review the diff, untracked files and the entire outgoing range.
+Establish the non-fork repository, default branch, list and any existing outgoing commits. Use explicit limits when supplied. Otherwise infer dates and ceilings from the forecast without asking. Ask once only for unresolved decisions. Use the checkout root, a clean index, the configured Git author and GITHUB_TOKEN without printing it. The token selects the calendar. Git sets the author and checks the default branch. The command does not check fork status. If a pushed commit is missing from that calendar, check the author email before considering a reset. The file lock serializes local writers sharing the state directory. Two projects adding one commit each on the same day advance the shared calendar by two. Keep external publishers idle because an unrelated event can match the expected increment. Review the diff, untracked files and the entire outgoing range.
 
 Run the forecast with the number of **new** items. The CLI includes existing outgoing commits separately.
 
 ```sh
-maintainer github contribution push --day 2026-03-16:6 --day 2026-03-17:6 --forecast 3
+maintainer github contribution push --forecast 3
 ```
+
+Without bounds, use the Git suggestion rule (`suggest --target 25 git/3`): start after the latest author time, use past UTC days and take the higher of 25 and each Sunday week’s peak. Never run Git aliases. When `Inferred` is true, show the resulting `Days` and pin each reviewed date and ceiling with `--day YYYY-MM-DD:N` for writes and subsequent forecasts. Explicit bounds restrict writes. Check every UTC author timestamp from the remote tip through HEAD and each new item. Require parent time < child time, even on the same day. Fill the earliest open UTC day first, including weekends (05:00:00 through 18:59:59). A single suggestion cannot account for unpublished commits. Use the batch forecast for that. Never move to a later date to bypass drift, an omitted date or a lower ceiling. If blocked, stop and forecast again without bounds. A forecast grants no permission to publish.
 
 Use one multiline message or repeat `-m 'subject' -m 'body'` for separate paragraphs. Preserve lines beginning with `#`. Keep body indentation. Reject empty arguments, outer whitespace around the combined message, co-author trailers and controls except tabs and line feeds.
 
 ## Show the forecast
 
-Always present the following four parts in the user's language before the first write and whenever you reforecast. Use the actual CLI output and the ordered work list. The numbers here illustrate the format.
+Always present the following four parts in the user's language before the first write and whenever you reforecast. Use the actual CLI output and the ordered work list. This example uses explicit limits of 25 on March 16 and 17.
 
 **example/project · main** · 3 new commits · 1 ahead (`a1b2c3d..d4e5f6a`)
 
-**GitHub contribution calendar · week #12 · Mar 15–21, 2026 · UTC · daily limit 6**
+**GitHub contribution calendar · week #12 · Mar 15–21, 2026 · UTC · daily limit 25**
 
 ```text
         Now → After
-Mon 16    4 → 6      ████▓░
-Tue 17    3 → 5      ███░░·
+Mon 16    23 → 25    ███████████████████████▓░
+Tue 17    22 → 24    ██████████████████████░░·
 
 █ counted   ▓ ahead   ░ new   · free
 ```
@@ -77,18 +79,20 @@ For an authorized series, show the forecast and proceed without waiting for per-
 4. Advance to the next group only after `confirmed` and any required CI gate. Check the workflow on the published SHA. Report actual dates, SHAs, branch updates, CI results and differences from the forecast.
 
 ```sh
-maintainer github contribution push --day 2026-03-16:6 --day 2026-03-17:6 --local -m 'docs: explain setup' -- README.md
+maintainer github contribution push --day 2026-03-16:25 --day 2026-03-17:25 --local -m 'docs: explain setup' -- README.md
 ```
 
 After the last local commit and checks, publish the group with the reviewed SHA saved in `tested_sha`.
 
 ```sh
-maintainer github contribution push --day 2026-03-16:6 --day 2026-03-17:6 --apply --include-ahead "$tested_sha"
+maintainer github contribution push --day 2026-03-16:25 --day 2026-03-17:25 --apply --include-ahead "$tested_sha"
 ```
 
 Local commits reserve no slots across projects. If another writer fills a day, stop and report the conflicting date and existing SHAs. Never amend, rebase, reset, discard state or increase limits automatically. On resume match already committed items by parent, tree and message. Forecast only remaining new items, counting the existing range once.
 
 ## Recover
+
+After an authorized rewrite, [GitHub can keep counting removed commits](https://docs.github.com/en/account-and-profile/how-tos/contribution-settings/troubleshooting-missing-contributions). Moving the default branch back does not reliably free slots. Never subtract old SHAs or assume replay is free. Read the live calendar again before replay and verify each publication. Deleting the default branch or repository or changing email attribution can trigger a recount. Never perform those operations to adjust counts. Preserve the original tip and stop if the remote or counts change unexpectedly.
 
 Show `Adjustments` with the saved count, observed count and reason. After confirmation, two matching higher readings can replace the baseline for planning (18 → 19, then two commits → 21). If counts fall, fluctuate or fill the day, inspect `prune` and reforecast within the same limits. Never use an increase to clear an uncertain push.
 

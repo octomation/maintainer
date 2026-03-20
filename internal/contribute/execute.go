@@ -21,6 +21,7 @@ type options struct {
 type result struct {
 	Action                   string
 	Adjustments              map[string]adjustment `json:",omitempty"`
+	Inferred                 bool                  `json:",omitempty"`
 	Forecast                 []time.Time           `json:",omitempty"`
 	Account, Project, Branch string
 	Git                      *history `json:",omitempty"`
@@ -115,13 +116,7 @@ func (r *runner) prune(ctx context.Context, discard string) error {
 	return os.Remove(r.path(stateName(r.st.Viewer)))
 }
 
-func (r *runner) baseline(ctx context.Context, h history, l limits) (snapshot, error) {
-	for k, n := range h.Ahead {
-		if l[k] == 0 {
-			return nil, fmt.Errorf("%s: %d ahead without permission", k, n)
-		}
-	}
-	keys := dates(l)
+func (r *runner) baseline(ctx context.Context, keys []string) (snapshot, error) {
 	ctx, cancel := context.WithTimeout(ctx, budget)
 	defer cancel()
 	start := r.now()
@@ -186,17 +181,44 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 	if o.apply && (h.Head != h.Remote && o.ahead != h.Head || h.Head == h.Remote && o.ahead != "") {
 		return fmt.Errorf("review the outgoing range, require --include-ahead %s only when ahead", h.Head)
 	}
-	before, e := r.baseline(ctx, h, o.limits)
+	var before snapshot
+	if len(o.limits) == 0 {
+		if o.apply || o.local {
+			return errors.New("pin forecast dates with --day or --week before writing")
+		}
+		r.result.Inferred = true
+		need := o.forecast
+		if create {
+			need = 1
+		}
+		o.limits, before, e = r.infer(ctx, h, need)
+	} else {
+		for k, n := range h.Ahead {
+			if o.limits[k] == 0 {
+				return fmt.Errorf("%s: %d ahead without permission", k, n)
+			}
+		}
+		before, e = r.baseline(ctx, dates(o.limits))
+	}
 	if e != nil {
 		return e
 	}
 	if o.forecast > 0 {
 		r.result.Action = "forecast"
-		return r.forecast(o.limits, before, h, o.forecast)
+		err := r.forecast(o.limits, before, h, o.forecast)
+		if gap := r.chronology(ctx, h, before, r.result.Days, r.result.Forecast...); gap != nil {
+			r.result.Forecast = nil
+			r.result.Days = nil
+			return gap
+		}
+		return err
 	}
 	v, stamp, e := project(o.limits, before, h.Ahead, h.After, create)
 	r.result.Days = v
 	if e != nil {
+		return e
+	}
+	if e = r.chronology(ctx, h, before, v, stamp); e != nil {
 		return e
 	}
 	s := step{change: o.change, Stamp: stamp}
@@ -319,9 +341,4 @@ func (r *runner) forecast(l limits, counts map[string]int, h history, n int) err
 		anchor = stamp.Add(time.Second)
 	}
 	return nil
-}
-
-type adjustment struct {
-	Previous, Observed int
-	Reason             string
 }

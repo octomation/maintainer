@@ -29,7 +29,11 @@ func Push(cnf *config.Tool) *cobra.Command {
 	var o options
 	var messages, days, weeks []string
 	cmd := &cobra.Command{Use: "push [files...]", Short: "Preview or publish one calendar-checked change", Long: `Run at the checkout root with GITHUB_TOKEN. Preview by default.
-Choose a UTC author time after counting the existing outgoing commits.
+Without bounds, preview from Git after HEAD on past UTC days, using the
+higher of 25 and each Sunday week's peak (suggest --target 25 git/3).
+Every author timestamp must follow its parent strictly. Even explicit
+limits cannot skip an earlier open day after the remote tip.
+Pin the reviewed ceilings with --day or --week for --local and --apply.
 Author times vary reproducibly within 05:00–19:00 UTC. A stable increase
 over a confirmed count is rechecked and reported in Adjustments.
 Use -m 'subject' -m 'body' or one multiline message. No co-authors.
@@ -66,7 +70,7 @@ from the original repository on the published branch.`}
 			if len(args)+len(days)+len(weeks) > 0 || o.apply || o.ahead != "" || o.Message != "" {
 				return errors.New("use --check alone")
 			}
-		} else {
+		} else if len(days)+len(weeks) > 0 || o.local || o.apply {
 			l, e := bounds(days, weeks, time.Now())
 			if e != nil {
 				return e

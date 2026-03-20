@@ -56,10 +56,6 @@ closedAt: null
 - [ ] [[MAIN-44]] — github: contribution: refactor command and view
 - [ ] [[MAIN-45]] — github: contribution: extend support lookup for a month
 - [ ] [[MAIN-48]] — ci/cd: tools: test act for local development
-- [ ] [[MAIN-215]] — github: contribution: support commit messages with a body
-- [ ] [[MAIN-216]] — github: contribution: vary the intervals between scheduled commits
-- [ ] [[MAIN-217]] — github: contribution: derive the forecast from the Git suggestion by default
-- [ ] [[MAIN-218]] — github: contribution: reconcile external calendar changes before forecasting
 
 ## In progress
 
@@ -68,6 +64,10 @@ closedAt: null
 - [ ] [[MAIN-50]] — command: separate command structure and command execution
 - [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
+- [ ] [[MAIN-215]] — github: contribution: support commit messages with a body
+- [ ] [[MAIN-216]] — github: contribution: vary the intervals between scheduled commits
+- [ ] [[MAIN-217]] — github: contribution: derive the forecast from the Git suggestion by default
+- [ ] [[MAIN-218]] — github: contribution: reconcile external calendar changes before forecasting
 
 ## Done
 

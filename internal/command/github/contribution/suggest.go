@@ -47,7 +47,7 @@ git, now, YYYY, YYYY-MM, YYYY-MM-DD, or RFC 3339, the weeks add to the week
 of the date: +N after it, -N before it, or N/2, rounded down, on each side,
 so an even N shows N+1 weeks; 5 without them, five weeks. The date is
 the anchor; YYYY and YYYY-MM are anchored at the first day. An empty date
-or git is the author date of HEAD in the current repository, or in the one
+or git starts one second after the author date of HEAD in the current repository, or in the one
 GIT_DIR points to; outside a repository, or in one without commits, it is
 now. N is at most 53, so the table shows up to 54 weeks, and the year is not
 before 1970.
@@ -74,7 +74,7 @@ or if there is no suitable moment up to now.
 		}
 
 		// data provisioning
-		anchor, err := FallbackDate(args, now)
+		anchor, err := SuggestAnchor(args, now)
 		if err != nil {
 			return err
 		}
@@ -126,6 +126,24 @@ or if there is no suitable moment up to now.
 	}
 
 	return cmd
+}
+
+// SuggestAnchor uses a zero fallback to distinguish a real HEAD dated exactly now.
+func SuggestAnchor(args []string, now time.Time) (time.Time, error) {
+	head, err := FallbackDate(args, time.Time{})
+	if err != nil {
+		return time.Time{}, err
+	}
+	if head.IsZero() {
+		return now, nil
+	}
+	next := head.UTC().Add(time.Second)
+	// The generic schedule includes its endpoint. Git commits must stay
+	// within the same half-open window as contribution push.
+	if next.Hour() == 19 && next.Minute() == 0 && next.Second() == 0 {
+		next = next.Add(time.Second)
+	}
+	return next, nil
 }
 
 // SuggestScope returns the lookup of the argument in format date[/weeks],

@@ -50,7 +50,9 @@ maintainer github contribution suggest --short --target 25 2026-01-12
 git commit --date="$(maintainer github contribution suggest)"
 ```
 
-`suggest` takes the same `date[/weeks]` argument, with `5` weeks by default; the date is the anchor. It answers with the first moment from the anchor up to now, within 05:00–19:00 UTC, on a day with fewer contributions than its week requires: the highest count in that week, but not less than `--target` (default `5`). The table goes to stderr with the day marked by brackets, such as `[20]`, and stdout gets only the timestamp in UTC, such as `2026-01-26T05:51:27Z`, so it can feed `git commit --date` and the commit lands on the chosen day in any time zone. `--short` hides the table and `--delta` prints the time relative to now.
+`suggest` takes the same `date[/weeks]` argument, with `5` weeks by default; an empty date or `git` starts one second after HEAD’s author time when a commit exists. An explicit date is inclusive. It answers with the first moment from the anchor up to now, within 05:00–19:00 UTC, on a day with fewer contributions than its week requires: the highest count in that week, but not less than `--target` (default `5`). The table goes to stderr with the day marked by brackets, such as `[20]`, and stdout gets only the timestamp in UTC, such as `2026-01-26T05:51:27Z`, so it can feed `git commit --date` and the commit lands on the chosen day in any time zone. `--short` hides the table and `--delta` prints the time relative to now.
+
+For a batch with unpublished commits, use `push --forecast`. A single `suggest` reads HEAD and the profile without reserving slots for local commits.
 
 The moment includes a random jitter, so repeat runs differ. It is less than an hour and less than the time left until now or the end of the schedule, whichever comes first, divided by the contributions the day still needs: with 50 to go and an hour left, it is under 72 seconds, so the rest still fit, and with no time left there is none. The moment never moves past now or out of the schedule. An anchor in the future or another input error, such as a zero `--target`, exits with `2`. If no suitable moment exists up to now, `suggest` says why in stderr instead of guessing: every day since the anchor has what its week requires, or the day's schedule is over or not open yet. It tells when the next gap opens, proposes a higher `--target` when one has a moment, and exits with `4`. Nothing is committed or scheduled.
 
@@ -113,24 +115,34 @@ warn: the GitHub API gives no date for some contributions of 2023-06, such as on
 Keep your list of changes separately. From the checkout root, preview one message and its files. Set `GITHUB_TOKEN` for the account whose calendar you want to track. Git sets the author from `user.name` and `user.email`. Maintainer does not request access to your email list. Use a clean index and the writable default branch of a non-fork GitHub.com repository.
 
 ```sh
-maintainer github contribution push --day 2025-12-28:6 --day 2025-12-29:6 -m 'docs: explain setup' -- README.md
+maintainer github contribution push --day 2025-12-28:25 --day 2025-12-29:25 -m 'docs: explain setup' -- README.md
 ```
 
 Pass one multiline message or repeat `-m` for separate paragraphs. For example, `-m 'docs: explain setup' -m 'Keep the command next to the expected output.'` adds an explanation after a blank line. Lines starting with `#` survive. Each argument must contain text. Body indentation is preserved. The combined message must have no outer whitespace, co-author trailers or control characters other than line feeds and tabs.
 
-To forecast a list, pass the number of new changes. Keep the ordered messages and paths with your agent.
+To forecast a list, pass the number of **new** changes. Keep the ordered messages and paths with your agent.
 
 ```sh
-maintainer github contribution push --day 2025-12-28:6 --day 2025-12-29:6 --forecast 3
+maintainer github contribution push --forecast 2
 ```
 
-With four contributions on each day and one Sunday commit ahead, the three `Forecast` timestamps fall on Sunday, Monday and Monday. The first push includes the existing commit. `Days` shows the expected totals. If the list does not fit, the forecast stops at the first item without a slot and returns the prefix that fits. It reserves nothing.
+Without dates, the forecast and single-change preview use the Git anchor and target rule of `suggest --target 25 git/3`. They look for past UTC days after the latest author time, with a separate limit for each Sunday week. The limit is the higher of 25 and that week's highest profile count. For example, if Friday has 42 and the peak is 50, two changes take Friday to 44. The result includes `Inferred` and the limits in `Days`. Pin the reviewed dates with `--day 2026-01-02:50` before writing. Explicit bounds restrict where a commit may land. Each UTC author timestamp must be strictly later than its parent’s, starting at the remote tip. Two commits can share a day but never the same second.
+
+Every UTC day, including weekends, has a window from 05:00:00 through 18:59:59. A lower ceiling or a missing date cannot authorize skipping room before that window closes. If March 18 has 19 of 25 and HEAD is at 05:33 UTC that day, a forecast for seven commits places six on March 18 and one on March 19. Asking for March 19 alone fails. Forecast again without bounds to see the earliest available dates. After rewriting history, check the live calendar because removed commits may still count.
+
+For a batch that fills one day and continues on the next, supply both ceilings.
+
+```sh
+maintainer github contribution push --day 2025-12-28:25 --day 2025-12-29:25 --forecast 3
+```
+
+With 23 contributions on each day and one Sunday commit ahead, the three `Forecast` timestamps fall on Sunday, Monday and Monday. The first push includes the existing commit. `Days` shows the expected totals. If the list does not fit, the forecast stops at the first item without a slot and returns the prefix that fits. It reserves nothing.
 
 Ask `maintainer:contribute` to publish the list within the specified limits. The agent shows the forecast and proceeds autonomously, grouping dependent changes and confirming each push before starting the next group. Each actual date can shift within the permitted range.
 
 Each date has a hard ceiling on profile activity. Maintainer uses the same calendar and scheduling rule as `suggest`, with a reproducible shift of less than an hour and less than each remaining contribution’s share of the time left. It counts each outgoing commit once on its UTC author day. It does not query repository contribution counts. Repeat `--day` for past UTC days or use `--week 2025-12-28:25` for all seven days of a completed Sunday week. Dates cannot overlap. Maintainer chooses a time from 05:00 up to 19:00 UTC after the remote and outgoing author times. It sets both commit dates. For example, three commits might fall at 05:10:42, 05:41:06 and 06:24:56 UTC. With the same counts, bounds and history, the forecast matches successive commits. Near closing time the gap can shrink to one second. Forecast again if the calendar or outgoing range changes.
 
-For example, with four contributions on Sunday and two outgoing Sunday commits, `Days` shows `Ahead` 2 and `Expected` 6. The new commit goes to Monday if there is room. With five already on Sunday the two outgoing commits alone exceed six, so the index stays untouched.
+For example, with 23 contributions on Sunday and two outgoing Sunday commits, `Days` shows `Ahead` 2 and `Expected` 25. The new commit goes to Monday if there is room. With 24 already on Sunday the two outgoing commits alone exceed 25, so the index stays untouched.
 
 Review the diff and the whole outgoing range. To authorize a commit and push, repeat the command with `--apply` before `--`. When ahead, also supply `--include-ahead` with the reviewed full HEAD SHA. Omit both the message and the paths to publish only existing commits. Hooks and configured signing still run. If the remote or counts change after the commit, the local commit can remain ahead.
 
@@ -141,16 +153,16 @@ To keep a series local until the complete change can pass CI, use `--local` for 
 For example, keep a command, its wiring, tests and documentation together. Run from the checkout root with a clean index and the changes ready in the named files. Stop on any error.
 
 ```sh
-maintainer github contribution push --week 2025-12-28:6 --local -m 'feat: add lookup' -- lookup.go
-maintainer github contribution push --week 2025-12-28:6 --local -m 'feat: register lookup' -- main.go
-maintainer github contribution push --week 2025-12-28:6 --local -m 'test: cover lookup' -- lookup_test.go
-maintainer github contribution push --week 2025-12-28:6 --local -m 'docs: explain lookup' -- README.md
+maintainer github contribution push --week 2025-12-28:25 --local -m 'feat: add lookup' -- lookup.go
+maintainer github contribution push --week 2025-12-28:25 --local -m 'feat: register lookup' -- main.go
+maintainer github contribution push --week 2025-12-28:25 --local -m 'test: cover lookup' -- lookup_test.go
+maintainer github contribution push --week 2025-12-28:25 --local -m 'docs: explain lookup' -- README.md
 ```
 
 Each successful call returns `committed locally` and its `LocalSHA`. Review the entire outgoing range and save the last verified SHA in `tested_sha`. Run the required checks on that exact revision in a clean checkout. Once they pass, send all four commits without creating a fifth.
 
 ```sh
-maintainer github contribution push --week 2025-12-28:6 --apply --include-ahead "$tested_sha"
+maintainer github contribution push --week 2025-12-28:25 --apply --include-ahead "$tested_sha"
 ```
 
 The result is one branch update. Workflow triggers decide which checks run. If two commits land on Sunday and two on Monday, confirmation requires the calendar count to increase by two on **each** day. When commit signing is enabled, every outgoing signature must verify.

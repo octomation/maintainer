@@ -39,6 +39,8 @@ func TestLocalGroup(t *testing.T) {
 	base := gitOK(t, "rev-parse", "HEAD")
 	require.NoError(t, os.WriteFile("remote.git/hooks/post-receive", []byte("#!/bin/sh\ncat >>updates\n"), 0700))
 	o.apply = false
+	f.values[first] = 23
+	o.limits[first] = 25
 	o.Message = "docs: explain setup\n\n# details\nKeep this.\n\nOne more paragraph."
 	forecast := simulated(s, f)
 	require.NoError(t, forecast.run(ctx, "push", options{limits: o.limits, forecast: 4}))
@@ -78,7 +80,7 @@ func TestLocalGroup(t *testing.T) {
 	polls := 0
 	r.wait = func(ctx context.Context, d time.Duration) error {
 		polls++
-		f.values[first] = 6
+		f.values[first] = 25
 		f.values[second] = 5
 		if polls == 2 {
 			f.values[second] = 6
@@ -87,7 +89,7 @@ func TestLocalGroup(t *testing.T) {
 	}
 	require.NoError(t, r.run(ctx, "push", send))
 	require.Equal(t, 2, polls)
-	require.Equal(t, 2+polls, f.reads)
+	require.Equal(t, 5+polls, f.reads)
 	require.Equal(t, "confirmed", r.result.Action)
 	require.Equal(t, head, gitOK(t, "--git-dir=remote.git", "rev-parse", "main"))
 	updates, e := os.ReadFile("remote.git/updates")

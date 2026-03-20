@@ -323,6 +323,15 @@ func TestParseDate(t *testing.T) {
 	}
 }
 
+func TestGitClosingSecond(t *testing.T) {
+	head := time.Date(2026, 3, 18, 18, 59, 59, 0, time.UTC)
+	t.Setenv("GIT_DIR", "")
+	t.Chdir(repository(t, head))
+	anchor, err := SuggestAnchor([]string{"git/3"}, head.Add(24*time.Hour))
+	require.NoError(t, err)
+	require.True(t, anchor.After(head.Add(time.Second)))
+}
+
 func TestFallbackDate(t *testing.T) {
 	now := xtime.UTC().Year(2026).Month(time.September).Day(25).Hour(12).Minute(34).Second(56).Time()
 	head := time.Date(2026, time.September, 2, 13, 14, 15, 0, time.FixedZone("", 3*60*60))
@@ -348,6 +357,11 @@ func TestFallbackDate(t *testing.T) {
 			anchor, err := FallbackDate(args, now)
 			require.NoError(t, err, args)
 			assert.True(t, head.Equal(anchor), "%v: %s", args, anchor)
+			after, err := SuggestAnchor(args, head)
+			require.NoError(t, err)
+			require.Equal(t, head.UTC().Add(time.Second), after)
+			_, _, err = SuggestScope(args, after, head)
+			require.Error(t, err)
 		}
 	})
 
