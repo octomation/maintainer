@@ -50,11 +50,11 @@ Tue 17    3 → 5      ███░░·
 
 | # | UTC timestamp | Message | Files |
 | ---: | --- | --- | --- |
-| 1 | 2026-03-16 10:00:01 | `docs: explain setup` | `README.md` |
-| 2 | 2026-03-17 05:00:00 | `test: cover empty input` | `input_test.go` |
-| 3 | 2026-03-17 05:00:01 | `fix: reject empty input` | `input.go` |
+| 1 | 2026-03-16 10:32:14 | `docs: explain setup` | `README.md` |
+| 2 | 2026-03-17 05:10:42 | `test: cover empty input` | `input_test.go` |
+| 3 | 2026-03-17 05:41:06 | `fix: reject empty input` | `input.go` |
 
-**3 of 3 fit.** Check and push once after item 3, including the existing commit. One slot remains on Tuesday. Dates may shift as GitHub updates.
+**3 of 3 fit.** Check and push once after item 3, including the existing commit. One slot remains on Tuesday. Times vary reproducibly within working hours. Reforecast if counts or history change.
 
 - Use `Git.Remote..Git.Head` for the outgoing range. Omit the range when aligned. Group `Days` by Sunday week in calendar order. Use the week number from `lookup` when available and include the date range. Show each supplied day once. Lead with `Before → Expected` for changed days and a single count for unchanged days. Put the ceiling in the heading or alongside each day when limits vary. Use only the profile calendar. The command already runs the scheduling logic of `suggest` over the calendar plus the outgoing commits. Do not fetch a separate repository count or run another lookup or suggestion per item.
 - Draw one cell per slot in a fenced text block, in legend order using `Before`, `Ahead`, `Delta - Ahead` and free slots. Free slots equal `max(0, Ceiling - Expected)`. For limits above 40 use a proportional 40-cell bar, label it as scaled and keep exact counts beside the bar. Flag overflow explicitly.

@@ -40,11 +40,14 @@ func TestLocalGroup(t *testing.T) {
 	require.NoError(t, os.WriteFile("remote.git/hooks/post-receive", []byte("#!/bin/sh\ncat >>updates\n"), 0700))
 	o.apply = false
 	o.Message = "docs: explain setup\n\n# details\nKeep this.\n\nOne more paragraph."
+	forecast := simulated(s, f)
+	require.NoError(t, forecast.run(ctx, "push", options{limits: o.limits, forecast: 4}))
 	preview := simulated(s, f)
 	require.NoError(t, preview.run(ctx, "push", o))
 	require.Equal(t, "preview", preview.result.Action)
 	require.Equal(t, base, gitOK(t, "rev-parse", "HEAD"))
 	require.Equal(t, gitOK(t, "rev-parse", "HEAD^{tree}"), gitOK(t, "write-tree"))
+	require.Equal(t, forecast.result.Forecast[0].Format(time.RFC3339), preview.result.Stamp)
 	o.local = true
 	head := base
 	for i := range 4 {
@@ -56,6 +59,7 @@ func TestLocalGroup(t *testing.T) {
 		require.Equal(t, head, gitOK(t, "rev-parse", "HEAD^"))
 		head = r.result.LocalSHA
 		require.Equal(t, o.Message+"\n", gitOK(t, "log", "-1", "--format=%B"))
+		require.True(t, utcMatch(gitOK(t, "log", "-1", "--format=%aI"), forecast.result.Forecast[i]))
 		require.Equal(t, head, gitOK(t, "rev-parse", "HEAD"))
 		require.Equal(t, []string{first, first, second, second}[i], r.result.Stamp[:10])
 		require.Equal(t, base, gitOK(t, "--git-dir=remote.git", "rev-parse", "main"))

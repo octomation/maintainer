@@ -40,3 +40,23 @@ func TestDirectMessage(t *testing.T) {
 	require.Equal(t, o.Message+"\n", gitOK(t, "--git-dir=remote.git", "log", "-1", "--format=%B"))
 	require.True(t, utcMatch(gitOK(t, "log", "-1", "--format=%aI"), stamp))
 }
+
+func TestSpacing(t *testing.T) {
+	anchor := dayOf(first).Add(5*time.Hour + 3*time.Second)
+	r := runner{}
+	require.NoError(t, r.forecast(limits{first: 50}, snapshot{first: 28}, history{After: anchor}, 6))
+	gaps := map[time.Duration]bool{}
+	for i, stamp := range r.result.Forecast {
+		gap := stamp.Sub(anchor)
+		require.GreaterOrEqual(t, gap, time.Duration(0))
+		require.Less(t, gap, dayOf(first).Add(19*time.Hour).Sub(anchor)/time.Duration(22-i))
+		gaps[gap] = true
+		anchor = stamp.Add(time.Second)
+	}
+	require.Greater(t, len(gaps), 1)
+	r = runner{}
+	anchor = dayOf(first).Add(19*time.Hour - 2*time.Second)
+	require.ErrorContains(t, r.forecast(limits{first: 50, second: 1}, snapshot{first: 48, second: 0}, history{After: anchor}, 4), "item 4 of 4")
+	require.Equal(t, []time.Time{anchor, anchor.Add(time.Second)}, r.result.Forecast[:2])
+	require.Equal(t, second, r.result.Forecast[2].Format(time.DateOnly))
+}

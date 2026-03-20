@@ -4,6 +4,7 @@ package contribute
 import (
 	"errors"
 	"fmt"
+	"math/rand/v2"
 	"slices"
 	"strconv"
 	"strings"
@@ -110,9 +111,21 @@ func project(l limits, counts map[string]int, ahead map[string]int, anchor time.
 		a.Delta++
 		a.Expected = a.Before + a.Delta
 		v[k] = a
-		return v, pick.Time, nil
+		return v, varied(pick.Time, end, a.Ceiling-a.Expected+1), nil
 	}
 	return v, stamp, fmt.Errorf("no slot at or after %s within approved days and ceilings", anchor.UTC().Format(time.RFC3339))
+}
+
+// Seed from the first free second and remaining capacity. Both are the
+// same when replaying a forecast one commit at a time, even after a push.
+func varied(start, last time.Time, remaining int) time.Time {
+	seconds := int(last.Sub(start)/time.Second) + 1
+	width := min(3600, seconds/remaining)
+	if width <= 1 {
+		return start
+	}
+	rng := rand.New(rand.NewPCG(uint64(start.Unix()), uint64(remaining)))
+	return start.Add(time.Duration(rng.IntN(width)) * time.Second)
 }
 
 // No calendar day may regress, including after an interrupted wait.
