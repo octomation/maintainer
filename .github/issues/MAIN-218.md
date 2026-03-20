@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-31T06:13:11Z
-updatedAt: 2026-12-31T06:17:56Z
-lastEditedAt: 2026-12-31T06:17:56Z
-closedAt: null
+updatedAt: 2026-12-31T10:44:20Z
+lastEditedAt: 2026-12-31T10:44:20Z
+closedAt: 2026-12-31T10:43:53Z
 ---
 
 # github: contribution: reconcile external calendar changes before forecasting
@@ -42,11 +42,11 @@ The saved count is 18. Expect a forecast of 19 → 21 of 25 on March 18, with no
 
 ## Acceptance criteria
 
-- [ ] Distinguish a verified external increase after a confirmed publication from a pending or uncertain push. Show the previous and observed counts and the reason for any adjustment.
-- [ ] Recalculate remaining capacity from the verified count, including outstanding local commits once. Revalidate before publication. If the day filled up, report the affected items without moving them outside approved dates.
-- [ ] Never infer delivery from a count alone, erase pending evidence, resend an uncertain push or discard unrelated history. Keep forecast read-only with respect to Git and the remote.
-- [ ] Test a stable external increase, delayed and conflicting observations, a decrease, a pending SHA, a full day and a concurrent change before publication. When unresolved, stop within a bounded time with the date, counts and recovery instructions.
-- [ ] Explain safe recovery in the guide and `maintainer:contribute`, including when the owner must intervene.
+- [x] Distinguish a verified external increase after a confirmed publication from a pending or uncertain push. Show the previous and observed counts and the reason for any adjustment.
+- [x] Recalculate remaining capacity from the verified count, including outstanding local commits once. Revalidate before publication. If the day filled up, report the affected items without moving them outside approved dates.
+- [x] Never infer delivery from a count alone, erase pending evidence, resend an uncertain push or discard unrelated history. Keep forecast read-only with respect to Git and the remote.
+- [x] Test a stable external increase, delayed and conflicting observations, a decrease, a pending SHA, a full day and a concurrent change before publication. When unresolved, stop within a bounded time with the date, counts and recovery instructions.
+- [x] Explain safe recovery in the guide and `maintainer:contribute`, including when the owner must intervene.
 
 ## Out of scope
 

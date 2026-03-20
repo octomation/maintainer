@@ -8,11 +8,6 @@ is proven or moved into an issue; a release adds the checks it leaves open
 
 ## Watch
 
-- [ ] **After the first 24 hours on v0.6.4** ([MAIN-212](issues/MAIN-212.md)):
-  confirm that the running service expires idle calendar records and
-  leaves recent records intact. If an expired record survives the next
-  hourly sweep, check the service log and lock before removing anything.
-
 - [ ] **Until 2027-01-07** ([MAIN-159](issues/MAIN-159.md), v0.4.0): `lookup`
   agrees with the profile on the edges of months, on reviews after 15:00 UTC
   and on 2026-12-31 and 2027-01-01:

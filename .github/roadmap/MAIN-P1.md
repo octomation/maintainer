@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2026-12-31T06:14:49Z
+updatedAt: 2026-12-31T10:46:44Z
 closedAt: null
 ---
 
@@ -64,10 +64,6 @@ closedAt: null
 - [ ] [[MAIN-50]] — command: separate command structure and command execution
 - [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
-- [ ] [[MAIN-215]] — github: contribution: support commit messages with a body
-- [ ] [[MAIN-216]] — github: contribution: vary the intervals between scheduled commits
-- [ ] [[MAIN-217]] — github: contribution: derive the forecast from the Git suggestion by default
-- [ ] [[MAIN-218]] — github: contribution: reconcile external calendar changes before forecasting
 
 ## Done
 
@@ -203,6 +199,10 @@ closedAt: null
 - [x] [[MAIN-204]] — install: install from install.octolab.org/maintainer
 - [x] [[MAIN-214]] — github: contribution: group local commits at CI boundaries
 - [x] [[MAIN-212]] — github: contribution: gate each push against the calendar with maintainer:contribute
+- [x] [[MAIN-215]] — github: contribution: support commit messages with a body
+- [x] [[MAIN-216]] — github: contribution: vary the intervals between scheduled commits
+- [x] [[MAIN-217]] — github: contribution: derive the forecast from the Git suggestion by default
+- [x] [[MAIN-218]] — github: contribution: reconcile external calendar changes before forecasting
 
 ## Won't do
 

@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-31T06:13:06Z
-updatedAt: 2026-12-31T10:21:19Z
-lastEditedAt: 2026-12-31T10:21:19Z
-closedAt: null
+updatedAt: 2026-12-31T10:44:18Z
+lastEditedAt: 2026-12-31T10:44:18Z
+closedAt: 2026-12-31T10:43:54Z
 ---
 
 # github: contribution: derive the forecast from the Git suggestion by default
@@ -40,13 +40,13 @@ The suggestion targets 50. The forecast should place both commits on January 2 a
 
 ## Acceptance criteria
 
-- [ ] With no explicit bounds, the CLI and skill derive the first eligible UTC date and effective target from the Git suggestion, respecting HEAD, working hours and the profile calendar. A fresh session needs no prior conversation.
-- [ ] Count outgoing commits once. Cover a full day, a week boundary with a different peak, a minimum above the weekly peak and a batch that cannot fit. Report any unscheduled items.
-- [ ] Require strictly increasing Git author timestamps (UTC seconds) from the remote tip through every outgoing commit and every new item. Reject equal or decreasing timestamps, including a regression inside an otherwise ordered range.
-- [ ] Fill the earliest available working day after the parent timestamp before advancing. Check every intervening day against its Sunday week's peak with a floor of 25. Count outgoing and planned items once. Explicit bounds may restrict writes but cannot authorize a gap. Refuse the plan and identify the earliest missed date.
-- [ ] Apply both checks to forecast, preview, local commit, direct publication and existing outgoing ranges. Recheck the calendar before push. Cover March 18 (19 of 25) before March 19 and November 24 (40 of 50) before December 22. After rewriting history, read actual profile counts without subtracting removed commits.
-- [ ] Respect explicit dates and ceilings within these invariants. Show inferred bounds before writing. Never expand explicit permissions or treat a forecast as approval to publish. Ask only for decisions that remain unresolved.
-- [ ] Test the example and verify that preview and execution honor the forecast bounds. Document defaults and overrides in CLI help, the guide and the skill.
+- [x] With no explicit bounds, the CLI and skill derive the first eligible UTC date and effective target from the Git suggestion, respecting HEAD, working hours and the profile calendar. A fresh session needs no prior conversation.
+- [x] Count outgoing commits once. Cover a full day, a week boundary with a different peak, a minimum above the weekly peak and a batch that cannot fit. Report any unscheduled items.
+- [x] Require strictly increasing Git author timestamps (UTC seconds) from the remote tip through every outgoing commit and every new item. Reject equal or decreasing timestamps, including a regression inside an otherwise ordered range.
+- [x] Fill the earliest available working day after the parent timestamp before advancing. Check every intervening day against its Sunday week's peak with a floor of 25. Count outgoing and planned items once. Explicit bounds may restrict writes but cannot authorize a gap. Refuse the plan and identify the earliest missed date.
+- [x] Apply both checks to forecast, preview, local commit, direct publication and existing outgoing ranges. Recheck the calendar before push. Cover March 18 (19 of 25) before March 19 and November 24 (40 of 50) before December 22. After rewriting history, read actual profile counts without subtracting removed commits.
+- [x] Respect explicit dates and ceilings within these invariants. Show inferred bounds before writing. Never expand explicit permissions or treat a forecast as approval to publish. Ask only for decisions that remain unresolved.
+- [x] Test the example and verify that preview and execution honor the forecast bounds. Document defaults and overrides in CLI help, the guide and the skill.
 
 ## Out of scope
 

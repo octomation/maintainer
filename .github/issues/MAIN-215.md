@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2026-12-30T08:36:00Z
-updatedAt: 2026-12-30T08:36:00Z
-lastEditedAt: null
-closedAt: null
+updatedAt: 2026-12-31T10:44:13Z
+lastEditedAt: 2026-12-31T10:44:13Z
+closedAt: 2026-12-31T10:43:52Z
 ---
 
 # github: contribution: support commit messages with a body
@@ -45,10 +45,10 @@ Run CI once on the final revision so intermediate commits can share generated fi
 
 ## Acceptance criteria
 
-- [ ] Accept a subject and body in one multiline `-m` or `--message` argument. Join repeated message arguments as paragraphs separated by a blank line. Keep existing single-line calls working.
-- [ ] Preview leaves HEAD, the index and the remote unchanged. Local commits and direct publication preserve the full message, including paragraph breaks and lines starting with `#`. Verify the result against `git log -1 --format=%B` in a real repository.
-- [ ] Reject empty messages, invalid control characters and co-author trailers anywhere in the message before writing. Keep the existing checks for author, signature, hooks, selected files, daily limits and grouped publication.
-- [ ] Show how to pass the body in CLI help, the guide and the contribution skill. Regenerate the CLI reference and cover both valid and rejected messages in tests.
+- [x] Accept a subject and body in one multiline `-m` or `--message` argument. Join repeated message arguments as paragraphs separated by a blank line. Keep existing single-line calls working.
+- [x] Preview leaves HEAD, the index and the remote unchanged. Local commits and direct publication preserve the full message, including paragraph breaks and lines starting with `#`. Verify the result against `git log -1 --format=%B` in a real repository.
+- [x] Reject empty messages, invalid control characters and co-author trailers anywhere in the message before writing. Keep the existing checks for author, signature, hooks, selected files, daily limits and grouped publication.
+- [x] Show how to pass the body in CLI help, the guide and the contribution skill. Regenerate the CLI reference and cover both valid and rejected messages in tests.
 
 ## Out of scope
 
