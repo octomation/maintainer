@@ -1,5 +1,6 @@
 export default {
   index: { title: 'All releases', theme: { toc: false, breadcrumb: false } },
+  'v0.6.5': 'v0.6.5 — Plan the batch from Git.',
   'v0.6.4': 'v0.6.4 — One confirmed step at a time.',
   'v0.6.3': 'v0.6.3 — Three skills, one plugin.',
   'v0.6.2': 'v0.6.2 — Room to breathe.',

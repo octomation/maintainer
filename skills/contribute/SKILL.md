@@ -4,12 +4,12 @@ description: >-
   Forecast and autonomously publish an authorized list of GitHub contributions within daily limits. Use for delayed calendar counts or recovery after an uncertain publication.
 license: MIT
 compatibility: >-
-  Requires maintainer >=0.6.4 <0.7.0, Git and a GitHub token on macOS or Linux.
+  Requires maintainer >=0.6.5 <0.7.0, Git and a GitHub token on macOS or Linux.
 metadata:
   author: octomation
-  version: "0.6.4"
+  version: "0.6.5"
   tool: maintainer
-  tool-version-range: ">=0.6.4 <0.7.0"
+  tool-version-range: ">=0.6.5 <0.7.0"
   summary: Forecast the whole list, then publish and verify each change autonomously.
   platforms: macos linux
 ---
