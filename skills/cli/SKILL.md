@@ -13,14 +13,14 @@ description: >-
   .github/.
 license: MIT
 compatibility: >-
-  Requires the maintainer binary >=0.6.5 <0.7.0 on macOS or Linux and Git on
+  Requires the maintainer binary >=0.6.6 <0.7.0 on macOS or Linux and Git on
   PATH. Fetching repositories and reading the live contribution calendar need
   a GitHub token. Status and comparing two snapshots work offline.
 metadata:
   author: octomation
-  version: "0.6.5"
+  version: "0.6.6"
   tool: maintainer
-  tool-version-range: ">=0.6.5 <0.7.0"
+  tool-version-range: ">=0.6.6 <0.7.0"
   summary: Manage local GitHub checkouts, inspect status, run the local hub service, and plan contributions with maintainer.
   platforms: macos linux
 ---
@@ -38,7 +38,7 @@ browser.
 
 ## 1. Check the binary first
 
-This skill describes maintainer `>=0.6.5 <0.7.0`. Before anything else:
+This skill describes maintainer `>=0.6.6 <0.7.0`. Before anything else:
 
 1. Run `maintainer version` and read the `version` line.
 2. Compare it with that range.

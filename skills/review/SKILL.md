@@ -18,9 +18,9 @@ compatibility: >-
   the GitHub alerts through gh.
 metadata:
   author: octomation
-  version: "0.6.5"
+  version: "0.6.6"
   tool: maintainer
-  tool-version-range: ">=0.6.5 <0.7.0"
+  tool-version-range: ">=0.6.6 <0.7.0"
   summary: Write and check structured code, issue, and security review reports for a repository.
   platforms: macos linux
 ---
