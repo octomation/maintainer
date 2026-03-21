@@ -76,7 +76,7 @@ func TestMatrix(t *testing.T) {
 					if agent != "other" {
 						counts[first] = 4
 					}
-					v, stamp, err := project(l, counts, h.Ahead, h.After, true)
+					v, stamp, err := project(l, counts, h.Ahead, h.After, r.now(), true)
 					for _, network := range []string{"exact", "delayed", "last-poll", "partial", "lost", "jump", "regress", "below-base", "unavailable"} {
 						outcome := ""
 						switch {

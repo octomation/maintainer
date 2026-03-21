@@ -876,3 +876,36 @@ func TestCalendarWeekRequestCount(t *testing.T) {
 	require.Len(t, c.requests("month"), 1)
 	require.Len(t, c.seen, 2)
 }
+
+func TestOpenMonthBoundary(t *testing.T) {
+	for _, now := range []time.Time{day(2026, 12, 31).Add(19 * time.Hour), day(2027, 1, 1), day(2027, 1, 1).Add(6 * time.Hour)} {
+		t.Run(now.Format(time.RFC3339), func(t *testing.T) {
+			d := now.Truncate(24 * time.Hour)
+			key := d.Format(time.DateOnly)
+			c := &calendar{commits: map[string]uint{key: 43}}
+			service := serve(t, c.handle(t))
+			service.WithClock(func() time.Time { return now })
+			heat, bad, err := service.ExactYear(t.Context(), "example", now.Year(), []string{key})
+			require.NoError(t, err)
+			require.Empty(t, bad)
+			require.Len(t, heat, now.YearDay())
+			require.Equal(t, uint(43), heat[d])
+			require.NoError(t, service.CheckBoundary(t.Context(), "example", d, 43))
+			require.ErrorContains(t, service.CheckBoundary(t.Context(), "example", d, 42), "uncertain month boundary")
+		})
+	}
+}
+
+func TestBoundaryIncludesNextAccountDay(t *testing.T) {
+	for _, d := range []time.Time{day(2026, 12, 31), day(2027, 1, 1)} {
+		key := d.Format(time.DateOnly)
+		c := &calendar{zone: 9 * time.Hour, reviews: []event{{key + "T16:30:00Z", "PR_A"}}, issues: []event{{key + "T17:30:00Z", ""}}}
+		service := serve(t, c.handle(t))
+		service.WithClock(func() time.Time { return d.Add(18 * time.Hour) })
+		heat, bad, err := service.ExactYear(t.Context(), "example", d.Year(), []string{key})
+		require.NoError(t, err)
+		require.Empty(t, bad)
+		require.Equal(t, uint(2), heat[d])
+		require.NoError(t, service.CheckBoundary(t.Context(), "example", d, 2))
+	}
+}

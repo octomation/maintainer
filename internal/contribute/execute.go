@@ -181,6 +181,10 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 	if o.apply && (h.Head != h.Remote && o.ahead != h.Head || h.Head == h.Remote && o.ahead != "") {
 		return fmt.Errorf("review the outgoing range, require --include-ahead %s only when ahead", h.Head)
 	}
+	now := r.now().UTC().Truncate(time.Second)
+	if len(h.Ahead) > 0 && h.After.Add(-time.Second).After(now) {
+		return errors.New("outgoing author time is in the future")
+	}
 	var before snapshot
 	if len(o.limits) == 0 {
 		if o.apply || o.local {
@@ -191,7 +195,7 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 		if create {
 			need = 1
 		}
-		o.limits, before, e = r.infer(ctx, h, need)
+		o.limits, before, e = r.infer(ctx, h, need, now)
 	} else {
 		for k, n := range h.Ahead {
 			if o.limits[k] == 0 {
@@ -205,7 +209,7 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 	}
 	if o.forecast > 0 {
 		r.result.Action = "forecast"
-		err := r.forecast(o.limits, before, h, o.forecast)
+		err := r.forecast(o.limits, before, h, o.forecast, now)
 		if gap := r.chronology(ctx, h, before, r.result.Days, r.result.Forecast...); gap != nil {
 			r.result.Forecast = nil
 			r.result.Days = nil
@@ -213,7 +217,7 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 		}
 		return err
 	}
-	v, stamp, e := project(o.limits, before, h.Ahead, h.After, create)
+	v, stamp, e := project(o.limits, before, h.Ahead, h.After, now, create)
 	r.result.Days = v
 	if e != nil {
 		return e
@@ -315,8 +319,8 @@ func (r *runner) publish(ctx context.Context, c checkout, o options) error {
 
 // Forecast assumes each earlier push was confirmed. Only the first push
 // includes the existing outgoing range. No slot is reserved by a forecast.
-func (r *runner) forecast(l limits, counts map[string]int, h history, n int) error {
-	days, _, err := project(l, counts, h.Ahead, h.After, false)
+func (r *runner) forecast(l limits, counts map[string]int, h history, n int, now time.Time) error {
+	days, _, err := project(l, counts, h.Ahead, h.After, now, false)
 	r.result.Days = days
 	if err != nil {
 		return err
@@ -327,7 +331,7 @@ func (r *runner) forecast(l limits, counts map[string]int, h history, n int) err
 	}
 	anchor := h.After
 	for i := range n {
-		_, stamp, err := project(l, current, nil, anchor, true)
+		_, stamp, err := project(l, current, nil, anchor, now, true)
 		if err != nil {
 			return fmt.Errorf("item %d of %d: %w", i+1, n, err)
 		}

@@ -126,9 +126,17 @@ To forecast a list, pass the number of **new** changes. Keep the ordered message
 maintainer github contribution push --forecast 2
 ```
 
-Without dates, the forecast and single-change preview use the Git anchor and target rule of `suggest --target 25 git/3`. They look for past UTC days after the latest author time, with a separate limit for each Sunday week. The limit is the higher of 25 and that week's highest profile count. For example, if Friday has 42 and the peak is 50, two changes take Friday to 44. The result includes `Inferred` and the limits in `Days`. Pin the reviewed dates with `--day 2026-01-02:50` before writing. Explicit bounds restrict where a commit may land. Each UTC author timestamp must be strictly later than its parent’s, starting at the remote tip. Two commits can share a day but never the same second.
+Without dates, the forecast and single-change preview use the Git anchor and target rule of `suggest --target 25 git/3`. They look for slots after the latest author time through the current second in UTC, with a separate limit for each Sunday week. The limit is the higher of 25 and that week's highest profile count. For example, if Friday has 42 and the peak is 50, two changes take Friday to 44. The result includes `Inferred` and the limits in `Days`. Pin the reviewed dates with `--day 2026-01-02:50` before writing. Explicit bounds restrict where a commit may land. Each UTC author timestamp must be strictly later than its parent’s, starting at the remote tip. Two commits can share a day but never the same second.
 
 Every UTC day, including weekends, has a window from 05:00:00 through 18:59:59. A lower ceiling or a missing date cannot authorize skipping room before that window closes. If March 18 has 19 of 25 and HEAD is at 05:33 UTC that day, a forecast for seven commits places six on March 18 and one on March 19. Asking for March 19 alone fails. Forecast again without bounds to see the earliest available dates. After rewriting history, check the live calendar because removed commits may still count.
+
+Use `--day` to include today. A `--week` must have ended. Suppose it is 19:22 UTC on December 31, HEAD was authored at 18:55:42 UTC and the profile shows 43 of 50. The following forecast fits seven new commits between 18:55:43 and 18:59:59 UTC. Asking for eight reports `item 8 of 8` and the ceiling.
+
+```sh
+maintainer github contribution push --day 2026-12-31:50 --forecast 7
+```
+
+If no working second has elapsed after HEAD, retry at 05:00 UTC or once another second is available within the window. After 18:59:59 UTC, the window can still have unused seconds after HEAD. When the ceiling is reached, forecast again on the next eligible day. An incomplete calendar or uncertain month boundary means GitHub's count could not be verified. Check the profile and retry once the data settles. A forecast reserves nothing. While today's window is growing, a later preview can choose different seconds.
 
 For a batch that fills one day and continues on the next, supply both ceilings.
 
@@ -140,7 +148,7 @@ With 23 contributions on each day and one Sunday commit ahead, the three `Foreca
 
 Ask `maintainer:contribute` to publish the list within the specified limits. The agent shows the forecast and proceeds autonomously, grouping dependent changes and confirming each push before starting the next group. Each actual date can shift within the permitted range.
 
-Each date has a hard ceiling on profile activity. Maintainer uses the same calendar and scheduling rule as `suggest`, with a reproducible shift of less than an hour and less than each remaining contribution’s share of the time left. It counts each outgoing commit once on its UTC author day. It does not query repository contribution counts. Repeat `--day` for past UTC days or use `--week 2025-12-28:25` for all seven days of a completed Sunday week. Dates cannot overlap. Maintainer chooses a time from 05:00 up to 19:00 UTC after the remote and outgoing author times. It sets both commit dates. For example, three commits might fall at 05:10:42, 05:41:06 and 06:24:56 UTC. With the same counts, bounds and history, the forecast matches successive commits. Near closing time the gap can shrink to one second. Forecast again if the calendar or outgoing range changes.
+Each date has a hard ceiling on profile activity. Maintainer uses the same calendar and scheduling rule as `suggest`, with a reproducible shift of less than an hour and less than each remaining contribution’s share of the time left. It counts each outgoing commit once on its UTC author day. It does not query repository contribution counts. Repeat `--day` for UTC dates through today or use `--week 2025-12-28:25` for all seven days of a completed Sunday week. Dates cannot overlap. Maintainer chooses a time from 05:00 up to 19:00 UTC after the remote and outgoing author times. It sets both commit dates. For example, three commits might fall at 05:10:42, 05:41:06 and 06:24:56 UTC. With the same counts, bounds, history and elapsed window, the forecast matches successive commits. Near closing time the gap can shrink to one second. Forecast again if the calendar or outgoing range changes.
 
 For example, with 23 contributions on Sunday and two outgoing Sunday commits, `Days` shows `Ahead` 2 and `Expected` 25. The new commit goes to Monday if there is room. With 24 already on Sunday the two outgoing commits alone exceed 25, so the index stays untouched.
 

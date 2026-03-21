@@ -256,7 +256,7 @@ func (srv *Service) yearEvents(ctx context.Context, user string, year int, refre
 	// no cache has seen yet is always resolved from the source. Writers
 	// also refresh the selected months even when totals are unchanged.
 	now := srv.now().UTC()
-	if now.After(from) && now.Before(to) {
+	if !now.Before(from) && now.Before(to) {
 		to = now.Truncate(time.Second)
 	}
 	var months []span

@@ -26,6 +26,8 @@ func (s *Service) CheckBoundary(ctx context.Context, login string, day time.Time
 	if day.Day() != 1 && day.AddDate(0, 0, 1).Day() != 1 {
 		return nil
 	}
+	// Like yearEvents, include both adjacent account days. A late UTC
+	// review can already belong to tomorrow in the account's time zone.
 	window := span{from: day.AddDate(0, 0, -1), to: day.AddDate(0, 0, 2).Add(-time.Second)}
 	spans := []span{window}
 	totals, err := s.monthTotals(ctx, login, spans)

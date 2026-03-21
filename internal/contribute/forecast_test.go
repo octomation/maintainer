@@ -44,7 +44,7 @@ func TestDirectMessage(t *testing.T) {
 func TestSpacing(t *testing.T) {
 	anchor := dayOf(first).Add(5*time.Hour + 3*time.Second)
 	r := runner{}
-	require.NoError(t, r.forecast(limits{first: 50}, snapshot{first: 28}, history{After: anchor}, 6))
+	require.NoError(t, r.forecast(limits{first: 50}, snapshot{first: 28}, history{After: anchor}, 6, dayOf(second)))
 	gaps := map[time.Duration]bool{}
 	for i, stamp := range r.result.Forecast {
 		gap := stamp.Sub(anchor)
@@ -56,7 +56,7 @@ func TestSpacing(t *testing.T) {
 	require.Greater(t, len(gaps), 1)
 	r = runner{}
 	anchor = dayOf(first).Add(19*time.Hour - 2*time.Second)
-	require.ErrorContains(t, r.forecast(limits{first: 50, second: 1}, snapshot{first: 48, second: 0}, history{After: anchor}, 4), "item 4 of 4")
+	require.ErrorContains(t, r.forecast(limits{first: 50, second: 1}, snapshot{first: 48, second: 0}, history{After: anchor}, 4, dayOf(second).Add(19*time.Hour)), "item 4 of 4")
 	require.Equal(t, []time.Time{anchor, anchor.Add(time.Second)}, r.result.Forecast[:2])
 	require.Equal(t, second, r.result.Forecast[2].Format(time.DateOnly))
 }
@@ -104,7 +104,7 @@ func TestGitForecast(t *testing.T) {
 func TestExternalIncrease(t *testing.T) {
 	s, f, _ := fixture(t)
 	ctx := t.Context()
-	const day = "2026-03-18"
+	const day = "2026-01-07"
 	ahead(t, day+"T05:33:23Z")
 	gitOK(t, "push", "origin", "main")
 	f.values[day] = 19
@@ -177,9 +177,9 @@ func TestInferenceWindow(t *testing.T) {
 	r.src = src
 	r.result.Inferred = true
 	ctx := t.Context()
-	_, _, err := r.infer(ctx, history{After: dayOf("1969-12-30")}, 1)
+	_, _, err := r.infer(ctx, history{After: dayOf("1969-12-30")}, 1, today)
 	require.Error(t, err)
-	l, _, err := r.infer(ctx, history{After: today}, 1)
+	l, _, err := r.infer(ctx, history{After: today}, 1, today)
 	require.NoError(t, err)
 	require.Empty(t, l)
 	require.Zero(t, f.reads)
@@ -187,9 +187,9 @@ func TestInferenceWindow(t *testing.T) {
 		f.values[today.AddDate(0, 0, -i).Format(time.DateOnly)] = i
 	}
 	f.values["2026-01-31"] = 42
-	l, _, err = r.infer(ctx, history{After: dayOf("2026-01-30")}, 1)
+	l, _, err = r.infer(ctx, history{After: dayOf("2026-01-30")}, 1, today)
 	require.NoError(t, err)
 	require.Equal(t, limits{"2026-01-30": 42}, l)
 	require.Contains(t, src.checked, "2026-01-30")
-	require.NotContains(t, src.checked, "2026-01-31")
+	require.Contains(t, src.checked, "2026-01-31")
 }

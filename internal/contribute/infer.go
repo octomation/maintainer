@@ -20,24 +20,24 @@ func sunday(d time.Time) time.Time {
 
 // Read complete week distributions, including days before HEAD. Stop as
 // soon as there is room. Only expose dates needed to replay this preview.
-func (r *runner) infer(ctx context.Context, h history, need int) (limits, snapshot, error) {
-	today := r.now().UTC().Truncate(24 * time.Hour)
+func (r *runner) infer(ctx context.Context, h history, need int, now time.Time) (limits, snapshot, error) {
+	today := now.UTC().Truncate(24 * time.Hour)
 	firstDay := h.After.UTC().Truncate(24 * time.Hour)
 	if firstDay.Year() < 1970 {
 		return nil, nil, fmt.Errorf("cannot infer dates before 1970")
 	}
-	if !firstDay.Before(today) {
+	if start, end := window(firstDay, h.After, now); firstDay.Equal(today) && start.After(end) || firstDay.After(today) {
 		need = 0
 	}
 	weeks := map[string]bool{}
 	for k := range h.Ahead {
 		d := dayOf(k)
-		if d.Year() < 1970 || !d.Before(today) {
-			return nil, nil, fmt.Errorf("%s: ahead outside past UTC days", k)
+		if d.Year() < 1970 || d.After(today) {
+			return nil, nil, fmt.Errorf("%s: ahead outside UTC dates through today", k)
 		}
 		weeks[sunday(d).Format(time.DateOnly)] = true
 	}
-	for w := sunday(firstDay); need > 0 && w.Before(today); w = w.AddDate(0, 0, 7) {
+	for w := sunday(firstDay); need > 0 && !w.After(today); w = w.AddDate(0, 0, 7) {
 		weeks[w.Format(time.DateOnly)] = true
 	}
 	l, counts := limits{}, snapshot{}
@@ -66,9 +66,6 @@ func (r *runner) infer(ctx context.Context, h history, need int) (limits, snapsh
 		_, target := dist.Suggest(time.Sunday, 25)
 		for _, k := range keys {
 			d := dayOf(k)
-			if d.Equal(today) {
-				break
-			}
 			n := h.Ahead[k]
 			if n > 0 {
 				l[k] = int(target)
@@ -76,14 +73,13 @@ func (r *runner) infer(ctx context.Context, h history, need int) (limits, snapsh
 			if d.Before(firstDay) || need <= 0 {
 				continue
 			}
-			start := d.Add(5 * time.Hour)
-			if h.After.After(start) {
-				start = h.After
-			}
-			slots := min(int(target)-values[k]-n, int(d.Add(19*time.Hour).Sub(start)/time.Second))
-			if slots > 0 {
+			start, end := window(d, h.After, now)
+			slots := min(int(target)-values[k]-n, 1+int(end.Sub(start)/time.Second))
+			// Include today on failure to distinguish a full day from a
+			// window that has not opened yet.
+			if slots > 0 || d.Equal(today) {
 				l[k] = int(target)
-				need -= slots
+				need -= max(0, slots)
 			}
 		}
 		if need <= 0 && !week.Before(sunday(firstDay)) {

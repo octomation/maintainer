@@ -29,13 +29,16 @@ func Push(cnf *config.Tool) *cobra.Command {
 	var o options
 	var messages, days, weeks []string
 	cmd := &cobra.Command{Use: "push [files...]", Short: "Preview or publish one calendar-checked change", Long: `Run at the checkout root with GITHUB_TOKEN. Preview by default.
-Without bounds, preview from Git after HEAD on past UTC days, using the
+Without bounds, preview from Git after HEAD through now in UTC, using the
 higher of 25 and each Sunday week's peak (suggest --target 25 git/3).
 Every author timestamp must follow its parent strictly. Even explicit
 limits cannot skip an earlier open day after the remote tip.
 Pin the reviewed ceilings with --day or --week for --local and --apply.
-Author times vary reproducibly within 05:00–19:00 UTC. A stable increase
-over a confirmed count is rechecked and reported in Adjustments.
+Use --day for today. Author times run from 05:00:00 to 18:59:59 UTC.
+If no working second has elapsed after HEAD, retry when one has.
+At the ceiling, wait for another eligible day. If the calendar is
+incomplete or uncertain, verify the profile before retrying.
+A stable increase over a confirmed count appears in Adjustments.
 Use -m 'subject' -m 'body' or one multiline message. No co-authors.
 Use --local with files and a message to commit without pushing.
 This still reads GitHub and reserves no capacity. At a CI boundary, test HEAD
@@ -51,7 +54,7 @@ from the original repository on the published branch.`}
 	f.BoolVar(&o.check, "check", false, "verify any outstanding push without publishing")
 	f.StringVar(&o.ahead, "include-ahead", "", "approve outgoing commits through this full HEAD SHA")
 	f.StringArrayVarP(&messages, "message", "m", nil, "commit message (repeat for separate paragraphs)")
-	f.StringArrayVar(&days, "day", nil, "past UTC date and daily ceiling YYYY-MM-DD:N (repeatable)")
+	f.StringArrayVar(&days, "day", nil, "UTC date through today and daily ceiling YYYY-MM-DD:N (repeatable)")
 	f.StringArrayVar(&weeks, "week", nil, "completed UTC week, Sunday and daily ceiling YYYY-MM-DD:N (repeatable)")
 	cmd.RunE = func(cmd *cobra.Command, args []string) error {
 		o.Paths = args

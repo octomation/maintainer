@@ -9,9 +9,6 @@ import (
 	"strconv"
 	"strings"
 	"time"
-
-	cal "go.octolab.org/toolset/maintainer/internal/model/github/contribution"
-	xt "go.octolab.org/toolset/maintainer/internal/pkg/time"
 )
 
 type limits map[string]int
@@ -37,8 +34,8 @@ func bounds(days, weeks []string, now time.Time) (limits, error) {
 			date, raw, _ := strings.Cut(entry, ":")
 			start, e := time.Parse(time.DateOnly, date)
 			cap, err := strconv.Atoi(raw)
-			if e != nil || err != nil || cap <= 0 || cap > 1000000 || start.Year() < 1970 || width == 7 && start.Weekday() != time.Sunday || start.AddDate(0, 0, width).After(now.UTC()) {
-				return nil, fmt.Errorf("need a past UTC day or completed Sunday week and ceiling YYYY-MM-DD:N, got %q", entry)
+			if e != nil || err != nil || cap <= 0 || cap > 1000000 || start.Year() < 1970 || start.After(now) || width == 7 && (start.Weekday() != time.Sunday || start.AddDate(0, 0, 7).After(now)) {
+				return nil, fmt.Errorf("need a UTC day through today or completed Sunday week and ceiling YYYY-MM-DD:N, got %q", entry)
 			}
 			for i := range width {
 				key := start.AddDate(0, 0, i).Format(time.DateOnly)
@@ -65,9 +62,21 @@ func dates[V any](m map[string]V) []string {
 	return keys
 }
 
+// window includes both endpoints. Freeze the last elapsed second for the whole batch.
+func window(day, anchor, now time.Time) (time.Time, time.Time) {
+	start, end := day.Add(5*time.Hour), day.Add(19*time.Hour-time.Second)
+	if anchor.After(start) {
+		start = anchor.UTC()
+	}
+	if now.Before(end) {
+		end = now.UTC().Truncate(time.Second)
+	}
+	return start, end
+}
+
 // Choose the first eligible second after the latest outgoing author time.
 // Reserve the whole unpublished range before considering one new change.
-func project(l limits, counts map[string]int, ahead map[string]int, anchor time.Time, create bool) (vector, time.Time, error) {
+func project(l limits, counts map[string]int, ahead map[string]int, anchor, now time.Time, create bool) (vector, time.Time, error) {
 	v := vector{}
 	var stamp time.Time
 	for _, k := range dates(ahead) {
@@ -75,7 +84,7 @@ func project(l limits, counts map[string]int, ahead map[string]int, anchor time.
 			return v, stamp, fmt.Errorf("%s: %d ahead without a ceiling", k, ahead[k])
 		}
 	}
-	h := cal.HeatMap{}
+
 	for _, k := range dates(l) {
 		b, ok := counts[k]
 		if !ok || b < 0 {
@@ -86,34 +95,34 @@ func project(l limits, counts map[string]int, ahead map[string]int, anchor time.
 		if n > 0 && b+n > l[k] {
 			return v, stamp, fmt.Errorf("%s: profile %d + %d ahead exceeds %d", k, b, n, l[k])
 		}
-		h[dayOf(k)] = uint(b + n)
 	}
 	if !create {
 		return v, stamp, nil
 	}
+	const unavailable = "no elapsed working second within approved days"
+	reason := unavailable
+	firstDay := anchor.UTC().Truncate(24 * time.Hour)
 	for _, k := range dates(l) {
-		d := dayOf(k)
+		day := dayOf(k)
+		if day.Before(firstDay) {
+			continue
+		}
 		a := v[k]
 		if a.Expected >= a.Ceiling {
+			reason = fmt.Sprintf("%s has reached its ceiling (%d of %d)", k, a.Expected, a.Ceiling)
 			continue
 		}
-		start, end := d, d.Add(19*time.Hour-time.Second)
-		if anchor.After(start) {
-			start = anchor.UTC()
-		}
+		start, end := window(day, anchor, now)
 		if start.After(end) {
-			continue
-		}
-		pick := cal.Suggest(h, start, end, xt.Everyday(xt.Hours(5, 19, 0)), uint(l[k]))
-		if pick.Time.IsZero() {
+			reason = unavailable
 			continue
 		}
 		a.Delta++
 		a.Expected = a.Before + a.Delta
 		v[k] = a
-		return v, varied(pick.Time, end, a.Ceiling-a.Expected+1), nil
+		return v, varied(start, end, a.Ceiling-a.Expected+1), nil
 	}
-	return v, stamp, fmt.Errorf("no slot at or after %s within approved days and ceilings", anchor.UTC().Format(time.RFC3339))
+	return v, stamp, fmt.Errorf("no slot at or after %s: %s", anchor.UTC().Format(time.RFC3339), reason)
 }
 
 // Seed from the first free second and remaining capacity. Both are the

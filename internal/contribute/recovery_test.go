@@ -81,7 +81,7 @@ func TestPartialObservation(t *testing.T) {
 
 	r := simulated(s, f)
 	r.viewer, _ = f.Viewer(ctx)
-	v, _, e := project(limits{first: 6, second: 6}, f.values, map[string]int{first: 1, second: 1}, time.Time{}, false)
+	v, _, e := project(limits{first: 6, second: 6}, f.values, map[string]int{first: 1, second: 1}, time.Time{}, time.Time{}, false)
 	require.NoError(t, e)
 	r.st = state{Viewer: "id", Dates: map[string]confirmed{}, Pending: &receipt{Viewer: "id", Repo: "example/project", Branch: "main", Accepted: true, SHA: "tip", Days: v, Sent: r.now()}}
 	wait := r.wait

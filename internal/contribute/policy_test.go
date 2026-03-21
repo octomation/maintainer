@@ -24,14 +24,14 @@ func TestReserve(t *testing.T) {
 	l := limits{first: 6, second: 6}
 	counts := snapshot{first: 4, second: 3}
 	ahead := map[string]int{first: 2}
-	v, stamp, e := project(l, counts, ahead, dayOf(first), true)
+	v, stamp, e := project(l, counts, ahead, dayOf(first), dayOf(second).AddDate(0, 0, 1), true)
 	require.NoError(t, e)
 	require.Equal(t, second, stamp.Format(time.DateOnly))
 	require.Equal(t, 6, v[first].Expected)
 	require.Equal(t, 4, v[second].Expected)
-	_, _, e = project(l, counts, ahead, dayOf(second).Add(19*time.Hour), true)
+	_, _, e = project(l, counts, ahead, dayOf(second).Add(19*time.Hour), dayOf(second).AddDate(0, 0, 1), true)
 	require.Error(t, e)
 	l[first] = 5
-	_, _, e = project(l, counts, ahead, time.Time{}, false)
+	_, _, e = project(l, counts, ahead, time.Time{}, time.Time{}, false)
 	require.Error(t, e)
 }

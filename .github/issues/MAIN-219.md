@@ -45,11 +45,11 @@ Allow the elapsed part of the current UTC day when the profile count can be veri
 
 ## Acceptance criteria
 
-- [ ] Reproduce the example with a fixed clock. Inferred bounds and an explicit day agree on the date, ceiling and capacity for one, seven and eight items. Identify the first unscheduled item.
-- [ ] Cover a clock inside working hours, before opening and after closing. Author times increase strictly after the parent, stay within working hours and never exceed the current time. Preserve the earliest eligible day when a batch spans yesterday and today.
-- [ ] With unchanged inputs, forecast, preview, local commits and publication agree. Count existing outgoing commits once. Preserve explicit limits, the pre-push calendar check and post-push confirmation.
-- [ ] Test UTC midnight and month and year boundaries. Refuse publication with a specific reason when the count is uncertain, changes unexpectedly or the day is full.
-- [ ] Update CLI help, the contributions guide and `maintainer:contribute` so users can distinguish unavailable time, exhausted capacity and an unverifiable calendar, and know when to retry.
+- [x] Reproduce the example with a fixed clock. Inferred bounds and an explicit day agree on the date, ceiling and capacity for one, seven and eight items. Identify the first unscheduled item.
+- [x] Cover a clock inside working hours, before opening and after closing. Author times increase strictly after the parent, stay within working hours and never exceed the current time. Preserve the earliest eligible day when a batch spans yesterday and today.
+- [x] With unchanged inputs, forecast, preview, local commits and publication agree. Count existing outgoing commits once. Preserve explicit limits, the pre-push calendar check and post-push confirmation.
+- [x] Test UTC midnight and month and year boundaries. Refuse publication with a specific reason when the count is uncertain, changes unexpectedly or the day is full.
+- [x] Update CLI help, the contributions guide and `maintainer:contribute` so users can distinguish unavailable time, exhausted capacity and an unverifiable calendar, and know when to retry.
 
 ## Out of scope
 

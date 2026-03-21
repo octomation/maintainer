@@ -246,13 +246,16 @@ Flags:
 ## maintainer github contribution push
 
 Run at the checkout root with GITHUB_TOKEN. Preview by default.
-Without bounds, preview from Git after HEAD on past UTC days, using the
+Without bounds, preview from Git after HEAD through now in UTC, using the
 higher of 25 and each Sunday week's peak (suggest --target 25 git/3).
 Every author timestamp must follow its parent strictly. Even explicit
 limits cannot skip an earlier open day after the remote tip.
 Pin the reviewed ceilings with --day or --week for --local and --apply.
-Author times vary reproducibly within 05:00–19:00 UTC. A stable increase
-over a confirmed count is rechecked and reported in Adjustments.
+Use --day for today. Author times run from 05:00:00 to 18:59:59 UTC.
+If no working second has elapsed after HEAD, retry when one has.
+At the ceiling, wait for another eligible day. If the calendar is
+incomplete or uncertain, verify the profile before retrying.
+A stable increase over a confirmed count appears in Adjustments.
 Use -m 'subject' -m 'body' or one multiline message. No co-authors.
 Use --local with files and a message to commit without pushing.
 This still reads GitHub and reserves no capacity. At a CI boundary, test HEAD
@@ -270,7 +273,7 @@ Flags:
 
 - `--apply`: publish the outgoing range, optionally adding one commit
 - `--check`: verify any outstanding push without publishing
-- `--day stringArray`: past UTC date and daily ceiling YYYY-MM-DD:N (repeatable)
+- `--day stringArray`: UTC date through today and daily ceiling YYYY-MM-DD:N (repeatable)
 - `--forecast int`: estimate UTC slots for N new changes without publishing
 - `--include-ahead string`: approve outgoing commits through this full HEAD SHA
 - `--local`: create one local commit without pushing (exclusive with --apply)
