@@ -12,13 +12,13 @@ assignees:
 milestone: null
 parent: null
 issueFields: {}
-state: OPEN
-stateReason: null
+state: CLOSED
+stateReason: COMPLETED
 duplicateOf: null
 createdAt: 2027-01-01T16:30:15Z
-updatedAt: 2027-01-01T16:53:44Z
-lastEditedAt: 2027-01-01T16:53:44Z
-closedAt: null
+updatedAt: 2027-01-01T17:18:48Z
+lastEditedAt: 2027-01-01T17:18:47Z
+closedAt: 2027-01-01T17:17:54Z
 ---
 
 # github: contribution: choose weekly targets from a yearly set

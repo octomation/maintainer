@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2027-01-01T16:33:15Z
+updatedAt: 2027-01-01T17:23:26Z
 closedAt: null
 ---
 
@@ -71,7 +71,6 @@ closedAt: null
 - [ ] [[MAIN-50]] — command: separate command structure and command execution
 - [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
-- [ ] [[MAIN-220]] — github: contribution: choose weekly targets from a yearly set
 
 ## Done
 
@@ -242,6 +241,7 @@ closedAt: null
 - [x] [[MAIN-7]] — remove double new lines
 - [x] [[MAIN-8]] — big picture: labels
 - [x] [[MAIN-219]] — github: contribution: push rejects today's available slots after a same-day commit
+- [x] [[MAIN-220]] — github: contribution: choose weekly targets from a yearly set
 
 ## Won't do
 
