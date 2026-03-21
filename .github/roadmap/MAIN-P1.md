@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2026-12-31T11:31:50Z
+updatedAt: 2026-12-31T19:33:01Z
 closedAt: null
 ---
 
@@ -71,6 +71,7 @@ closedAt: null
 - [ ] [[MAIN-50]] — command: separate command structure and command execution
 - [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
+- [ ] [[MAIN-219]] — github: contribution: push rejects today's available slots after a same-day commit
 
 ## Done
 
