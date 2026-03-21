@@ -7,9 +7,9 @@ compatibility: >-
   Requires the target checkout, Git, gh, Go, Node.js and the release tools listed in the repository.
 metadata:
   author: octomation
-  version: "0.6.6"
+  version: "0.6.7"
   tool: maintainer
-  tool-version-range: ">=0.6.6 <0.7.0"
+  tool-version-range: ">=0.6.7 <0.7.0"
   summary: Prepare and verify stable releases and candidates of maintainer and Tact Reminders.
   platforms: macos linux
 ---

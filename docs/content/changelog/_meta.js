@@ -1,5 +1,6 @@
 export default {
   index: { title: 'All releases', theme: { toc: false, breadcrumb: false } },
+  'v0.6.7': 'v0.6.7 — Choose your weekly targets.',
   'v0.6.6': 'v0.6.6 — Use today’s remaining slots.',
   'v0.6.5': 'v0.6.5 — Plan the batch from Git.',
   'v0.6.4': 'v0.6.4 — One confirmed step at a time.',

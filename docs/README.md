@@ -1,6 +1,6 @@
 # maintainer documentation
 
-An English, use-case-led site for the v0.6.6 feature set, built on the existing Nextra 4 / Next.js stack.
+An English, use-case-led site for the v0.6.7 feature set, built on the existing Nextra 4 / Next.js stack.
 
 ## Run locally
 
@@ -45,6 +45,7 @@ Static output is written to `docs/dist/`. `SITE_URL` is required; add `BASE_PATH
 | `content/agents.md` | The agent skills: install, keep in step, review reports, catalog |
 | `content/service.md` | `service`: the local service at `maintainer.localhost`, its pages, triage and `service.toml` |
 | `content/changelog/index.mdx` | Release overview |
+| `content/changelog/v0.6.7.md` | Weekly targets from a yearly set |
 | `content/changelog/v0.6.6.md` | Calendar pushes through the current UTC second |
 | `content/changelog/v0.6.5.md` | Forecasts from Git, commit bodies and calendar reconciliation |
 | `content/changelog/v0.6.4.md` | Calendar pushes, daily limits and push confirmation |
@@ -81,7 +82,7 @@ Changelog is a section of the same sidebar, with All releases first. `navigation
 
 `public/thumb.png` (2400×1260) is the shared preview for all pages and the OctoLab hubs.
 
-On warm, lightly textured off-white paper, it shows the `maintainer` wordmark in heavy lowercase ink with a green dot over the first i, the slogan "Keep the little things moving.", the monospaced line "See your pace. Plan your next contribution." and the green version label `v0.6.6` at the bottom left. On the right, a thin terminal frame holds a seven-row contribution calendar with one suggested square.
+On warm, lightly textured off-white paper, it shows the `maintainer` wordmark in heavy lowercase ink with a green dot over the first i, the slogan "Keep the little things moving.", the monospaced line "See your pace. Plan your next contribution." and the green version label `v0.6.7` at the bottom left. On the right, a thin terminal frame holds a seven-row contribution calendar with one suggested square.
 
 Each stable release patches only the changed characters of the version label, so the rest of the image stays pixel-for-pixel as it was: see [release artifacts](../skills/release/references/artifacts.md), which also has the diff check. Coordinates are pixels from the top left as (x, y, width, height), right and bottom edges exclusive:
 
@@ -103,7 +104,7 @@ Create the final social preview banner for maintainer, a sibling CLI to indexit.
 Use positions in a 2400 x 1260 coordinate system. Keep the left margin around x=135. Left typography occupies roughly 65% of the width, right illustration roughly 30%. Wordmark around y=305..641: "maintainer", spelled m a i n t a i n e r, all lowercase, very heavy geometric sans like the reference. Fit the longer word within x=135..1621 without squeezing the letters unnaturally. Ink #17302e, except the dot over its first i is green #4d7c0f. Only one accent dot in the wordmark.
 Under the wordmark, a bold sans slogan on ONE line, exact text: "Keep the little things moving." Use dark ink #17302e, fit in the left area, around y=729..827.
 Below that, ONE line in a monospaced font, dark ink #17302e, exact text: "See your pace. Plan your next contribution." Around x=135, y=894..937. Keep comfortably separated from the illustration.
-Bottom left version label, exact text: "v0.6.6". Match reference label position (visible glyphs around x=135, y=1025..1066) and size (approximately 56px font, approximately 32.5px fixed character cells). Use crisp regular/medium monospaced type close to Overpass Mono weight 450, green #4d7c0f. All six characters on one baseline, evenly spaced. Keep it isolated on a clean patch of the same off-white paper with no nearby marks so future releases can replace just the glyphs.
+Bottom left version label, exact text: "v0.6.7". Match reference label position (visible glyphs around x=135, y=1025..1066) and size (approximately 56px font, approximately 32.5px fixed character cells). Use crisp regular/medium monospaced type close to Overpass Mono weight 450, green #4d7c0f. All six characters on one baseline, evenly spaced. Keep it isolated on a clean patch of the same off-white paper with no nearby marks so future releases can replace just the glyphs.
 
 Right-hand illustration around x=1843..2328: thin dark ink terminal frame, a green > prompt, and a small contribution-calendar grid INSIDE the terminal frame. Grid must have exactly SEVEN rows of evenly spaced square cells, about eight columns. Most cells empty or faint neutral outlines, some filled #4d7c0f, a few lime #d5f45a highlights. One suggested-next-contribution square has a clear extra outline with a short dotted leader. Include the reference's sparse green accent squares, dotted vertical leaders, and minimal thin framing strokes above and below. No letters, numerals or data labels in illustration; only > prompt, squares, lines and dots. Keep its visual weight lighter than the wordmark. Optional thin green arc at lower right like the reference.
 
@@ -128,7 +129,7 @@ The docs build stops while the two disagree, the deployment is smoke-tested, and
 
 The CLI implementation is the source of truth: check examples against command help and tests. Closed issues provide context, not a substitute for checking the current code.
 
-The documentation is prepared for v0.6.6. Publish the matching release archives before directing users to its download links. Lead installation instructions with Homebrew and keep the install script, `go install`, and release archives next to it. Archive names and supported platforms must match `.goreleaser.yml`. Do not describe planned features as shipped: a command that is not in a release says so where it is documented.
+The documentation is prepared for v0.6.7. Publish the matching release archives before directing users to its download links. Lead installation instructions with Homebrew and keep the install script, `go install`, and release archives next to it. Archive names and supported platforms must match `.goreleaser.yml`. Do not describe planned features as shipped: a command that is not in a release says so where it is documented.
 
 Release notes describe changes to maintainer's behavior and to the compatibility of its configuration and state. Keep documentation, development tools, CI/CD, and repository inventory changes out of the product changelog. A release note describes its release as published, with examples that reproduce on the built binary. Preserve historical release notes when updating the current installation instructions. How to write a note and cut a release: [release](../skills/release/SKILL.md).
 
