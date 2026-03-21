@@ -71,12 +71,12 @@ closedAt: null
 - [ ] [[MAIN-50]] — command: separate command structure and command execution
 - [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
-- [ ] [[MAIN-219]] — github: contribution: push rejects today's available slots after a same-day commit
 
 ## Done
 
 > state: CLOSED · stateReason: COMPLETED
 
+- [x] [[MAIN-219]] — github: contribution: push rejects today's available slots after a same-day commit
 - [x] [[MAIN-35]] — define tool config
 - [x] [[MAIN-33]] — provide github access token by command flag
 - [x] [[MAIN-34]] — disable hub subcommands
