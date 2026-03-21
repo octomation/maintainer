@@ -13,7 +13,7 @@ shortDescription: "OctoLab Platform development."
 public: true
 closed: false
 createdAt: 2022-05-07T06:25:58Z
-updatedAt: 2026-12-31T19:33:01Z
+updatedAt: 2027-01-01T16:33:15Z
 closedAt: null
 ---
 
@@ -71,12 +71,12 @@ closedAt: null
 - [ ] [[MAIN-50]] — command: separate command structure and command execution
 - [ ] [[MAIN-51]] — di: define service provider to inject it into command for lazy service initialization
 - [ ] [[MAIN-160]] — github: contribution: lose no contribution at the edges of the monthly slices
+- [ ] [[MAIN-220]] — github: contribution: choose weekly targets from a yearly set
 
 ## Done
 
 > state: CLOSED · stateReason: COMPLETED
 
-- [x] [[MAIN-219]] — github: contribution: push rejects today's available slots after a same-day commit
 - [x] [[MAIN-35]] — define tool config
 - [x] [[MAIN-33]] — provide github access token by command flag
 - [x] [[MAIN-34]] — disable hub subcommands
@@ -241,6 +241,7 @@ closedAt: null
 - [x] [[MAIN-3]] — import go code from makefiles project
 - [x] [[MAIN-7]] — remove double new lines
 - [x] [[MAIN-8]] — big picture: labels
+- [x] [[MAIN-219]] — github: contribution: push rejects today's available slots after a same-day commit
 
 ## Won't do
 
