@@ -96,9 +96,9 @@ func TestGitForecast(t *testing.T) {
 	f.values["2026-01-03"] = 50
 	p = simulated(s, f)
 	require.NoError(t, p.run(ctx, "push", options{forecast: 1}))
-	require.Equal(t, 25, p.result.Days["2026-01-04"].Ceiling)
+	require.Equal(t, 5, p.result.Days["2026-01-04"].Ceiling)
 	require.ErrorContains(t, simulated(s, f).run(ctx, "push", options{limits: explicit, forecast: 1}), "no slot")
-	require.ErrorContains(t, simulated(s, f).run(ctx, "push", options{forecast: 151}), "item 151")
+	require.ErrorContains(t, simulated(s, f).run(ctx, "push", options{forecast: 31}), "item 31")
 }
 
 func TestExternalIncrease(t *testing.T) {

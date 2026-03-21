@@ -29,8 +29,13 @@ func Push(cnf *config.Tool) *cobra.Command {
 	var o options
 	var messages, days, weeks []string
 	cmd := &cobra.Command{Use: "push [files...]", Short: "Preview or publish one calendar-checked change", Long: `Run at the checkout root with GITHUB_TOKEN. Preview by default.
-Without bounds, preview from Git after HEAD through now in UTC, using the
-higher of 25 and each Sunday week's peak (suggest --target 25 git/3).
+Without bounds, preview after HEAD through now in UTC. Targets shows each
+Sunday week's profile peak and ceiling, normally the higher of 5 and the peak.
+To choose levels, inspect histogram YEAR and add [[contribution.2023]] with
+set = [15, 25, 60] on the next line in ~/.config/maintainer/contributions.toml
+(or $XDG_CONFIG_HOME/maintainer/contributions.toml). Use [[...]] once per year.
+Split the week on January 1 if either year has a set. Choose the first level
+at or above the peak, capped at the last. Empty weeks use the first level.
 Every author timestamp must follow its parent strictly. Even explicit
 limits cannot skip an earlier open day after the remote tip.
 Pin the reviewed ceilings with --day or --week for --local and --apply.

@@ -9,6 +9,8 @@ import (
 	"strconv"
 	"strings"
 	"time"
+
+	"go.octolab.org/toolset/maintainer/internal/config"
 )
 
 type limits map[string]int
@@ -34,7 +36,7 @@ func bounds(days, weeks []string, now time.Time) (limits, error) {
 			date, raw, _ := strings.Cut(entry, ":")
 			start, e := time.Parse(time.DateOnly, date)
 			cap, err := strconv.Atoi(raw)
-			if e != nil || err != nil || cap <= 0 || cap > 1000000 || start.Year() < 1970 || start.After(now) || width == 7 && (start.Weekday() != time.Sunday || start.AddDate(0, 0, 7).After(now)) {
+			if e != nil || err != nil || cap <= 0 || cap > config.MaxContributionLimit || start.Year() < 1970 || start.After(now) || width == 7 && (start.Weekday() != time.Sunday || start.AddDate(0, 0, 7).After(now)) {
 				return nil, fmt.Errorf("need a UTC day through today or completed Sunday week and ceiling YYYY-MM-DD:N, got %q", entry)
 			}
 			for i := range width {

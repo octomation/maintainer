@@ -135,15 +135,13 @@ func checkExampleFixtures(t *testing.T, examples []example, dir string, patterns
 type example struct{ name, file, body string }
 
 var (
-	fence   = regexp.MustCompile("^```(\\w*)(?: filename=\"((?:fetch|service)\\.toml)\")?")
-	heredoc = regexp.MustCompile(`cat > (?:\S*/)?((?:fetch|service)\.(?:toml|yaml)) <<'?EOF'?`)
+	fence   = regexp.MustCompile("^```(\\w*)(?: filename=\"((?:fetch|service|contributions)\\.toml)\")?")
+	heredoc = regexp.MustCompile(`cat > (?:\S*/)?((?:fetch|service|contributions)\.(?:toml|yaml)) <<'?EOF'?`)
 	setting = regexp.MustCompile(`^(\s*)# ?(\[\[?[a-z_]+|[a-z_]+\s*=)`)
 )
 
-// guideExamples extracts every TOML block (a fetch config) and every fetch or
-// service config written by a shell heredoc from the guides, named after the
-// page and their order on it, and keeps those of kind ("fetch" or "service");
-// the release notes are frozen and skipped.
+// guideExamples selects the TOML fences and shell heredocs for one
+// configuration file in the guides. Published release notes are skipped.
 func guideExamples(t *testing.T, kind string) []example {
 	var kept []example
 	for _, ex := range allGuideExamples(t) {

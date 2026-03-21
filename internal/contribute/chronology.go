@@ -31,9 +31,9 @@ func (r *runner) chronology(ctx context.Context, h history, before snapshot, day
 		return fmt.Errorf("cannot verify gaps before 1970")
 	}
 	today := r.now().UTC().Truncate(24 * time.Hour)
-	stop := sunday(end.AddDate(0, 0, -1)).AddDate(0, 0, 7)
+	stop := r.weekOf(end.AddDate(0, 0, -1)).end
 	var missing []string
-	for d := sunday(start); d.Before(stop) && !d.After(today); d = d.AddDate(0, 0, 1) {
+	for d := r.weekOf(start).start; d.Before(stop) && !d.After(today); d = d.AddDate(0, 0, 1) {
 		k := d.Format(time.DateOnly)
 		if _, ok := before[k]; !ok && d.Year() >= 1970 {
 			missing = append(missing, k)
@@ -52,10 +52,7 @@ func (r *runner) chronology(ctx context.Context, h history, before snapshot, day
 		if !last[k].Add(time.Second).Before(d.Add(19 * time.Hour)) {
 			continue
 		}
-		target := 25
-		for i := range 7 {
-			target = max(target, before[sunday(d).AddDate(0, 0, i).Format(time.DateOnly)])
-		}
+		target := r.weekOf(d).target(before).Ceiling
 		if n := before[k] + days[k].Delta; n < target {
 			return fmt.Errorf("%s: earlier slot available (%d of %d), forecast again without bounds before advancing", k, n, target)
 		}

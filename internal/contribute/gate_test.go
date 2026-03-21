@@ -54,6 +54,7 @@ func fixture(t *testing.T) (store, *fake, options) {
 	t.Helper()
 	dir := t.TempDir()
 	t.Setenv("HOME", dir)
+	t.Setenv("XDG_CONFIG_HOME", "")
 	for _, entry := range os.Environ() {
 		k, _, _ := strings.Cut(entry, "=")
 		if strings.HasPrefix(k, "GIT_") {

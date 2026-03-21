@@ -74,9 +74,13 @@ func (l FetchConfigLookup) Resolve(fs afero.Fs) (path string, disabled bool) {
 // $XDG_CONFIG_HOME/maintainer, else $HOME/.config/maintainer.
 // It is empty when neither is known.
 func (l FetchConfigLookup) UserDir() string {
-	base := l.getenv()("XDG_CONFIG_HOME")
-	if base == "" && l.Home != "" {
-		base = filepath.Join(l.Home, ".config")
+	return userDir(l.getenv(), l.Home)
+}
+
+func userDir(getenv func(string) string, home string) string {
+	base := getenv("XDG_CONFIG_HOME")
+	if base == "" && home != "" {
+		base = filepath.Join(home, ".config")
 	}
 	if base == "" {
 		return ""

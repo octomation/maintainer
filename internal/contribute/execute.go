@@ -8,6 +8,7 @@ import (
 	"os"
 	"time"
 
+	"go.octolab.org/toolset/maintainer/internal/config"
 	gh "go.octolab.org/toolset/maintainer/internal/service/github"
 )
 
@@ -20,9 +21,10 @@ type options struct {
 }
 type result struct {
 	Action                   string
-	Adjustments              map[string]adjustment `json:",omitempty"`
-	Inferred                 bool                  `json:",omitempty"`
-	Forecast                 []time.Time           `json:",omitempty"`
+	Adjustments              map[string]adjustment   `json:",omitempty"`
+	Inferred                 bool                    `json:",omitempty"`
+	Targets                  map[string]weeklyTarget `json:",omitempty"`
+	Forecast                 []time.Time             `json:",omitempty"`
 	Account, Project, Branch string
 	Git                      *history `json:",omitempty"`
 	LocalSHA                 string   `json:",omitempty"`
@@ -38,6 +40,7 @@ type result struct {
 type runner struct {
 	store
 	telemetry
+	sets   map[int][]int
 	viewer gh.Viewer
 	src    source
 	st     state
@@ -53,6 +56,11 @@ func (r *runner) run(ctx context.Context, action string, o options) error {
 	var c checkout
 	var e error
 	if action == "push" && !o.check {
+		home, _ := os.UserHomeDir()
+		r.sets, e = config.ContributionTargets(os.Getenv, home)
+		if e != nil {
+			return e
+		}
 		c, e = inspect(ctx)
 		if e != nil {
 			return e

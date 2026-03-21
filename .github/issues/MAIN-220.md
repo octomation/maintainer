@@ -40,11 +40,11 @@ Leave the first week alone. Show the first eligible day in the second week going
 
 ## Acceptance criteria
 
-- [ ] Let the owner specify a set of daily targets for each UTC year. Explain the choice for empty, mixed, full and over-target weeks and at New Year. For years without a set, use the higher of 5 and the weekly peak. An empty week starts at 5. Reject invalid settings before writing.
-- [ ] Pick the smallest allowed level covering the weekly profile peak. With 15, 25 and 60, start empty weeks at 15, keep peaks of 15 and 25, and bring peaks of 30 and 50 to 60. Never promote a full week just to fit the batch.
-- [ ] Forecast from HEAD and check every earlier eligible day from the remote tip against the same rule, even with explicit bounds. Reject a December jump when a March slot remains. Keep reviewed ceilings and count unpublished commits once.
-- [ ] Verify forecast, preview, local commit and publication against a local remote. If another project takes the last reviewed slot, block the push without raising the limit or moving the commit.
-- [ ] Show how to choose limits using the histogram, explain the effective target in the forecast and document safe replay in CLI help, the guide and maintainer:contribute.
+- [x] Let the owner specify a set of daily targets for each UTC year. Explain the choice for empty, mixed, full and over-target weeks and at New Year. For years without a set, use the higher of 5 and the weekly peak. An empty week starts at 5. Reject invalid settings before writing.
+- [x] Pick the smallest allowed level covering the weekly profile peak. With 15, 25 and 60, start empty weeks at 15, keep peaks of 15 and 25, and bring peaks of 30 and 50 to 60. Never promote a full week just to fit the batch.
+- [x] Forecast from HEAD and check every earlier eligible day from the remote tip against the same rule, even with explicit bounds. Reject a December jump when a March slot remains. Keep reviewed ceilings and count unpublished commits once.
+- [x] Verify forecast, preview, local commit and publication against a local remote. If another project takes the last reviewed slot, block the push without raising the limit or moving the commit.
+- [x] Show how to choose limits using the histogram, explain the effective target in the forecast and document safe replay in CLI help, the guide and maintainer:contribute.
 
 ## Out of scope
 

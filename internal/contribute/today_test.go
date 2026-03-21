@@ -82,6 +82,7 @@ func TestSameDayPush(t *testing.T) {
 
 func TestElapsedSeconds(t *testing.T) {
 	s, f, _ := fixture(t)
+	f.values[first] = 0
 	open := dayOf(first).Add(5 * time.Hour)
 	for _, lim := range []limits{nil, {first: 25}} {
 		for _, seconds := range []int{0, 1, 2, 3} {
@@ -95,7 +96,7 @@ func TestElapsedSeconds(t *testing.T) {
 			}
 		}
 	}
-	f.values[first] = 24
+	f.values[first] = 4
 	r := simulated(s, f)
 	r.now = func() time.Time { return open.AddDate(0, 0, 1) }
 	require.NoError(t, r.run(t.Context(), "push", options{forecast: 2}))
@@ -134,13 +135,13 @@ func TestTodayGuards(t *testing.T) {
 }
 
 func TestBeforeOpeningAfterFullDay(t *testing.T) {
-	for _, count := range []int{24, 25} {
-		for _, l := range []limits{nil, {first: 25, second: 25}} {
+	for _, count := range []int{4, 5} {
+		for _, l := range []limits{nil, {first: 5, second: 5}} {
 			f := &fake{values: snapshot{first: count, second: 0}}
 			r := simulated(store{}, f)
 			h := history{After: dayOf(first)}
 			now := dayOf(second).Add(4 * time.Hour)
-			n := 26 - count
+			n := 6 - count
 			if l == nil {
 				var err error
 				l, _, err = r.infer(t.Context(), h, n, now)

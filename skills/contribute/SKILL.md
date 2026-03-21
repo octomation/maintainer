@@ -28,7 +28,16 @@ Run the forecast with the number of **new** items. The CLI includes existing out
 maintainer github contribution push --forecast 3
 ```
 
-Without bounds, use the Git suggestion rule (`suggest --target 25 git/3`): start after the latest author time, consider elapsed seconds through now in UTC and take the higher of 25 and each Sunday week’s peak. Never run Git aliases. When `Inferred` is true, show the resulting `Days` and pin each reviewed date and ceiling with `--day YYYY-MM-DD:N` for writes and subsequent forecasts. Explicit bounds restrict writes. Check every UTC author timestamp from the remote tip through HEAD and each new item. Require parent time < child time, even on the same day. Fill the earliest open UTC day first, including weekends (05:00:00 through 18:59:59). A single suggestion cannot account for unpublished commits. Use the batch forecast for that. Never move to a later date to bypass drift, an omitted date or a lower ceiling. If blocked, stop and forecast again without bounds. A forecast grants no permission to publish.
+Without user bounds, always start with this unbounded forecast. Never choose a recent week from today's date, copy a limit from another checkout or run Git aliases. Start after HEAD in UTC. Read `Targets` from the CLI. Show the profile `Peak`, configured `Set` if present and chosen `Ceiling` for each week used. Without a set the ceiling is the higher of 5 and the Sunday week's peak. An empty week starts at 5.
+
+Split a Sunday week at January 1 UTC if either year has a set. Each side uses its own peak and policy. Otherwise keep the whole week. For a configured year use the listed levels. Take the first level at or above the peak, capped at the last level. For `[15, 25, 60]`, an empty week starts at 15, peaks of 15 and 25 stay there, and 30 or 50 gives 60. Never promote a full week to fit the list. If the first slot jumps across weeks, show the gap from HEAD and explain the skipped weeks using `Targets` and `Observed`. Flag a change in level when a new profile peak crosses a threshold. When asked to help choose levels, inspect `maintainer github contribution histogram YEAR` and suggest which common counts to keep. Frequencies alone cannot authorize a change. The optional file is `$XDG_CONFIG_HOME/maintainer/contributions.toml` (fallback `~/.config/maintainer/contributions.toml`). Use double brackets once per year and strictly increasing levels from 1 to 1,000,000.
+
+```toml
+[[contribution.2023]]
+set = [15, 25, 60]
+```
+
+When `Inferred` is true, show the resulting `Days` and pin each reviewed date and ceiling with `--day YYYY-MM-DD:N` for writes and subsequent forecasts. Explicit bounds restrict writes. Check every UTC author timestamp from the remote tip through HEAD and each new item. Require parent time < child time, even on the same day. Fill the earliest open UTC day first, including weekends (05:00:00 through 18:59:59). A single suggestion cannot account for unpublished commits. Use the batch forecast for that. Never move to a later date to bypass drift, an omitted date or a lower ceiling. If blocked by a gap, inspect a fresh unbounded forecast. Keep the original permissions. A forecast grants no permission to publish.
 
 Pin today with `--day`. Use `--week` only for completed weeks. If no working second has elapsed after HEAD, retry when the next one is available. After closing, earlier unused seconds after HEAD still qualify. A full day requires a later eligible day. If the UTC calendar is incomplete or the month boundary is uncertain, stop and check the profile before retrying. Report the first unscheduled item. Recheck the forecast before writing because more seconds can become available during the day.
 
@@ -60,7 +69,7 @@ Tue 17    22 → 24    ███████████████████
 
 **3 of 3 fit.** Check and push once after item 3, including the existing commit. One slot remains on Tuesday. Times vary reproducibly within working hours. Reforecast if counts or history change.
 
-- Use `Git.Remote..Git.Head` for the outgoing range. Omit the range when aligned. Group `Days` by Sunday week in calendar order. Use the week number from `lookup` when available and include the date range. Show each supplied day once. Lead with `Before → Expected` for changed days and a single count for unchanged days. Put the ceiling in the heading or alongside each day when limits vary. Use only the profile calendar. The command already runs the scheduling logic of `suggest` over the calendar plus the outgoing commits. Do not fetch a separate repository count or run another lookup or suggestion per item.
+- Use `Git.Remote..Git.Head` for the outgoing range. Omit the range when aligned. Group `Days` by Sunday week in calendar order. Use the week number from `lookup` when available and include the date range. Show each supplied day once. Lead with `Before → Expected` for changed days and a single count for unchanged days. Put the ceiling in the heading or alongside each day when limits vary. Use only the profile calendar. The forecast already accounts for outgoing commits. Standalone `suggest` ignores the yearly sets. Do not fetch a separate repository count or run another lookup or suggestion per item.
 - Draw one cell per slot in a fenced text block, in legend order using `Before`, `Ahead`, `Delta - Ahead` and free slots. Free slots equal `max(0, Ceiling - Expected)`. For limits above 40 use a proportional 40-cell bar, label it as scaled and keep exact counts beside the bar. Flag overflow explicitly.
 - Match each new item's message and paths to its timestamp by position in `Forecast`. Ahead commits are already counted separately. End with the number that fit, remaining capacity and whether execution will proceed.
 - On failure, show `Reason`, mark any unplaced items as unscheduled and stop before writing. Show only known data. Never invent timestamps, widen dates or raise limits.
@@ -90,7 +99,7 @@ After the last local commit and checks, publish the group with the reviewed SHA 
 maintainer github contribution push --day 2026-03-16:25 --day 2026-03-17:25 --apply --include-ahead "$tested_sha"
 ```
 
-Local commits reserve no slots across projects. If another writer fills a day, stop and report the conflicting date and existing SHAs. Never amend, rebase, reset, discard state or increase limits automatically. On resume match already committed items by parent, tree and message. Forecast only remaining new items, counting the existing range once.
+Local commits reserve no slots across projects. If another project holds the lock, wait for its publication to finish. Recheck the remote and HEAD and preview the outgoing range under the same pins before continuing. For zero new items omit `--forecast`, files and message. If another writer fills a day, stop and report the conflicting date and existing SHAs. Never amend, rebase, reset, discard state or increase limits automatically. On resume match already committed items by parent, tree and message. Forecast only remaining new items, counting the existing range once.
 
 ## Recover
 

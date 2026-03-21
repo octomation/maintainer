@@ -126,7 +126,36 @@ To forecast a list, pass the number of **new** changes. Keep the ordered message
 maintainer github contribution push --forecast 2
 ```
 
-Without dates, the forecast and single-change preview use the Git anchor and target rule of `suggest --target 25 git/3`. They look for slots after the latest author time through the current second in UTC, with a separate limit for each Sunday week. The limit is the higher of 25 and that week's highest profile count. For example, if Friday has 42 and the peak is 50, two changes take Friday to 44. The result includes `Inferred` and the limits in `Days`. Pin the reviewed dates with `--day 2026-01-02:50` before writing. Explicit bounds restrict where a commit may land. Each UTC author timestamp must be strictly later than its parent’s, starting at the remote tip. Two commits can share a day but never the same second.
+Without dates, the forecast and single-change preview look for slots after HEAD through the current second in UTC. Each author timestamp must be strictly later than its parent’s, starting at the remote tip. Two commits can share a day but never the same second.
+
+By default, each Sunday week has a daily limit of 5 or the week’s highest profile count, whichever is higher. An empty week starts at 5. A week already level at 15 stays at 15. If Friday has 42 and the peak is 50, two changes take Friday to 44. Pin the reviewed date with `--day 2026-01-02:50` before writing.
+
+### Choose weekly targets for a year
+
+Run `maintainer github contribution histogram 2023` to see which daily totals are common. Suppose you want to keep weeks at 15 and 25 and bring weeks at 30 or 50 up to 60. Create `~/.config/maintainer/contributions.toml`. If you set `XDG_CONFIG_HOME`, use `$XDG_CONFIG_HOME/maintainer/contributions.toml` instead.
+
+```toml filename="contributions.toml"
+[[contribution.2023]]
+set = [15, 25, 60]
+
+[[contribution.2026]]
+set = [20, 50]
+```
+
+Use double brackets and one entry per UTC year from 1970 through 9999. List one or more strictly increasing integers from 1 through 1,000,000. The file applies to all checkouts for this user. Standalone `suggest` keeps its own `--target` rule.
+
+Run `maintainer github contribution push --forecast 2` without dates. The first level that covers the week’s peak becomes the daily ceiling. Count days before HEAD when finding the peak. If either year has a set, split the week at January 1 UTC. Each part has its own peak and uses its year’s set or the default rule. If neither year has a set, keep the whole week together.
+
+| Weekly peak in 2023 | Daily ceiling | Result |
+| --- | --- | --- |
+| 0 | 15 | Start an empty week at the first level. |
+| 15 or 25 | Same as the peak | Fill gaps and leave a full week alone. |
+| 30 or 50 | 60 | A day at 30 with room after HEAD goes to 32. |
+| 61 | 60 | Leave days at or above 60 alone and fill lighter days up to 60. |
+
+When `Inferred` is true, `Targets` gives the profile `Peak`, the optional `Set` and the chosen `Ceiling` by Sunday or January 1. Unpublished commits use up space without raising the peak. Pin the dates and ceilings from `Days` for replay. If the first available date is July 9, use `--day 2023-07-09:60` for both changes. Explicit bounds supply their own ceilings. If another project takes the last slot, stop and check the unpublished commits before changing the plan.
+
+### Keep the earliest available date
 
 Every UTC day, including weekends, has a window from 05:00:00 through 18:59:59. A lower ceiling or a missing date cannot authorize skipping room before that window closes. If March 18 has 19 of 25 and HEAD is at 05:33 UTC that day, a forecast for seven commits places six on March 18 and one on March 19. Asking for March 19 alone fails. Forecast again without bounds to see the earliest available dates. After rewriting history, check the live calendar because removed commits may still count.
 
@@ -148,7 +177,7 @@ With 23 contributions on each day and one Sunday commit ahead, the three `Foreca
 
 Ask `maintainer:contribute` to publish the list within the specified limits. The agent shows the forecast and proceeds autonomously, grouping dependent changes and confirming each push before starting the next group. Each actual date can shift within the permitted range.
 
-Each date has a hard ceiling on profile activity. Maintainer uses the same calendar and scheduling rule as `suggest`, with a reproducible shift of less than an hour and less than each remaining contribution’s share of the time left. It counts each outgoing commit once on its UTC author day. It does not query repository contribution counts. Repeat `--day` for UTC dates through today or use `--week 2025-12-28:25` for all seven days of a completed Sunday week. Dates cannot overlap. Maintainer chooses a time from 05:00 up to 19:00 UTC after the remote and outgoing author times. It sets both commit dates. For example, three commits might fall at 05:10:42, 05:41:06 and 06:24:56 UTC. With the same counts, bounds, history and elapsed window, the forecast matches successive commits. Near closing time the gap can shrink to one second. Forecast again if the calendar or outgoing range changes.
+Each date has a hard ceiling on profile activity. Maintainer schedules each commit with a reproducible shift of less than an hour and less than each remaining contribution’s share of the time left. It counts each outgoing commit once on its UTC author day. It does not query repository contribution counts. Repeat `--day` for UTC dates through today or use `--week 2025-12-28:25` for all seven days of a completed Sunday week. Dates cannot overlap. Maintainer chooses a time from 05:00 up to 19:00 UTC after the remote and outgoing author times. It sets both commit dates. For example, three commits might fall at 05:10:42, 05:41:06 and 06:24:56 UTC. With the same counts, bounds, history and elapsed window, the forecast matches successive commits. Near closing time the gap can shrink to one second. Forecast again if the calendar or outgoing range changes.
 
 For example, with 23 contributions on Sunday and two outgoing Sunday commits, `Days` shows `Ahead` 2 and `Expected` 25. The new commit goes to Monday if there is room. With 24 already on Sunday the two outgoing commits alone exceed 25, so the index stays untouched.
 
