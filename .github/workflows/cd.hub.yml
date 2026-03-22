@@ -83,7 +83,7 @@ jobs:
       # hub:link:skills v1
       - name: Link skills
         continue-on-error: true
-        uses: octomation/skills-action@906953f91edd5919b29e5ff4e3f4613bc0440835 # v0.6.1
+        uses: octomation/skills-action@3d2156e58aac7fc84006c62f1599812ed24a2c42 # v0.7.0
         with:
           command: link
           tag: ${{ needs.tag.outputs.tag }}
@@ -264,7 +264,7 @@ jobs:
           owner: octolab
           repositories: skills
       - name: Publish skills
-        uses: octomation/skills-action@906953f91edd5919b29e5ff4e3f4613bc0440835 # v0.6.1
+        uses: octomation/skills-action@3d2156e58aac7fc84006c62f1599812ed24a2c42 # v0.7.0
         with:
           command: publish
           tag: ${{ needs.tag.outputs.tag }}
@@ -275,6 +275,7 @@ jobs:
           skills: cli review release contribute
           platforms: macos linux
           embedded: 'true'
+          binary-agents: codex claude-code
           guide: https://maintainer.octolab.org/agents/
   # /hub:publish:skills
   # hub:publish:vanity v1
