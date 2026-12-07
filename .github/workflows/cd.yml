@@ -273,7 +273,7 @@ jobs:
           path: dist
       - name: Publish the installer to install.octolab.org
         if: steps.preflight.outputs.ready == 'true'
-        uses: octomation/install-action@v0.1.0
+        uses: octomation/install-action@v0.2.0
         with:
           token: ${{ steps.catalog.outputs.token }}
           dist: dist
